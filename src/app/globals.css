@@ -501,21 +501,23 @@ html[data-site-loading="true"] body {
 }
 
 /* the Projects room as a full screen (home screen 2 + the /projects route).
-   Near-black charcoal under a soft white spotlight from the top, with a faint
-   vignette and a touch of grain so the wall reads real rather than flat. */
+   A powder-blue wall — cool and airy, so the three pages each carry their own
+   mood (cream paper About, the dark climbing wall, this) — under a soft white
+   spotlight from the top, a faint deeper-blue vignette and a touch of grain.
+   The disc card, the project cards and the screen frame stay dark on it. */
 .projects-section {
   position: relative;
   height: 100vh;
   height: 100svh;
   overflow: hidden;
-  background-color: #0e0f11;
+  background-color: #c9d4e2;
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='0.05'/%3E%3C/svg%3E"),
-    radial-gradient(58% 44% at 50% -6%, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 62%),
-    radial-gradient(120% 120% at 50% 42%, rgba(0, 0, 0, 0) 48%, rgba(0, 0, 0, 0.55) 100%),
-    linear-gradient(180deg, #17181b 0%, #0f1012 55%, #0a0b0d 100%);
+    radial-gradient(58% 44% at 50% -6%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 62%),
+    radial-gradient(120% 120% at 50% 42%, rgba(23, 32, 48, 0) 48%, rgba(23, 32, 48, 0.22) 100%),
+    linear-gradient(180deg, #d6dfea 0%, #c7d2e0 55%, #b9c6d6 100%);
   background-size: 200px 200px, 100% 100%, 100% 100%, 100% 100%;
-  color: #ece9e2;
+  color: #172030;
   /* own GPU layer — see .experience-section note above */
   transform: translateZ(0);
   backface-visibility: hidden;
@@ -2255,20 +2257,25 @@ html[data-site-loading="true"] body {
    frame. Desktop only — phones get ProjectsMobile.
    =============================================================== */
 .record-room {
-  /* room tokens */
-  --room-text: #ece9e2;
-  --room-muted: rgba(236, 233, 226, 0.55);
-  --room-faint: rgba(236, 233, 226, 0.3);
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --glass-bg: rgba(255, 255, 255, 0.035);
-  --surface: #121315;
+  /* room tokens: ink on the powder-blue wall */
+  --ink: #172030;
+  --room-text: #172030;
+  --room-muted: rgba(23, 32, 48, 0.6);
+  --room-faint: rgba(23, 32, 48, 0.3);
+  --glass-border: rgba(23, 32, 48, 0.22);
+  --glass-bg: rgba(255, 255, 255, 0.32);
+  --glass-hover: rgba(255, 255, 255, 0.55);
+  /* the dark objects on the wall (disc card, screen frame, devices) */
+  --surface: #121620;
   --surface-border: rgba(255, 255, 255, 0.08);
-  /* the cream featured card */
-  --cream: #f3efe6;
-  --cream-ink: #1c1b19;
-  --cream-body: #2e2c28;
-  --cream-muted: #6b675f;
-  --cream-line: rgba(28, 27, 25, 0.2);
+  --surface-text: #ece9e2;
+  --surface-muted: rgba(236, 233, 226, 0.55);
+  /* the featured card: near-white paper */
+  --cream: #f6f7fa;
+  --cream-ink: #172030;
+  --cream-body: #2a3344;
+  --cream-muted: #6b7484;
+  --cream-line: rgba(23, 32, 48, 0.2);
 
   position: absolute;
   inset: 0;
@@ -2296,8 +2303,8 @@ html[data-site-loading="true"] body {
   line-height: 1;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #f5f2eb;
-  text-shadow: 0 2px 28px rgba(0, 0, 0, 0.45);
+  color: var(--ink);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 /* ---- filter pills ---- */
@@ -2325,27 +2332,27 @@ html[data-site-loading="true"] body {
 }
 
 .proj-pill:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: var(--glass-hover);
+  border-color: rgba(23, 32, 48, 0.4);
 }
 
 .proj-pill:focus-visible {
-  outline: 2px solid var(--cream);
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
 .proj-pill.is-active {
-  border-color: var(--cream);
-  color: var(--cream-ink);
+  border-color: var(--ink);
+  color: #eef2f8;
 }
 
-/* the cream fill: a shared-layout span that glides to whichever pill is active */
+/* the ink fill: a shared-layout span that glides to whichever pill is active */
 .proj-pill-bg {
   position: absolute;
   inset: -1px;
   border-radius: 999px;
-  background: var(--cream);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  background: var(--ink);
+  box-shadow: 0 6px 18px rgba(23, 32, 48, 0.3);
 }
 
 .proj-pill-label {
@@ -2382,12 +2389,12 @@ html[data-site-loading="true"] body {
 }
 
 .proj-carousel-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.22);
+  background: var(--glass-hover);
+  border-color: rgba(23, 32, 48, 0.4);
 }
 
 .proj-carousel-btn:focus-visible {
-  outline: 2px solid var(--cream);
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
@@ -2439,7 +2446,7 @@ html[data-site-loading="true"] body {
     radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--card-accent) 16%, transparent), transparent 72%),
     linear-gradient(160deg, color-mix(in srgb, var(--card-bg) 72%, #0e0f11) 0%, color-mix(in srgb, var(--card-bg) 34%, #0b0c0e) 100%);
   box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.85);
-  color: var(--room-text);
+  color: var(--surface-text);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: box-shadow 0.25s ease, border-color 0.25s ease;
@@ -2451,16 +2458,16 @@ html[data-site-loading="true"] body {
 }
 
 .proj-card:focus-visible {
-  outline: 2px solid var(--cream);
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
-/* the playing card: cream ring + soft cream glow */
+/* the playing card: a white ring that reads on the blue, plus a soft lift */
 .proj-card.is-playing {
-  border-color: var(--cream);
+  border-color: #ffffff;
   box-shadow:
-    0 0 0 1px var(--cream),
-    0 0 30px -4px rgba(243, 239, 230, 0.35),
+    0 0 0 1px #ffffff,
+    0 0 0 4px rgba(23, 32, 48, 0.18),
     0 18px 34px -14px rgba(0, 0, 0, 0.9);
 }
 
@@ -2543,7 +2550,7 @@ html[data-site-loading="true"] body {
   font-weight: 500;
   font-size: clamp(28px, 2.4vw, 40px);
   line-height: 1.05;
-  color: #f5f2eb;
+  color: var(--ink);
 }
 
 .now-playing-rule {
@@ -2555,6 +2562,11 @@ html[data-site-loading="true"] body {
 }
 
 .disc-card {
+  /* a dark object on the light wall: its buttons use light glass */
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-bg: rgba(255, 255, 255, 0.035);
+  --glass-hover: rgba(255, 255, 255, 0.1);
+  --room-text: var(--surface-text);
   padding: clamp(16px, 1.4vw, 24px);
   border: 1px solid var(--surface-border);
   border-radius: 16px;
@@ -2699,7 +2711,7 @@ html[data-site-loading="true"] body {
 }
 
 .disc-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--glass-hover);
   border-color: rgba(255, 255, 255, 0.22);
 }
 
@@ -2708,7 +2720,7 @@ html[data-site-loading="true"] body {
 }
 
 .disc-btn:focus-visible {
-  outline: 2px solid var(--cream);
+  outline: 2px solid #ffffff;
   outline-offset: 3px;
 }
 
@@ -2934,7 +2946,7 @@ html[data-site-loading="true"] body {
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.02em;
-  color: var(--room-muted);
+  color: var(--surface-muted);
 }
 
 .screen-frame-body {
@@ -2962,7 +2974,7 @@ html[data-site-loading="true"] body {
   border-top: 1px solid var(--surface-border);
   background: #0f1012;
   font-size: 11.5px;
-  color: var(--room-muted);
+  color: var(--surface-muted);
 }
 
 /* ---- device frames: the phone app on an iPhone, the kiosk on its stand ----

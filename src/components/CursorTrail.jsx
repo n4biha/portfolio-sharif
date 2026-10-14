@@ -10,7 +10,7 @@ import { useEffect, useRef } from "react";
                  the scrapbook accent palette, fluttering down with a sway.
     "chalk"  — Experience: soft white chalk puffs that drift and dissipate
                (same language as the holds' click chalk-dust).
-    "motes"  — Projects: warm golden dust motes, like specks caught in the
+    "motes"  — Projects: soft slate-blue dust motes, like specks caught in the
                record-room lamplight, drifting up with a twinkle.
 
   Skipped entirely on touch/coarse pointers and for prefers-reduced-motion.
@@ -156,9 +156,9 @@ export default function CursorTrail({ variant = "confetti" }) {
           const twinkle = 0.55 + 0.45 * Math.sin(p.phase);
           const a = p.life * twinkle;
           const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3);
-          g.addColorStop(0, `rgba(255, 214, 140, ${0.85 * a})`);
-          g.addColorStop(0.4, `rgba(255, 214, 140, ${0.25 * a})`);
-          g.addColorStop(1, "rgba(255, 214, 140, 0)");
+          g.addColorStop(0, `rgba(49, 66, 94, ${0.7 * a})`);
+          g.addColorStop(0.4, `rgba(49, 66, 94, ${0.2 * a})`);
+          g.addColorStop(1, "rgba(49, 66, 94, 0)");
           ctx.fillStyle = g;
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r * 3, 0, Math.PI * 2);

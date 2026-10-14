@@ -247,7 +247,7 @@ function HomeDesktop() {
       {section !== 3 && <CursorTrail variant={section === 1 ? "chalk" : section === 2 ? "motes" : "confetti"} />}
       <Navbar
         fixed
-        theme={onWall || section === 2 ? "dark" : "light"}
+        theme={onWall ? "dark" : "light"}
         active={section === 1 ? "experience" : section === 2 ? "projects" : null}
         arrived={arrivedExp}
         onNav={handleNav}

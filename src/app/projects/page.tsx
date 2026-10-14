@@ -20,7 +20,7 @@ export default function ProjectsPage() {
   return (
     <StandalonePage active="projects" mobile={<ProjectsMobile />}>
       <CursorTrail variant="motes" />
-      <Navbar theme="dark" active="projects" />
+      <Navbar theme="light" active="projects" />
       <main className="projects-section">
         <ProjectsScene />
       </main>
