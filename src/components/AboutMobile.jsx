@@ -12,12 +12,12 @@ export default function AboutMobile() {
   return (
     <section id="home" className="m-screen m-about">
       <div className="m-hero m-reveal">
-        <p className="m-kicker">Data Science @ UC Berkeley</p>
+        <p className="m-kicker">Data Science + Cog Sci @ Berkeley</p>
         <h1 className="m-hero-title">
           Hi, I&rsquo;m <span className="m-hero-accent">Nabiha.</span>
         </h1>
         <p className="m-hero-bio">
-          I&rsquo;m a Data Science student at UC Berkeley. I build AI-powered
+          I&rsquo;m studying Data Science and Cognitive Science at UC Berkeley. I build AI-powered
           products that create real impact.
         </p>
 

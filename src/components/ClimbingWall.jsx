@@ -21,8 +21,8 @@ import { EXPERIENCES } from "@/lib/experiences";
 const ROUTE = [
   { id: "pm-intern", x: 53, y: 81, size: 54, rot: -8, label: "right" },
   { id: "frontier-pm", x: 41, y: 62, size: 56, rot: 7, label: "left" },
-  { id: "eko-health", x: 53, y: 43, size: 53, rot: -5, label: "right" },
-  { id: "ibm", x: 42, y: 22, size: 54, rot: 6, label: "left" },
+  { id: "ibm", x: 53, y: 43, size: 53, rot: -5, label: "right" },
+  { id: "eko-health", x: 42, y: 22, size: 54, rot: 6, label: "left" },
 ];
 
 // Muted scattered holds for ambiance — kept few, and clear of the route's chalk

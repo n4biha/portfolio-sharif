@@ -77,7 +77,7 @@ export const EXPERIENCES = {
     side: true,
     company: "UC Berkeley - Data Science Education",
     label: "UC Berkeley · DS Ed Podcast",
-    roleName: "Podcast Operations Manager",
+    roleName: "Co-Host & Operations Manager",
     roleTag: "Work-Study",
     grade: "5.10a",
     date: "Feb 2026 – Present",
@@ -86,7 +86,7 @@ export const EXPERIENCES = {
     about:
       "The Data Science Education Podcast is a Berkeley Computing, Data Science, and Society project focused on making data science education more accessible to all. I manage episode production and operations by coordinating with guests, planning interviews, co-hosting conversations, editing episodes, and preparing launches across our media platforms. This role has strengthened my project management, organization, audience awareness, and content judgment. It has taught me how to shape interview flow and design clear, engaging episodes for viewers. On a personal level, it has also pushed me out of my comfort zone. As someone who used to feel nervous initiating conversations and speaking with new people, this role gave me a new lens on professional growth. I’ve had the chance to meet guests from different backgrounds, hear new perspectives, and build confidence in conversations that I’ll carry with me throughout my career.",
       contributions: [
-      "Shipped 10 complete episodes to a 3.1K+ subscriber and follower audience, helping drive 80K+ cumulative views and plays across Substack and Spotify.",
+      "Published 20 episodes and grew subscribers 79.7% year over year to 3,100+, with 80K+ lifetime plays across Substack and Spotify.",
       "Managed guest communication, interview planning, co-hosting, editing, and release execution while working with professors, students, program directors, researchers, and industry guests.",
     ],
     skills: ["Project Management", "Episode Production", "Content Strategy", "Audience Awareness", "Adobe Premiere Pro"],
@@ -101,17 +101,19 @@ export const EXPERIENCES = {
   "pm-intern": {
     index: "01",
     company: "Dabble Health",
-    roleName: "Product Management & Data",
+    roleName: "Data & Product Management",
     roleTag: "Internship",
     grade: "5.10c",
     date: "May 2026 – August 2026",
     location: "",
     employmentType: "Part-time",
     about:
-      "Dabble Health is an early-stage digital health startup building MindClear, a cognitive health app for women navigating menopause. I joined as a Product Management Intern during the product's first build round, before MindClear had ever launched. Our team put it in front of its first real users, recruiting 80+ women through Meta ads into a 4-week study and personally running 20+ onboarding interviews to understand their cognitive symptoms, routines, and unmet needs. Working alongside the CEO, engineering, and clinical teams, I helped turn that early feedback into product decisions that shaped features women use today. Working with Dabble Health was my first internship after coming into college, and it taught me how user research, design, and data come together to get a product into real people's hands for the first time.",
+      "Dabble Health is an early-stage digital health startup building MindClear, a cognitive health app for women navigating menopause. I joined as a Data & Product Management Intern during the product's first build round, before MindClear had ever launched. Our team put it in front of its first real users, recruiting 80+ women through Meta ads into a 4-week study and personally running 20+ onboarding interviews to understand their cognitive symptoms, routines, and unmet needs. Working alongside the CEO, engineering, and clinical teams, I helped turn that early feedback into product decisions that shaped features women use today. Working with Dabble Health was my first internship after coming into college, and it taught me how user research, design, and data come together to get a product into real people's hands for the first time.",
     contributions: [
       "As Product Lead, designed the coordinator dashboard clinical staff used to monitor 80+ study participants' engagement and cognitive-symptom trends, turning raw trial data into an at-a-glance view that informed weekly product and care decisions.",
-      "Tracked onboarding-completion, retention, and feature-usage metrics across the 4-week trial to measure MVP performance and pinpoint where users dropped off, translating findings into concrete feature changes for the next build."
+      "Tracked onboarding-completion, retention, and feature-usage metrics across the 4-week trial to measure MVP performance and pinpoint where users dropped off, translating findings into concrete feature changes for the next build.",
+      "Built an interview analytics dashboard that turns raw transcripts into categorized customer insights and participant trends, cutting analysis time by 87% (about 2 hours down to 15 minutes per interview).",
+      "Turned pilot insights into requirements for a personalized symptom check-in feature, defining user flows and acceptance criteria with engineering and clinical partners; once launched, weekly check-in completion rose from 45% to 75%.",
     ],
    skills: ["Product Strategy","User Research","Product Analytics","Dashboard Design","Feature Development","Cross-functional Collaboration","Data Analysis"],
     highlight: {
@@ -126,18 +128,18 @@ export const EXPERIENCES = {
     index: "02",
     company: "Frontier Technology Institute",
     label: "Frontier Tech Institute",
-    roleName: "Technical Project Manager",
+    roleName: "Project Manager",
     roleTag: "",
     grade: "5.11a",
-    date: "July 2026 – Present",
+    date: "June 2026 – August 2026",
     location: "",
     employmentType: "Part-time",
     about:
       "Frontier Technology Institute runs a Department of Defense funded data science research program that opens real research opportunities to students from under-resourced communities. As a Project Manager, I led the student research teams through the program, from their first day of training to a finished technical project. I drove each team to their deadlines and mentored students directly so they could build the skills to carry the research themselves.",
     contributions: [
-      "Led the program's technical training, taking the full cohort from data analysis and machine learning pipelines to predictive modeling and GitHub, so every student could run and document their own research.",
+      "Led a 14-day technical onboarding for 150 students, breaking down Python, data pipelines, and machine learning into step-by-step guides so every student could run and document their own research.",
       "Managed 20 concurrent research projects across health, economics, and sports, structuring the work into a defined 6-stage cycle to achieve 100% on-time project completion in 3 weeks.",
-      "Designed and built an HTML/JavaScript dashboard tracking 20 students across 4 mentors, ingesting their daily Google Doc logs to auto-derive status and blockers into one prioritized view, and cutting weekly review by over 80%."
+      "Created a GitHub-based progress tracker that flagged delivery risks, cutting review time by 80% and directing support to at-risk teams.",
     ],
     skills: ["Project Management", "Curriculum Design", "Mentorship", "Process Design", "Python", "Machine Learning", "Data Analysis", "GitHub"],
     highlight: {
@@ -149,31 +151,40 @@ export const EXPERIENCES = {
       caption: "A few of my students from the research cohort!",
     },
   },
-  "eko-health": {
+  ibm: {
     index: "03",
-    compact: true,
+    company: "IBM",
+    roleName: "AI Engineer, Consultant",
+    roleTag: "Contract",
+    grade: "5.11c",
+    date: "Aug 2026 – Present",
+    location: "",
+    employmentType: "",
+    about:
+      "I’m advising IBM, on contract, on extending its internal AI agent evaluation harness into a partner-facing framework. The focus is on measuring what actually matters to the people using an agent, whether it achieves their goal and how quickly it gets there, so enterprise teams can see the real value their agents deliver. Alongside that, I’m scoping cost-aware upgrades benchmarked across IBM, LLaMA, Claude, and GPT models.",
+    contributions: [
+      "Redefined the harness’s success metrics around user goal achievement and convergence speed, not just tool-call accuracy, to help enterprise teams identify agent value for users.",
+      "Scoping cost-aware upgrades benchmarked across IBM, LLaMA, Claude, and GPT models (in progress); early results show complexity-based routing cuts inference cost by about 30% with under 2% accuracy loss.",
+    ],
+    skills: ["LLM Evaluation", "AI Agents", "Model Benchmarking", "Cost Optimization", "Python"],
+  },
+  "eko-health": {
+    index: "04",
     company: "Eko Health",
     roleName: "AI Product",
     roleTag: "Internship",
-    grade: "5.11c",
-    date: "Aug 2026 – Present",
-    location: "Emeryville, CA",
-    employmentType: "",
-    brief:
-      "Product strategy and development for Eko’s clinical AI — digital cardiac and pulmonary health technology.",
-  },
-  ibm: {
-    index: "04",
-    compact: true,
-    company: "IBM",
-    roleName: "Applied AI Engineer",
-    roleTag: "Contract",
     grade: "5.12a",
     date: "Sep 2026 – Present",
-    location: "",
+    location: "Emeryville, CA",
     employmentType: "",
-    brief:
-      "Working on AI agent evals — testing and measuring how well AI agents actually perform.",
+    about:
+      "Eko Health builds digital cardiac and pulmonary health technology. I’m an AI Product Intern in the Engineering department, working on an unreleased AI product for emergency and clinical care. My work spans competitive assessment, user research with EMS and healthcare professionals, and co-design sessions that map emergency documentation workflows, turning what I hear in the field into product criteria and roadmap recommendations for the product, engineering, and clinical teams.",
+    contributions: [
+      "Owned the competitive assessment and feature recommendations for an unreleased AI product, benchmarking competitors across 6 capabilities and presenting 3 prioritized roadmap opportunities to the CEO and leadership.",
+      "Interviewed 12 EMS and healthcare professionals on patient handoffs and emergency scenarios, distilling their stories into product criteria for 2 core AI capabilities and aligning product, engineering, and clinical stakeholders on MVP scope.",
+      "Leading user validation and co-design sessions with EMS staff and nurses, mapping emergency documentation workflows to surface usability gaps and inform product iterations.",
+    ],
+    skills: ["Competitive Analysis", "User Research", "Roadmapping", "Stakeholder Alignment", "Co-design"],
   },
 };
 

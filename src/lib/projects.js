@@ -49,7 +49,7 @@ export const PROJECTS = [
     coverImage: null,
     coverStyle: { bg: "#16233d", ink: "#e8eefc", accent: "#5b8def", motif: "lens" },
     linerNotes:
-      "AccessLens is an AI-powered accessibility auditor designed to help educators identify hidden barriers in assignments and digital learning materials before students encounter them. Instead of only checking traditional accessibility requirements like contrast or alt text, AccessLens looks at the cognitive demands of the learning experience itself. AccessLens analyzes assignments for issues such as excessive cognitive load, unclear multi-step instructions, executive-function demands, rigid time constraints, inaccessible participation requirements, visual dependencies, and other assumptions that may disproportionately affect students with ADHD, dyslexia, low vision, motor disabilities, or other accessibility needs. I built this project as a prototype for the Global Builders Hackathon: Code for Impact, where I earned 1st Place and was the Grand Prize Winner.",
+      "AccessLens is an AI-powered accessibility auditor designed to help educators identify hidden barriers in assignments and digital learning materials before students encounter them. Instead of only checking traditional accessibility requirements like contrast or alt text, AccessLens looks at the cognitive demands of the learning experience itself. AccessLens analyzes assignments for issues such as excessive cognitive load, unclear multi-step instructions, executive-function demands, rigid time constraints, inaccessible participation requirements, visual dependencies, and other assumptions that may disproportionately affect students with ADHD, dyslexia, low vision, motor disabilities, or other accessibility needs. Before building, I met one-on-one with 10 students with special needs to understand their learning challenges, and what they shared about assignment clarity and workload shaped the product requirements. I built this project as a prototype for the Global Builders Hackathon: Code for Impact, where I earned 1st Place and was the Grand Prize Winner.",
     tools: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Anthropic Claude (Opus 5)", "Zod"],
     technicalHighlights:
       "AccessLens is built with Next.js 16 (App Router) and React 19 in TypeScript, using Zod for schema validation and Tailwind CSS 4 for styling. The AI layer runs on Claude Opus via the Anthropic SDK, with structured JSON output constrained to Zod schemas. It uses pdfjs-dist for client-side PDF text extraction and text-readability for reading-level scoring (Flesch-Kincaid/SMOG). It's deployed on Vercel.",
@@ -65,7 +65,7 @@ export const PROJECTS = [
     subtitle: "AI-powered market research agent",
     category: "ML / AI",
     fields: ["Agentic AI", "LLM Pipeline", "RAG"],
-    year: "2024",
+    year: "2026",
     coverImage: null,
     coverStyle: { bg: "#2f2a3d", ink: "#f3ecff", accent: "#c9a3ff", motif: "chart" },
     linerNotes:
@@ -105,11 +105,11 @@ export const PROJECTS = [
     subtitle: "UI redesign + interview analytics",
     category: "Product / Data",
     fields: ["Frontend Development", "Data Visualization"],
-    year: "2025",
+    year: "2026",
     coverImage: null,
     coverStyle: { bg: "#4a1e20", ink: "#fce6e4", accent: "#ec5a48", motif: "chart" },
     linerNotes:
-      "During my internship, I was tasked with improving our product development coordinator dashboard. I redesigned the UI to make it cleaner and more consistent, reworked the charts so trends and drop-offs were easier to understand at a glance, and built a new Interview Analytics section that turns AI-parsed interview transcripts into structured insights around participant concerns, sentiment, and research-hypothesis alignment.",
+      "During my internship, I was tasked with improving our product development coordinator dashboard. I redesigned the UI to make it cleaner and more consistent, reworked the charts so trends and drop-offs were easier to understand at a glance, and built a new Interview Analytics section that turns AI-parsed interview transcripts into structured insights around participant concerns, sentiment, and research-hypothesis alignment. That cut analysis time by 87%, from about 2 hours to 15 minutes per interview.",
     tools: ["React", "TypeScript", "Next.js", "Tailwind CSS", "Firestore", "Google Gemini API", "Recharts"],
     technicalHighlights:
       "Improved the coordinator dashboard by rebuilding its UI into a reusable component system and restructuring the layout so the most important numbers are easy to scan. Designed and built a new Interview Analytics section end to end: Next.js API routes that aggregate Gemini-parsed interview transcripts across participants, a lightweight stats library (Wilson score intervals and chi-square) powering hypothesis-alignment confidence, and a searchable quote bank.",
@@ -142,7 +142,7 @@ export const PROJECTS = [
   },
   {
     id: "kiosk",
-    title: "Sign-In Kiosk",
+    title: "Check-In Portal",
     subtitle: "Code Ninjas front desk · in daily use",
     category: "Product / Data",
     fields: ["Product Design", "Full-Stack"],
@@ -150,7 +150,7 @@ export const PROJECTS = [
     coverImage: null,
     coverStyle: { bg: "#2f3540", ink: "#e8edf3", accent: "#8fa3bd", motif: "kiosk" },
     linerNotes:
-      "I work at Code Ninjas, where part of my job is making sure parents can sign their kids in and out smoothly in the mornings and afternoons. Summer camps are our busiest time, and we have to make sure every student is signed in. The old sign-in sheet was slow and it lagged, so parents got annoyed and complained, especially when they were already in a rush, and during the busiest stretches staff usually ended up doing it for them. After identifying these pain points, I rebuilt the sign-in from scratch. We parse a CSV that carries the same student information we always collected, so parents have far less to fill in themselves. Instead of typing, they tap their child's name, which brings a sign-in down to about two taps and 15 seconds and reduces a 2 to 3 minute delay per student. Signing out is a signature on the screen. Staff also get an attendance log, a roster check that shows who hasn't shown up yet, and CSV exports. The tool is used by 50 to 75 parents daily, so easing this process for them was crucial.",
+      "I work at Code Ninjas, where part of my job is making sure parents can sign their kids in and out smoothly in the mornings and afternoons. Summer camps are our busiest time, and we have to make sure every student is signed in. The old sign-in sheet was slow and it lagged, so parents got annoyed and complained, especially when they were already in a rush, and during the busiest stretches staff usually ended up doing it for them. After identifying these pain points, I rebuilt the sign-in from scratch. We parse a CSV that carries the same student information we always collected, so parents have far less to fill in themselves. Instead of typing, they tap their child's name, which brings a sign-in down to about two taps and 15 seconds, roughly 90% faster than the 2 to 3 minutes it used to take per student. Signing out is a signature on the screen. Staff also get an attendance log, a roster check that shows who hasn't shown up yet, and CSV exports. The tool is used by 50 to 75 parents daily, so easing this process for them was crucial.",
     tools: ["JavaScript", "Tailwind CSS", "Express", "SQLite"],
     technicalHighlights:
       "Built with vanilla JavaScript and Tailwind CSS on the front end, with an Express server and a SQLite database. There is no demo or public code for this one since it holds sensitive student information.",
