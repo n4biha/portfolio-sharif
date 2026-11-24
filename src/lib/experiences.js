@@ -170,6 +170,7 @@ export const EXPERIENCES = {
   },
   "eko-health": {
     index: "04",
+    compact: true,
     company: "Eko Health",
     roleName: "AI Product",
     roleTag: "Internship",
@@ -177,14 +178,8 @@ export const EXPERIENCES = {
     date: "Sep 2026 – Present",
     location: "Emeryville, CA",
     employmentType: "",
-    about:
-      "Eko Health builds digital cardiac and pulmonary health technology. I’m an AI Product Intern in the Engineering department, working on an unreleased AI product for emergency and clinical care. My work spans competitive assessment, user research with EMS and healthcare professionals, and co-design sessions that map emergency documentation workflows, turning what I hear in the field into product criteria and roadmap recommendations for the product, engineering, and clinical teams.",
-    contributions: [
-      "Owned the competitive assessment and feature recommendations for an unreleased AI product, benchmarking competitors across 6 capabilities and presenting 3 prioritized roadmap opportunities to the CEO and leadership.",
-      "Interviewed 12 EMS and healthcare professionals on patient handoffs and emergency scenarios, distilling their stories into product criteria for 2 core AI capabilities and aligning product, engineering, and clinical stakeholders on MVP scope.",
-      "Leading user validation and co-design sessions with EMS staff and nurses, mapping emergency documentation workflows to surface usability gaps and inform product iterations.",
-    ],
-    skills: ["Competitive Analysis", "User Research", "Roadmapping", "Stakeholder Alignment", "Co-design"],
+    brief:
+      "Product strategy and development for Eko’s clinical AI — digital cardiac and pulmonary health technology.",
   },
 };
 
