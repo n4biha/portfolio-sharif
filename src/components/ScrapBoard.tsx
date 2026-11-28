@@ -29,7 +29,8 @@ function measure(): View {
     h,
     tall,
     scale,
-    stickerSize: (tall ? 76 : 128) * scale,
+    // the crayon drawings keep some empty margin inside their square, hence the generous size
+    stickerSize: (tall ? 100 : 168) * scale,
     board: tall ? [1100 * scale, 1600 * scale] : [2500 * scale, 1750 * scale],
   };
 }

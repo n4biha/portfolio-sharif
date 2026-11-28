@@ -136,10 +136,24 @@ body {
   filter: url(#boil-2);
 }
 
+/* art that already has crayon grain drawn into it only gets the wobble */
+.boil.boil-soft {
+  filter: url(#wobble-0);
+}
+
+[data-boil="1"] .boil.boil-soft {
+  filter: url(#wobble-1);
+}
+
+[data-boil="2"] .boil.boil-soft {
+  filter: url(#wobble-2);
+}
+
 /* a sticker's handwritten label: scribbled in underneath on hover or focus */
 .sticker-label {
   position: absolute;
-  top: 100%;
+  /* tucked up into the drawing’s own empty margin, so it sits close to the art */
+  top: 88%;
   left: 50%;
   translate: -50% 0;
   white-space: nowrap;
@@ -303,4 +317,3 @@ body {
     animation: none;
   }
 }
-

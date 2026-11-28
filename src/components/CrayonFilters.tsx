@@ -23,6 +23,13 @@ export default function CrayonFilters() {
             <feComposite in="moved" in2="wax" operator="in" />
           </filter>
         ))}
+        {/* wobble only, for art that already has its own crayon grain drawn in */}
+        {SEEDS.map((seed, i) => (
+          <filter key={i} id={`wobble-${i}`} x="-15%" y="-15%" width="130%" height="130%" colorInterpolationFilters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed={seed} result="wobble" />
+            <feDisplacementMap in="SourceGraphic" in2="wobble" scale="4" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        ))}
       </defs>
     </svg>
   );

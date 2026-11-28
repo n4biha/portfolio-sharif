@@ -73,7 +73,7 @@ export default function Sticker({ sticker, index, position, size, boardX, boardY
           onAnimationComplete={() => setLanded(true)}
           whileHover={still ? undefined : { rotate: [r, r - 7, r + 5, r - 3, r], transition: { duration: 0.55 } }}
         >
-          <div className="boil h-full w-full">
+          <div className={`boil h-full w-full${sticker.image ? " boil-soft" : ""}`}>
             {sticker.image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={sticker.image} alt="" draggable={false} className="h-full w-full object-contain" />
