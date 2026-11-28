@@ -3,6 +3,13 @@
 /* Redesign — a blank black canvas. Everything else gets added from here. */
 :root {
   color-scheme: dark;
+  /* warm off-white for the hand-lettered text on the black */
+  --cream: #f3e9d8;
+}
+
+@theme inline {
+  --font-hand: var(--font-caveat), cursive;
+  --color-cream: var(--cream);
 }
 
 html,

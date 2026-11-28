@@ -1,9 +1,16 @@
 import Image from "next/image";
 
-// The redesign starts here: a black screen with the illustration centred on it.
+// The redesign starts here: the name, hand-lettered, over the illustration.
 export default function Home() {
   return (
-    <main className="grid min-h-dvh place-items-center bg-black px-6">
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-[clamp(0.75rem,3vh,2rem)] bg-black px-6">
+      <h1 className="relative font-hand text-cream text-[clamp(3.5rem,11vw,6rem)] leading-none font-medium tracking-[0.06em]">
+        nabiha
+        {/* the little plus from the mockup, hung off the top right so the letters stay centred */}
+        <span aria-hidden="true" className="absolute top-[0.1em] left-full ml-[0.1em] text-[0.42em] leading-none tracking-normal">
+          +
+        </span>
+      </h1>
       <Image
         src="/images/nabiha-illustration.webp"
         alt="Illustration of Nabiha in a hoodie, smiling behind her laptop"

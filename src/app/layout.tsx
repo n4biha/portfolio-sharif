@@ -1,5 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { Caveat } from "next/font/google";
 import "./globals.css";
+
+// Handwriting — the name on the first screen, and hand-lettered labels later.
+const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Nabiha Sharif",
@@ -20,7 +24,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className={`${caveat.variable} h-full antialiased`}>
       <body className="min-h-full">{children}</body>
     </html>
   );
