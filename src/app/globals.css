@@ -1,10 +1,12 @@
 @import "tailwindcss";
 
-/* Redesign — a black canvas, a night sky, and things drawn onto it by hand. */
+/* Redesign — a scrapbook page on black paper: crayon, chalk dust, things drawn by hand. */
 :root {
   color-scheme: dark;
   /* warm off-white for the hand-lettered text and the sketch lines */
   --cream: #f3e9d8;
+  /* the one loud crayon: underlines and accents */
+  --coral: #ef7b6a;
 }
 
 @theme inline {
@@ -21,9 +23,10 @@ body {
 
 /* ---------------------------------------------------------------
    First screen — "drawn live".
-   Order: the sky fades up → the name is written letter by letter →
-   the portrait is scribbled in as a sketch → colour floods out from
-   the laptop → the constellations take their turn (NightSky.tsx).
+   Order: the chalk dust fades up → the name is written letter by letter
+   and underlined → the portrait is scribbled in as a sketch → stickers
+   are slapped down around it (Sticker.tsx) → colour floods out from the
+   laptop.
 
    Every entrance uses `backwards` fill and animates FROM its hidden
    state, so the resting styles below are the finished picture: that
@@ -99,6 +102,130 @@ body {
   }
 }
 
+/* the crayon underline under the name, drawn left to right */
+.name-underline path {
+  fill: none;
+  stroke: var(--coral);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: underline 0.7s 1.9s cubic-bezier(0.5, 0, 0.3, 1) backwards;
+}
+
+@keyframes underline {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Crayon "boil". ScrapBoard steps data-boil 0 → 1 → 2 about six times
+   a second; each value uses a differently-wobbled filter from
+   CrayonFilters.tsx, so anything with .boil looks redrawn every frame.
+   With no timer running (reduced motion) it just keeps the first.
+--------------------------------------------------------------- */
+.boil {
+  filter: url(#boil-0);
+}
+
+[data-boil="1"] .boil {
+  filter: url(#boil-1);
+}
+
+[data-boil="2"] .boil {
+  filter: url(#boil-2);
+}
+
+/* a sticker's handwritten label: scribbled in underneath on hover or focus */
+.sticker-label {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  font-family: var(--font-caveat), cursive;
+  font-size: 1.2rem;
+  line-height: 1.2;
+  color: var(--cream);
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    clip-path 0.45s ease-out;
+}
+
+.sticker:hover .sticker-label,
+.sticker:focus-visible .sticker-label {
+  opacity: 1;
+  clip-path: inset(0);
+}
+
+/* no hover on touch screens, so the labels are simply there */
+@media (hover: none) {
+  .sticker-label {
+    font-size: 1rem;
+    opacity: 0.8;
+    clip-path: none;
+  }
+}
+
+/* "drag around" hint: arrives late, leaves the moment anything is dragged */
+.board-hint {
+  position: absolute;
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  font-family: var(--font-caveat), cursive;
+  font-size: 1.25rem;
+  color: var(--cream);
+  opacity: 0.7;
+  pointer-events: none;
+  transition: opacity 0.6s;
+  animation: hint-in 1s 5.4s ease-out backwards;
+}
+
+.board-hint.is-done {
+  opacity: 0;
+}
+
+.board-hint-icon {
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: hint-nudge 2.4s 6.4s ease-in-out infinite;
+}
+
+@keyframes hint-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hint-nudge {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(3px, -2px);
+  }
+  50% {
+    transform: translate(-3px, 2px);
+  }
+  75% {
+    transform: translate(2px, 2px);
+  }
+}
+
 /* the portrait fades out at the bottom, where the illustration is cropped */
 .portrait {
   -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 99%);
@@ -166,6 +293,9 @@ body {
   .night-sky,
   .name-letter,
   .name-plus,
+  .name-underline path,
+  .board-hint,
+  .board-hint-icon,
   .portrait-scribble,
   .portrait-flood,
   .portrait-lines,
