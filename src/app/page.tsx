@@ -1,5 +1,4 @@
-import ScrollRevealExperience from "@/components/ScrollRevealExperience";
-
+// The redesign starts here: one empty black screen.
 export default function Home() {
-  return <ScrollRevealExperience />;
+  return <main className="min-h-dvh bg-black" />;
 }
