@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
-/* Redesign — a blank black canvas. Everything else gets added from here. */
+/* Redesign — a black canvas, a night sky, and things drawn onto it by hand. */
 :root {
   color-scheme: dark;
-  /* warm off-white for the hand-lettered text on the black */
+  /* warm off-white for the hand-lettered text and the sketch lines */
   --cream: #f3e9d8;
 }
 
@@ -18,3 +18,159 @@ body {
   background: #000;
   color: #fff;
 }
+
+/* ---------------------------------------------------------------
+   First screen — "drawn live".
+   Order: the sky fades up → the name is written letter by letter →
+   the portrait is scribbled in as a sketch → colour floods out from
+   the laptop → the constellations take their turn (NightSky.tsx).
+
+   Every entrance uses `backwards` fill and animates FROM its hidden
+   state, so the resting styles below are the finished picture: that
+   is what reduced motion (and any browser without the animation) shows.
+--------------------------------------------------------------- */
+
+.night-sky {
+  animation: sky-in 2.6s 0.1s ease-out backwards;
+}
+
+@keyframes sky-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* the name: each letter's outline is traced, then it fills with ink */
+.name-text {
+  font-family: var(--font-caveat), cursive;
+  font-size: 100px;
+  font-weight: 500;
+  letter-spacing: 6px;
+  fill: var(--cream);
+  stroke: var(--cream);
+  stroke-width: 0.6px;
+  stroke-linejoin: round;
+}
+
+.name-letter {
+  /* longer than any letter's outline, so one dash can hide or show all of it */
+  stroke-dasharray: 700;
+  animation: letter-write 1s ease-in-out backwards;
+  animation-delay: calc(0.35s + var(--i) * 0.17s);
+}
+
+@keyframes letter-write {
+  from {
+    stroke-dashoffset: 700;
+    fill-opacity: 0;
+  }
+  55% {
+    fill-opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+  }
+}
+
+/* the plus blinks on once the name is written, then keeps a slow twinkle */
+.name-plus {
+  font-size: 42px;
+  letter-spacing: 0;
+  stroke-width: 0;
+  animation:
+    plus-in 0.5s 2.2s ease-out backwards,
+    plus-twinkle 3.6s 2.7s ease-in-out infinite;
+}
+
+@keyframes plus-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes plus-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* the portrait fades out at the bottom, where the illustration is cropped */
+.portrait {
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 99%);
+  mask-image: linear-gradient(to bottom, #000 78%, transparent 99%);
+}
+
+/* 1 — the sketch: a thick scribble uncovers the line art */
+.portrait-scribble {
+  stroke-dasharray: 1;
+  animation: scribble 2.1s 1.4s cubic-bezier(0.45, 0.05, 0.4, 1) backwards;
+}
+
+@keyframes scribble {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* 2 — the colour: a soft-edged circle grows out from the laptop */
+.portrait-flood {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flood 1.5s 3.3s cubic-bezier(0.5, 0, 0.3, 1) backwards;
+}
+
+@keyframes flood {
+  from {
+    transform: scale(0);
+  }
+}
+
+/* 3 — the sketch lines stay until the colour has arrived, then melt away */
+.portrait-lines {
+  opacity: 0;
+  animation: lines-out 4.8s linear backwards;
+}
+
+@keyframes lines-out {
+  from,
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* afterwards she bobs very slightly, like breathing */
+.portrait-float {
+  animation: portrait-float 6s 4.8s ease-in-out infinite;
+}
+
+@keyframes portrait-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* reduced motion: skip straight to the finished picture */
+@media (prefers-reduced-motion: reduce) {
+  .night-sky,
+  .name-letter,
+  .name-plus,
+  .portrait-scribble,
+  .portrait-flood,
+  .portrait-lines,
+  .portrait-float {
+    animation: none;
+  }
+}
+

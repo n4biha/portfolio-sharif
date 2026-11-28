@@ -1,26 +1,35 @@
-import Image from "next/image";
+import type { CSSProperties } from "react";
+import DrawnPortrait from "@/components/DrawnPortrait";
+import NightSky from "@/components/NightSky";
 
-// The redesign starts here: the name, hand-lettered, over the illustration.
+const NAME = "nabiha";
+
+// The first screen: a night sky, the name written out by hand, and the portrait
+// sketched in and then coloured. All the motion is in globals.css and
+// NightSky.tsx, and all of it switches off for reduced motion.
 export default function Home() {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-[clamp(0.75rem,3vh,2rem)] bg-black px-6">
-      <h1 className="relative font-hand text-cream text-[clamp(3.5rem,11vw,6rem)] leading-none font-medium tracking-[0.06em]">
-        nabiha
-        {/* the little plus from the mockup, hung off the top right so the letters stay centred */}
-        <span aria-hidden="true" className="absolute top-[0.1em] left-full ml-[0.1em] text-[0.42em] leading-none tracking-normal">
-          +
-        </span>
-      </h1>
-      <Image
-        src="/images/nabiha-illustration.webp"
-        alt="Illustration of Nabiha in a hoodie, smiling behind her laptop"
-        width={1312}
-        height={1199}
-        priority
-        sizes="(max-width: 640px) 78vw, 440px"
-        className="h-auto w-[min(78vw,440px)] select-none"
-        draggable={false}
-      />
-    </main>
+    <>
+      <NightSky />
+      <main className="relative z-10 flex min-h-dvh flex-col items-center justify-center gap-[clamp(0.25rem,2vh,1.25rem)] px-6">
+        <h1 aria-label={NAME} className="w-[min(70vw,420px)]">
+          {/* SVG text so each letter's outline can be drawn before it fills in */}
+          <svg viewBox="0 0 420 130" aria-hidden="true" className="block h-auto w-full overflow-visible">
+            <text x="223" y="98" textAnchor="middle" className="name-text">
+              {NAME.split("").map((letter, i) => (
+                <tspan key={i} className="name-letter" style={{ "--i": i } as CSSProperties}>
+                  {letter}
+                </tspan>
+              ))}
+              {/* the little plus from the mockup, raised at the top right */}
+              <tspan className="name-plus" dx="8" dy="-36">
+                +
+              </tspan>
+            </text>
+          </svg>
+        </h1>
+        <DrawnPortrait className="w-[min(78vw,440px)]" />
+      </main>
+    </>
   );
 }
