@@ -90,7 +90,7 @@ export const PHOTOS: readonly AboutPhoto[] = [
     src: "/images/about/brain-colour.jpg",
     alt: "A brain seen from above, drawn in fine glowing lines: warm pinks and yellows on the left half, blues and purples on the right, on a dark background",
     title: "Cognitive Science",
-    text: "One of my two majors: how people think.",
+    text: "The mind and consciousness fascinate me. It’s so cool to learn the computation behind our own cognitive processes.",
     aspect: 0.862,
   },
   {
@@ -112,7 +112,7 @@ export const PHOTOS: readonly AboutPhoto[] = [
     src: "/images/about/teaching-kids.jpg",
     alt: "Two children at a table with modelling clay wired to a small circuit board, beside a laptop showing a pair of drums; one of them smiles at the camera",
     title: "Teaching",
-    text: "Clay, wires and a laptop: a drum kit you can play.",
+    text: "Taught at Code Ninjas for three years, my first part-time job. It grew my passion for building in edtech and exploring accessible, inclusive design.",
     aspect: 0.926,
   },
   {
@@ -158,14 +158,6 @@ export const PHOTOS: readonly AboutPhoto[] = [
     shape: "tall",
   },
   {
-    // the whole photo, uncropped, with the red sign blurred, at Nabiha's request
-    src: "/images/about/game-day-blur.jpg",
-    alt: "Friends leaning over the railing of a blue wooden stand painted with a gold bear inside a C, smiling, one holding up two peace signs; a Cal sign and a blurred red sign stand in front",
-    title: "Go Bears",
-    text: "Game day with friends.",
-    aspect: 1.333,
-  },
-  {
     src: "/images/about/matcha-cups.jpg",
     alt: "Two iced matcha drinks with fruit at the bottom, one orange and one red, beside a leafy plant",
     title: "Matcha, always",
@@ -174,10 +166,11 @@ export const PHOTOS: readonly AboutPhoto[] = [
     aspect: 1.172,
   },
   {
-    src: "/images/about/sea-float.jpg",
-    alt: "A group of friends lying on a large white float on green-blue sea water, with rocky cliffs and boats behind them",
+    // the whole photo; the frame matches its shape
+    src: "/images/about/sea-paddle.jpg",
+    alt: "Friends in the sea at sunset around a blue floating mat and paddleboards, one standing on a board, with hills and buildings along the coast behind",
     title: "Out at sea",
-    text: "Everyone on one float.",
-    shape: "tall",
+    text: "A sunset swim with everyone.",
+    aspect: 1.459,
   },
 ];

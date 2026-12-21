@@ -204,7 +204,11 @@ export function mountAboutGallery(
       style.transform = `translate3d(${(x * reach).toFixed(2)}px,${(y * reach).toFixed(2)}px,0) translate(-50%,-50%) scale(${scale.toFixed(4)})`;
       style.opacity = String(clamp(0, started * 3, 1) * (1 - leaving) ** 1.5);
       style.zIndex = String(tile.index === selected ? 3000 : Math.round((z + 1) * 1000));
-      style.setProperty("--shade", (((1 - z) / 2) ** 1.15 * BACK_SHADE * (1 - tile.lift)).toFixed(3));
+      // Rounding can leave z a hair past 1 for a picture dead on the front.
+      // Without the clamp that is a negative number to a power: not a number,
+      // which the browser reads as a fully black picture.
+      const back = clamp(0, (1 - z) / 2, 1);
+      style.setProperty("--shade", (back ** 1.15 * BACK_SHADE * (1 - tile.lift)).toFixed(3));
     }
   }
 
