@@ -9,10 +9,10 @@ import "./home.css";
 // Small tracked capitals: the caption under the photo and the three links.
 const dmMono = DM_Mono({ variable: "--font-dm-mono", subsets: ["latin"], weight: "400" });
 
-// The italic serif heading inside the About Me scrapbook.
+// The italic serif heading on the About Me wall.
 const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], style: "italic", axes: ["opsz"] });
 
-// Body text inside the scrapbook.
+// Body text on the About Me wall.
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 
 export const metadata: Metadata = {

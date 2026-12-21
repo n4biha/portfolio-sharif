@@ -6,7 +6,7 @@ import { MotionConfig, motion, useReducedMotion, type Variants } from "framer-mo
 import { useEffect, useRef, useState } from "react";
 import portrait from "../../../public/images/nabiha-portrait.jpg";
 import sitter from "../../../public/images/smiski-footer/smiski-title-sitter.png";
-import AboutScrapbook from "./AboutScrapbook";
+import AboutGallery from "./AboutGallery";
 import SlowColorCursor from "./SlowColorCursor";
 
 /*
@@ -179,7 +179,7 @@ export default function HomeIntro() {
     if (dialog && !dialog.open) dialog.showModal();
   };
 
-  // The other pages' "About" link points at /#about: open the scrapbook for it.
+  // The other pages' "About" link points at /#about: open the About gallery for it.
   useEffect(() => {
     if (stage === 3 && window.location.hash === "#about") {
       const dialog = about.current;
@@ -292,7 +292,7 @@ export default function HomeIntro() {
       </main>
 
       <SlowColorCursor />
-      <AboutScrapbook ref={about} />
+      <AboutGallery ref={about} />
     </MotionConfig>
   );
 }

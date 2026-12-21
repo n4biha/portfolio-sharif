@@ -12,7 +12,7 @@
   attached to the Portfolio Redesign Handoff page in her notes), and the
   numbers below are the demo's. It is decoration only: the normal pointer stays,
   the canvas never takes clicks, and nothing is drawn for touch, for people who
-  ask for reduced motion, or while the About Me scrapbook is open. The drawing
+  ask for reduced motion, or while the About Me gallery is open. The drawing
   loop stops by itself once the ring has caught up and the outlines have faded.
 */
 
@@ -163,11 +163,11 @@ export default function SlowColorCursor() {
       schedule();
     };
 
-    const scrapbookOpen = () => document.querySelector("dialog[open]") !== null;
+    const aboutOpen = () => document.querySelector("dialog[open]") !== null;
 
     const onMove = (event: PointerEvent) => {
       if (event.pointerType === "touch" || reduced.matches) return;
-      if (scrapbookOpen()) {
+      if (aboutOpen()) {
         letGo();
         return;
       }
@@ -177,10 +177,10 @@ export default function SlowColorCursor() {
       schedule();
     };
 
-    // A click may have opened the scrapbook: look once the click has landed.
+    // A click may have opened the gallery: look once the click has landed.
     const onClick = () => {
       requestAnimationFrame(() => {
-        if (scrapbookOpen()) letGo();
+        if (aboutOpen()) letGo();
       });
     };
 
