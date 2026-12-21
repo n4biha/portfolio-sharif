@@ -48,6 +48,15 @@ export const PHOTOS: readonly AboutPhoto[] = [
     focus: "49% 40%",
   },
   {
+    src: "/images/about/meadow-hike.jpg",
+    alt: "A line of hikers walking through a meadow toward a tall granite peak, with pine trees on both sides",
+    title: "Out on the trail",
+    text: "Hiking with friends, one behind the other.",
+    shape: "tall",
+    // keeps the top of the peak and the nearest hiker in the frame
+    focus: "50% 33%",
+  },
+  {
     src: "/images/smiski-footer/smiski-berkeley.png",
     alt: "A Smiski figure in Berkeley colours",
     title: "At Berkeley",
