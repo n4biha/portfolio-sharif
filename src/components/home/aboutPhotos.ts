@@ -112,7 +112,7 @@ export const PHOTOS: readonly AboutPhoto[] = [
     src: "/images/about/teaching-kids.jpg",
     alt: "Two children at a table with modelling clay wired to a small circuit board, beside a laptop showing a pair of drums; one of them smiles at the camera",
     title: "Teaching",
-    text: "Taught at Code Ninjas for three years, my first part-time job. It grew my passion for building in edtech and exploring accessible, inclusive design.",
+    text: "@ Code Ninjas for three years, my first part-time job. It grew my passion for building in edtech and exploring accessible, inclusive design.",
     aspect: 0.926,
   },
   {
