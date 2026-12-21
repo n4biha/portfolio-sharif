@@ -3,7 +3,8 @@
 
   The pictures sit on an invisible ball in the middle of a black screen. The
   ball stays where it is and spins: slowly by itself, and wherever you send it
-  when you drag, flick, scroll or press an arrow key. Every picture keeps facing
+  when you drag, flick, scroll or press an arrow key. With a mouse it also tips
+  gently toward the pointer, without being dragged. Every picture keeps facing
   you. The ones at the front are large and bright; the ones round the back are
   small and dim, and show through the gaps.
 
@@ -67,6 +68,13 @@ const LEAVE_MS = 620;
 const INTRO_STAGGER_MS = 45;
 // How much the picked picture grows.
 const LIFT_SCALE = 0.14;
+// The lean: with a mouse, the whole ball tips toward the pointer without being
+// dragged. This is the tip, in radians, with the pointer at the edge of the
+// screen (0.32 is about 18 degrees), and how softly it follows.
+const LEAN_MAX = 0.32;
+const LEAN_MS = 280;
+// With a picture picked the ball leans less, so the picture stays put.
+const LEAN_PICKED = 0.4;
 
 const clamp = (low: number, value: number, high: number) => Math.max(low, Math.min(high, value));
 const easeOut = (t: number) => 1 - (1 - t) ** 4;
@@ -167,6 +175,9 @@ export function mountAboutGallery(
   let selected: number | null = null;
   let openedAt = 0;
   let leavingAt = 0; // 0 = not leaving
+  let centre: Point = { x: 0, y: 0 }; // of the ball, inside the viewport
+  let lean: Point = { x: 0, y: 0 }; // how far it is tipped now: -1 to 1 each way
+  let leanTo: Point = { x: 0, y: 0 }; // and where the pointer is asking it to be
   let frame = 0;
   let previousFrame = 0;
   let suppressClick = false;
@@ -176,11 +187,16 @@ export function mountAboutGallery(
 
   function paint(now: number) {
     if (!dialog.open || still() || !width) return;
+    // the lean is laid over the ball's own turning, and never changes it
+    const tip = Math.hypot(lean.x, lean.y);
+    const leanAxis = dragAxis(lean.x, lean.y);
+    const picked = selected === null ? 1 : LEAN_PICKED;
+    const view = tip > 1e-4 ? combine(turn(leanAxis.x, leanAxis.y, 0, tip * LEAN_MAX * picked), facingNow) : facingNow;
     for (const tile of tiles) {
       const started = (now - openedAt - tile.index * INTRO_STAGGER_MS) / INTRO_MS;
       const leaving = leavingAt ? clamp(0, (now - leavingAt) / LEAVE_MS, 1) : 0;
       const arrived = easeOut(clamp(0, started, 1)) * (1 - easeInOut(leaving));
-      const [x, y, z] = rotate(facingNow, tile.at);
+      const [x, y, z] = rotate(view, tile.at);
       const near = 1 / (1 - PERSPECTIVE * z);
       const reach = radius * near * arrived;
       const scale = near * (0.3 + 0.7 * arrived) * (1 + LIFT_SCALE * tile.lift);
@@ -201,6 +217,9 @@ export function mountAboutGallery(
     // so a picture at the front stays roughly under the finger that drags it
     pull = 1 / (radius * 1.4);
     const unit = radius * 0.56;
+    // every picture is placed from the ball's middle, so the first one's
+    // untransformed position is that middle
+    if (tiles.length) centre = { x: tiles[0].el.offsetLeft, y: tiles[0].el.offsetTop };
     for (const tile of tiles) {
       // every picture of one size covers the same area, whatever its shape
       const w = unit * tile.size * Math.sqrt(tile.aspect);
@@ -247,11 +266,17 @@ export function mountAboutGallery(
       else tile.lift = to;
     }
 
+    // the lean follows the pointer softly
+    const follow = 1 - Math.exp(-elapsed / LEAN_MS);
+    lean = { x: lean.x + (leanTo.x - lean.x) * follow, y: lean.y + (leanTo.y - lean.y) * follow };
+    const leaning = Math.hypot(leanTo.x - lean.x, leanTo.y - lean.y) > 0.002;
+    if (!leaning) lean = leanTo;
+
     const arriving = leavingAt > 0 || now - openedAt < INTRO_MS + tiles.length * INTRO_STAGGER_MS + 40;
     paint(now);
 
     // With a picture picked and everything at rest there is nothing to draw.
-    if (turning || lifting || arriving) frame = requestAnimationFrame(tick);
+    if (turning || lifting || arriving || leaning) frame = requestAnimationFrame(tick);
     else previousFrame = 0;
   }
 
@@ -343,6 +368,28 @@ export function mountAboutGallery(
     push(dragAxis(-event.deltaX * unit, -event.deltaY * unit), WHEEL_PUSH);
   }
 
+  // A mouse moving anywhere over the screen tips the ball toward it. Not for
+  // touch (there is no pointer to follow), and not while dragging, when the
+  // finger is already turning the ball itself.
+  function onAim(event: PointerEvent) {
+    if (still() || event.pointerType !== "mouse" || !width) return;
+    if (drag?.moved) {
+      leanTo = { x: 0, y: 0 };
+      return;
+    }
+    const box = viewport.getBoundingClientRect();
+    leanTo = {
+      x: clamp(-1, (event.clientX - box.left - centre.x) / (box.width / 2), 1),
+      y: clamp(-1, (event.clientY - box.top - centre.y) / (box.height / 2), 1),
+    };
+    schedule();
+  }
+
+  function onAimEnd() {
+    leanTo = { x: 0, y: 0 };
+    schedule();
+  }
+
   function onPointerDown(event: PointerEvent) {
     if (still() || !event.isPrimary || event.button !== 0) return;
     const point = { x: event.clientX, y: event.clientY };
@@ -428,6 +475,8 @@ export function mountAboutGallery(
     delete viewport.dataset.dragging;
     suppressClick = false;
     leavingAt = 0;
+    lean = { x: 0, y: 0 };
+    leanTo = { x: 0, y: 0 };
     viewport.dataset.still = String(still());
     spin = { x: 0, y: 0 };
     for (const tile of tiles) {
@@ -452,6 +501,8 @@ export function mountAboutGallery(
   openObserver.observe(dialog, { attributes: true, attributeFilter: ["open"] });
   reduceMotion.addEventListener("change", reset);
   dialog.addEventListener("keydown", onKey);
+  dialog.addEventListener("pointermove", onAim);
+  dialog.addEventListener("pointerleave", onAimEnd);
   viewport.addEventListener("wheel", onWheel, { passive: false });
   viewport.addEventListener("pointerdown", onPointerDown);
   viewport.addEventListener("pointermove", onPointerMove);
@@ -471,6 +522,8 @@ export function mountAboutGallery(
       openObserver.disconnect();
       reduceMotion.removeEventListener("change", reset);
       dialog.removeEventListener("keydown", onKey);
+      dialog.removeEventListener("pointermove", onAim);
+      dialog.removeEventListener("pointerleave", onAimEnd);
       viewport.removeEventListener("wheel", onWheel);
       viewport.removeEventListener("pointerdown", onPointerDown);
       viewport.removeEventListener("pointermove", onPointerMove);
