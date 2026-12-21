@@ -201,14 +201,42 @@ html:has(.nb-about[open]:not([data-closing])) .nb-home {
   transition: transform 160ms ease;
 }
 
-.nb-link:hover {
-  color: var(--tile);
-  text-decoration: underline;
-  text-underline-offset: 5px;
+/* The word is there twice, stacked, in a window one line tall. On hover the
+   white copy rolls up and out, and the copy in the link's colour rolls in. */
+.nb-roll {
+  display: block;
+  height: 1.25em;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
-.nb-link:hover .nb-arrow {
-  transform: translate(2px, -2px);
+.nb-roll > span {
+  display: block;
+  transition: transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.nb-roll > span + span {
+  color: var(--tile);
+}
+
+/* keyboard focus, and a press: the press is what a phone gets */
+.nb-link:is(:focus-visible, :active) .nb-roll > span {
+  transform: translateY(-100%);
+}
+
+.nb-link:is(:focus-visible, :active) .nb-arrow {
+  transform: translate(3px, -3px);
+}
+
+/* only where there is a real pointer: a tap would leave it stuck rolled */
+@media (hover: hover) {
+  .nb-link:hover .nb-roll > span {
+    transform: translateY(-100%);
+  }
+
+  .nb-link:hover .nb-arrow {
+    transform: translate(3px, -3px);
+  }
 }
 
 .nb-link:focus-visible {
@@ -398,8 +426,14 @@ html:has(.nb-about[open]:not([data-closing])) .nb-home {
     transition: none;
   }
 
-  .nb-link:hover .nb-arrow {
+  .nb-link:hover .nb-arrow,
+  .nb-link:is(:focus-visible, :active) .nb-arrow {
     transform: none;
+  }
+
+  /* the word swaps to its colour without rolling */
+  .nb-roll > span {
+    transition: none;
   }
 
   /* he still glows, without the wiggle, the hop or the breathing */

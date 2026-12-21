@@ -126,6 +126,18 @@ function settled(img: HTMLImageElement) {
   return loaded.then(() => (img.naturalWidth > 0 ? img.decode().catch(() => undefined) : undefined));
 }
 
+// A link's word, twice: on hover the first copy rolls up out of sight and the
+// second, in the link's own colour, rolls in from below (see .nb-roll in
+// home.css). Screen readers get the word once.
+function Roll({ children }: { children: string }) {
+  return (
+    <span className="nb-roll">
+      <span>{children}</span>
+      <span aria-hidden="true">{children}</span>
+    </span>
+  );
+}
+
 function Arrow() {
   return (
     <svg className="nb-arrow" viewBox="0 0 10 10" aria-hidden="true">
@@ -299,13 +311,13 @@ export default function HomeIntro() {
             animate={stage >= 3 ? "show" : "hidden"}
           >
             <button type="button" className="nb-link nb-link--about" aria-haspopup="dialog" onClick={openAbout}>
-              About me <Arrow />
+              <Roll>About me</Roll> <Arrow />
             </button>
             <Link className="nb-link nb-link--experience" href="/experience" onClick={leaveTo("/experience")}>
-              Experience <Arrow />
+              <Roll>Experience</Roll> <Arrow />
             </Link>
             <Link className="nb-link nb-link--projects" href="/projects" onClick={leaveTo("/projects")}>
-              Projects <Arrow />
+              <Roll>Projects</Roll> <Arrow />
             </Link>
             {/* The Smiski is his own button, sitting at the far right end of the
                 line. He comes last so the keyboard reaches the three links first. */}
