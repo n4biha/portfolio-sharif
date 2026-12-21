@@ -123,6 +123,13 @@ export const PHOTOS: readonly AboutPhoto[] = [
     focus: "50% 70%",
   },
   {
+    src: "/images/about/ramen.jpg",
+    alt: "A bowl of ramen in a blue and white bowl: noodles in clear broth with sliced beef, green onion, bamboo shoots, seaweed and a soft-boiled egg",
+    title: "Ramen",
+    text: "Always a good idea.",
+    aspect: 0.750,
+  },
+  {
     src: "/images/about/dorm-hallway.jpg",
     alt: "Friends posing in a narrow hallway: one braced between the walls near the ceiling, one doing a handstand, the rest smiling behind them",
     title: "The hallway",
@@ -166,11 +173,18 @@ export const PHOTOS: readonly AboutPhoto[] = [
     aspect: 1.172,
   },
   {
+    src: "/images/about/sweet-treat.jpg",
+    alt: "A mound of shaved ice piled with mango, sliced almonds and a scoop of ice cream, topped with mint leaves, on a wooden tray",
+    title: "Sweet treat?",
+    text: "I’ll never say no.",
+    aspect: 0.935,
+  },
+  {
     // the whole photo; the frame matches its shape
-    src: "/images/about/sea-paddle.jpg",
-    alt: "Friends in the sea at sunset around a blue floating mat and paddleboards, one standing on a board, with hills and buildings along the coast behind",
+    src: "/images/about/sea-above.jpg",
+    alt: "Friends seen from above in dark blue sea: some lying on a blue floating mat, some on paddleboards waving up at the camera, a few swimming in orange life jackets",
     title: "Out at sea",
     text: "A sunset swim with everyone.",
-    aspect: 1.459,
+    aspect: 1.478,
   },
 ];
