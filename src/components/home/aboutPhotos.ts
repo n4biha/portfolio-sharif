@@ -78,11 +78,11 @@ export const PHOTOS: readonly AboutPhoto[] = [
     focus: "50% 33%",
   },
   {
-    // one of the pieces from her own About Me slide, on its light background
-    src: "/images/about/cog-sci-brain.jpg",
-    alt: "A halftone drawing of a brain with two red starbursts on it",
+    src: "/images/about/brain-colour.jpg",
+    alt: "A brain seen from above, drawn in fine glowing lines: warm pinks and yellows on the left half, blues and purples on the right, on a dark background",
     title: "Cognitive Science",
     text: "One of my two majors: how people think.",
+    aspect: 0.862,
   },
   {
     src: "/images/about/kayak-bay.jpg",
