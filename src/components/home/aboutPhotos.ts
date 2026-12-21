@@ -96,6 +96,14 @@ export const PHOTOS: readonly AboutPhoto[] = [
     focus: "50% 56%",
   },
   {
+    // cropped to the table and the hands, so that the children's faces are
+    // not on a public page
+    src: "/images/about/teaching-build.jpg",
+    alt: "Children’s hands on a table with modelling clay wired to a small circuit board, beside a laptop showing a pair of drums",
+    title: "Teaching",
+    text: "Clay, wires and a laptop: a drum kit you can play.",
+  },
+  {
     src: "/images/about/golden-gate.jpg",
     alt: "The Golden Gate Bridge across blue water under a clear sky, with a small wave breaking on the beach in front",
     title: "The Bay",
