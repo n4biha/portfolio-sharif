@@ -150,14 +150,6 @@ export const PHOTOS: readonly AboutPhoto[] = [
     shape: "tall",
   },
   {
-    // one of the pieces from her own About Me slide, on its light background
-    src: "/images/about/data-science-laptop.jpg",
-    alt: "Two hands typing on a laptop with a coral screen, in a halftone collage style",
-    title: "Data Science",
-    text: "The other major: what the numbers say.",
-    shape: "wide",
-  },
-  {
     // the whole photo, uncropped, with the red sign blurred, at Nabiha's request
     src: "/images/about/game-day-blur.jpg",
     alt: "Friends leaning over the railing of a blue wooden stand painted with a gold bear inside a C, smiling, one holding up two peace signs; a Cal sign and a blurred red sign stand in front",
