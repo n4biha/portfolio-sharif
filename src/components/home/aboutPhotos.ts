@@ -123,11 +123,12 @@ export const PHOTOS: readonly AboutPhoto[] = [
     focus: "50% 70%",
   },
   {
-    src: "/images/about/ramen.jpg",
+    // cropped to the bowl: the glasses and bottles above it are left out
+    src: "/images/about/ramen-bowl.jpg",
     alt: "A bowl of ramen in a blue and white bowl: noodles in clear broth with sliced beef, green onion, bamboo shoots, seaweed and a soft-boiled egg",
     title: "Ramen",
     text: "Always a good idea.",
-    aspect: 0.750,
+    aspect: 0.955,
   },
   {
     src: "/images/about/dorm-hallway.jpg",
