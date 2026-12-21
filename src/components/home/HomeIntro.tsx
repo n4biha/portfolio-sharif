@@ -251,8 +251,8 @@ export default function HomeIntro() {
             >
               <span>Product · Data Science · AI/ML</span>
               <span>
-                <span aria-hidden="true">Data + Cog Sci @ UC Berkeley</span>
-                <span className="sr-only">Data Science and Cognitive Science at UC Berkeley</span>
+                <span aria-hidden="true">Studying @ UC Berkeley</span>
+                <span className="sr-only">Studying at UC Berkeley</span>
               </span>
             </motion.figcaption>
           </figure>
