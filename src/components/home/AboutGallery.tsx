@@ -13,6 +13,10 @@ import { useEffect, useRef, useState, type CSSProperties, type RefObject, type S
 import { mountAboutGallery, type AboutGalleryHandle } from "./aboutGalleryMotion";
 import { ABOUT_INTRO, PHOTOS } from "./aboutPhotos";
 
+// How long the black takes to thin out over the returning home page. Keep it
+// the same as the nb-about-out time in home.css.
+const SETTLE_MS = 820;
+
 // width / height for each shape
 const ASPECT = { wide: 1.4, tall: 0.74, square: 1 } as const;
 
@@ -33,8 +37,12 @@ export default function AboutGallery({ ref }: { ref: RefObject<HTMLDialogElement
     };
   }, [ref]);
 
-  // Closing plays an exit first: the pictures fall back into the middle and the
-  // black fades away, then the dialog really closes.
+  // Closing plays an exit in two parts, then the dialog really closes.
+  //  1. "true": the pictures fall back into the middle and the words drop
+  //     away. The screen stays black and the home page stays hidden.
+  //  2. "settle": the black thins out while the home page comes up through
+  //     it, so the home page is never just sitting there underneath.
+  // home.css keys off data-closing for both parts.
   const close = () => {
     const dialog = ref.current;
     if (!dialog || !dialog.open || dialog.dataset.closing) return;
@@ -45,8 +53,11 @@ export default function AboutGallery({ ref }: { ref: RefObject<HTMLDialogElement
     }
     dialog.dataset.closing = "true";
     window.setTimeout(() => {
-      delete dialog.dataset.closing;
-      dialog.close();
+      dialog.dataset.closing = "settle";
+      window.setTimeout(() => {
+        delete dialog.dataset.closing;
+        dialog.close();
+      }, SETTLE_MS);
     }, wait);
   };
 

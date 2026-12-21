@@ -63,7 +63,7 @@ const INTRO_MS = 1000;
 // It starts a beat after the screen begins to darken.
 const INTRO_WAIT_MS = 140;
 // The exit: they all fall back into the middle and fade.
-const LEAVE_MS = 800;
+const LEAVE_MS = 620;
 const INTRO_STAGGER_MS = 45;
 // How much the picked picture grows.
 const LIFT_SCALE = 0.14;
