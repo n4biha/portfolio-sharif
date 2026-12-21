@@ -70,6 +70,14 @@ export const PHOTOS: readonly AboutPhoto[] = [
     focus: "50% 80%",
   },
   {
+    // trimmed to the sign: the full photo has a lot of hillside under it
+    src: "/images/about/los-angeles.jpg",
+    alt: "The white Hollywood sign on a green hillside under a blue sky, with a radio tower on the ridge behind it",
+    title: "Los Angeles",
+    text: "Second home.",
+    shape: "wide",
+  },
+  {
     src: "/images/about/meadow-hike.jpg",
     alt: "A line of hikers walking through a meadow toward a tall granite peak, with pine trees on both sides",
     title: "Out on the trail",
