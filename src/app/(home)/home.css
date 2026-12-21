@@ -53,6 +53,24 @@ html:has(.nb-about[open]) {
   /* the letters fly in from beyond the edges, and the Smiski's glow spills
      past the bottom; never let either add a scrollbar */
   overflow: clip;
+  /* it steps back as About me opens over it, and forward again as it closes */
+  transition:
+    transform 560ms cubic-bezier(0.22, 0.7, 0.2, 1),
+    opacity 420ms ease;
+}
+
+html:has(.nb-about[open]:not([data-closing])) .nb-home {
+  transform: scale(0.955);
+  opacity: 0;
+}
+
+/* leaving for Projects or Experience: fade out first (HomeIntro.tsx) */
+.nb-home[data-leaving] {
+  transform: translateY(-8px);
+  opacity: 0;
+  transition:
+    transform 260ms ease-in,
+    opacity 240ms ease-in;
 }
 
 /* One width drives everything: the name, the photo, the caption and the links
@@ -420,16 +438,70 @@ html:has(.nb-about[open]) {
 
 .nb-about[open] {
   display: block;
-  animation: nb-about-fade 320ms ease both;
+  animation: nb-about-fade 460ms cubic-bezier(0.22, 0.7, 0.2, 1) both;
 }
 
 .nb-about::backdrop {
   background: #000;
 }
 
+.nb-about[open]::backdrop {
+  animation: nb-about-fade 460ms cubic-bezier(0.22, 0.7, 0.2, 1) both;
+}
+
+/* closing: AboutGallery.tsx sets data-closing, waits, then really closes */
+.nb-about[data-closing],
+.nb-about[data-closing]::backdrop {
+  animation: nb-about-out 440ms cubic-bezier(0.5, 0, 0.75, 0.4) both;
+}
+
 @keyframes nb-about-fade {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes nb-about-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* The words arrive after the black: the title bar, then the headline, the
+   sentence and the arrows, each rising a little. New words for a picked
+   picture rise in the same way. */
+@keyframes nb-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+.nb-about[open] .nb-about-header {
+  animation: nb-about-fade 600ms ease 220ms both;
+}
+
+.nb-about-words h3 {
+  animation: nb-rise-in 720ms cubic-bezier(0.2, 0.7, 0.2, 1) 120ms both;
+}
+
+.nb-about-words p {
+  animation: nb-rise-in 720ms cubic-bezier(0.2, 0.7, 0.2, 1) 200ms both;
+}
+
+.nb-about[open] .nb-about-controls {
+  animation: nb-rise-in 720ms cubic-bezier(0.2, 0.7, 0.2, 1) 420ms both;
+}
+
+/* the words leave a touch ahead of the black */
+.nb-about[data-closing] :is(.nb-about-words, .nb-about-controls, .nb-about-header) {
+  animation: nb-words-out 260ms ease both;
+}
+
+@keyframes nb-words-out {
+  to {
+    opacity: 0;
+    transform: translateY(10px);
   }
 }
 
@@ -591,7 +663,19 @@ html:has(.nb-about[open]) {
   color: #e9e6e1;
   cursor: pointer;
   pointer-events: auto;
-  transition: color 160ms ease;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.nb-about-close:active,
+.nb-about-arrows button:active {
+  transform: scale(0.92);
+}
+
+.nb-about-arrows button:hover {
+  border-color: #6a6975;
 }
 
 .nb-about-close {
@@ -704,8 +788,19 @@ html:has(.nb-about[open]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nb-about[open] {
+  .nb-about[open],
+  .nb-about[open]::backdrop,
+  .nb-about[open] .nb-about-header,
+  .nb-about[open] .nb-about-controls,
+  .nb-about-words h3,
+  .nb-about-words p {
     animation: none;
+  }
+
+  .nb-home,
+  .nb-about-close,
+  .nb-about-arrows button {
+    transition: none;
   }
 
   .nb-gallery-pic {

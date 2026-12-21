@@ -30,6 +30,9 @@ type Tile = {
 
 export type AboutGalleryHandle = {
   step: (direction: number) => void;
+  // Start the exit: the pictures fall back into the middle. Returns how long
+  // it takes in ms (0 when there is nothing to play), after which to close.
+  leave: () => number;
   destroy: () => void;
 };
 
@@ -56,13 +59,18 @@ const OPEN_TWIST = 1.25;
 const WHEEL_PUSH = 0.000005;
 const ARROW_PUSH = 0.0009;
 // The entrance: each picture flies out from the middle, one after another.
-const INTRO_MS = 900;
+const INTRO_MS = 1000;
+// It starts a beat after the screen begins to darken.
+const INTRO_WAIT_MS = 140;
+// The exit: they all fall back into the middle and fade.
+const LEAVE_MS = 440;
 const INTRO_STAGGER_MS = 45;
 // How much the picked picture grows.
 const LIFT_SCALE = 0.14;
 
 const clamp = (low: number, value: number, high: number) => Math.max(low, Math.min(high, value));
 const easeOut = (t: number) => 1 - (1 - t) ** 4;
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 // --- a little rotation maths -------------------------------------------------
 
@@ -158,6 +166,7 @@ export function mountAboutGallery(
   let idle: Spin = { x: IDLE_SPEED * 0.28, y: IDLE_SPEED * 0.96 };
   let selected: number | null = null;
   let openedAt = 0;
+  let leavingAt = 0; // 0 = not leaving
   let frame = 0;
   let previousFrame = 0;
   let suppressClick = false;
@@ -169,14 +178,15 @@ export function mountAboutGallery(
     if (!dialog.open || still() || !width) return;
     for (const tile of tiles) {
       const started = (now - openedAt - tile.index * INTRO_STAGGER_MS) / INTRO_MS;
-      const arrived = easeOut(clamp(0, started, 1));
+      const leaving = leavingAt ? clamp(0, (now - leavingAt) / LEAVE_MS, 1) : 0;
+      const arrived = easeOut(clamp(0, started, 1)) * (1 - easeInOut(leaving));
       const [x, y, z] = rotate(facingNow, tile.at);
       const near = 1 / (1 - PERSPECTIVE * z);
       const reach = radius * near * arrived;
       const scale = near * (0.3 + 0.7 * arrived) * (1 + LIFT_SCALE * tile.lift);
       const style = tile.el.style;
       style.transform = `translate3d(${(x * reach).toFixed(2)}px,${(y * reach).toFixed(2)}px,0) translate(-50%,-50%) scale(${scale.toFixed(4)})`;
-      style.opacity = String(clamp(0, started * 3, 1));
+      style.opacity = String(clamp(0, started * 3, 1) * (1 - leaving) ** 1.5);
       style.zIndex = String(tile.index === selected ? 3000 : Math.round((z + 1) * 1000));
       style.setProperty("--shade", (((1 - z) / 2) ** 1.15 * BACK_SHADE * (1 - tile.lift)).toFixed(3));
     }
@@ -237,7 +247,7 @@ export function mountAboutGallery(
       else tile.lift = to;
     }
 
-    const arriving = now - openedAt < INTRO_MS + tiles.length * INTRO_STAGGER_MS + 40;
+    const arriving = leavingAt > 0 || now - openedAt < INTRO_MS + tiles.length * INTRO_STAGGER_MS + 40;
     paint(now);
 
     // With a picture picked and everything at rest there is nothing to draw.
@@ -275,6 +285,13 @@ export function mountAboutGallery(
     if (selected === null) return;
     setSelected(null);
     schedule();
+  }
+
+  function leave() {
+    if (still() || !dialog.open) return 0;
+    if (!leavingAt) leavingAt = performance.now();
+    schedule();
+    return LEAVE_MS;
   }
 
   function step(direction: number) {
@@ -410,6 +427,7 @@ export function mountAboutGallery(
     drag = null;
     delete viewport.dataset.dragging;
     suppressClick = false;
+    leavingAt = 0;
     viewport.dataset.still = String(still());
     spin = { x: 0, y: 0 };
     for (const tile of tiles) {
@@ -423,7 +441,7 @@ export function mountAboutGallery(
     facingNow = tidy(combine(turn(0.25, 1, 0, -OPEN_TWIST), home));
     goal = home;
     goalMs = OPEN_TURN_MS;
-    openedAt = performance.now();
+    openedAt = performance.now() + INTRO_WAIT_MS;
     measure();
     schedule();
   }
@@ -446,6 +464,7 @@ export function mountAboutGallery(
 
   return {
     step,
+    leave,
     destroy() {
       cancelAnimationFrame(frame);
       sizeObserver.disconnect();

@@ -9,7 +9,7 @@
 */
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type RefObject, type SyntheticEvent } from "react";
 import { mountAboutGallery, type AboutGalleryHandle } from "./aboutGalleryMotion";
 import { ABOUT_INTRO, PHOTOS } from "./aboutPhotos";
 
@@ -33,12 +33,35 @@ export default function AboutGallery({ ref }: { ref: RefObject<HTMLDialogElement
     };
   }, [ref]);
 
+  // Closing plays an exit first: the pictures fall back into the middle and the
+  // black fades away, then the dialog really closes.
+  const close = () => {
+    const dialog = ref.current;
+    if (!dialog || !dialog.open || dialog.dataset.closing) return;
+    const wait = engine.current?.leave() ?? 0;
+    if (!wait) {
+      dialog.close();
+      return;
+    }
+    dialog.dataset.closing = "true";
+    window.setTimeout(() => {
+      delete dialog.dataset.closing;
+      dialog.close();
+    }, wait);
+  };
+
+  // Escape asks to close too; give it the same exit.
+  const onCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
+    event.preventDefault();
+    close();
+  };
+
   return (
-    <dialog ref={ref} className="nb-about" aria-labelledby="nb-about-title">
+    <dialog ref={ref} className="nb-about" aria-labelledby="nb-about-title" onCancel={onCancel}>
       {/* First, so opening the dialog puts the keyboard on Close, not a picture. */}
       <header className="nb-about-header">
         <h2 id="nb-about-title">About me</h2>
-        <button type="button" className="nb-about-close" aria-label="Close About me" onClick={() => ref.current?.close()}>
+        <button type="button" className="nb-about-close" aria-label="Close About me" onClick={close}>
           <span>Close</span>
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path d="m4 4 8 8m0-8-8 8" />
@@ -81,14 +104,17 @@ export default function AboutGallery({ ref }: { ref: RefObject<HTMLDialogElement
 
       <footer className="nb-about-footer">
         <div className="nb-about-caption" aria-live="polite" aria-atomic="true">
-          <h3>{picked ? (picked.title ?? picked.alt) : ABOUT_INTRO.title}</h3>
-          {picked ? (
-            picked.text && <p>{picked.text}</p>
-          ) : (
-            <p>
-              <strong>{ABOUT_INTRO.lead}</strong> {ABOUT_INTRO.text}
-            </p>
-          )}
+          {/* keyed, so each new set of words is a new element and rises in */}
+          <div key={active ?? "intro"} className="nb-about-words">
+            <h3>{picked ? (picked.title ?? picked.alt) : ABOUT_INTRO.title}</h3>
+            {picked ? (
+              picked.text && <p>{picked.text}</p>
+            ) : (
+              <p>
+                <strong>{ABOUT_INTRO.lead}</strong> {ABOUT_INTRO.text}
+              </p>
+            )}
+          </div>
         </div>
         <div className="nb-about-controls">
           <span className="nb-about-hint">Drag to spin</span>

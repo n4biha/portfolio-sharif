@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { MotionConfig, motion, useReducedMotion, type Variants } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import portrait from "../../../public/images/nabiha-portrait.jpg";
 import sitter from "../../../public/images/smiski-footer/smiski-title-sitter.png";
 import AboutGallery from "./AboutGallery";
@@ -45,6 +46,8 @@ const PHOTO_AT_MS = 1000;
 const REST_AT_MS = PHOTO_AT_MS + 400;
 // How long the Smiski glows before the lights come back up.
 const GLOW_MS = 6500;
+// How long the page takes to fade out before going to another page.
+const LEAVE_MS = 240;
 
 const INSTANT = { duration: 0 };
 
@@ -138,6 +141,9 @@ export default function HomeIntro() {
   // 0 waiting for the images, 1 letters, 2 photo, 3 caption and links
   const [stage, setStage] = useState(0);
   const [glowing, setGlowing] = useState(false);
+  // true while the page fades out on its way to Projects or Experience
+  const [leaving, setLeaving] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     let cancelled = false;
@@ -174,6 +180,28 @@ export default function HomeIntro() {
     return () => window.clearTimeout(id);
   }, [glowing]);
 
+  // Projects and Experience: fade this page out, then go. A click that opens a
+  // new tab or window is left alone, and so is everyone with reduced motion.
+  const leaveTo = (href: string) => (event: MouseEvent<HTMLAnchorElement>) => {
+    if (still || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    setLeaving(true);
+    window.setTimeout(() => router.push(href), LEAVE_MS);
+  };
+
+  // Coming back with the browser's Back button can bring this page out of
+  // storage still faded out, so show it again. Also show it again if the next
+  // page never arrives.
+  useEffect(() => {
+    const show = () => setLeaving(false);
+    window.addEventListener("pageshow", show);
+    const giveUp = leaving ? window.setTimeout(show, 6000) : 0;
+    return () => {
+      window.removeEventListener("pageshow", show);
+      window.clearTimeout(giveUp);
+    };
+  }, [leaving]);
+
   const openAbout = () => {
     const dialog = about.current;
     if (dialog && !dialog.open) dialog.showModal();
@@ -189,7 +217,12 @@ export default function HomeIntro() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main ref={root} className="nb-home" data-glow={glowing ? "on" : undefined}>
+      <main
+        ref={root}
+        className="nb-home"
+        data-glow={glowing ? "on" : undefined}
+        data-leaving={leaving ? "on" : undefined}
+      >
         <div className="nb-stage">
           <motion.h1
             className="nb-name"
@@ -268,10 +301,10 @@ export default function HomeIntro() {
             <button type="button" className="nb-link nb-link--about" aria-haspopup="dialog" onClick={openAbout}>
               About me <Arrow />
             </button>
-            <Link className="nb-link nb-link--experience" href="/experience">
+            <Link className="nb-link nb-link--experience" href="/experience" onClick={leaveTo("/experience")}>
               Experience <Arrow />
             </Link>
-            <Link className="nb-link nb-link--projects" href="/projects">
+            <Link className="nb-link nb-link--projects" href="/projects" onClick={leaveTo("/projects")}>
               Projects <Arrow />
             </Link>
             {/* The Smiski is his own button, sitting at the far right end of the
