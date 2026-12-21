@@ -133,8 +133,8 @@ export const PHOTOS: readonly AboutPhoto[] = [
   {
     src: "/images/about/dorm-hallway.jpg",
     alt: "Friends posing in a narrow hallway: one braced between the walls near the ceiling, one doing a handstand, the rest smiling behind them",
-    title: "The hallway",
-    text: "Everyone fit in the frame, somehow.",
+    title: "Cunningham",
+    text: "My freshman year floor at Berkeley.",
     shape: "tall",
   },
   {
