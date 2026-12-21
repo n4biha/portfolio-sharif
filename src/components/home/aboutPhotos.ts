@@ -184,8 +184,8 @@ export const PHOTOS: readonly AboutPhoto[] = [
     // the whole photo; the frame matches its shape
     src: "/images/about/sea-above.jpg",
     alt: "Friends seen from above in dark blue sea: some lying on a blue floating mat, some on paddleboards waving up at the camera, a few swimming in orange life jackets",
-    title: "Out at sea",
-    text: "A sunset swim with everyone.",
+    title: "DataStory @ Sea",
+    text: "FA’26 trip to Puerto Vallarta.",
     aspect: 1.478,
   },
 ];
