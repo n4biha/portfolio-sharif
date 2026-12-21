@@ -121,11 +121,11 @@ export const PHOTOS: readonly AboutPhoto[] = [
     shape: "tall",
   },
   {
-    // one of the pieces from her own About Me slide, on its light background
-    src: "/images/about/music.jpg",
-    alt: "Two cassette tapes and a pair of headphones in a halftone collage style",
+    src: "/images/about/concert.jpg",
+    alt: "A concert seen from the crowd: a performer alone on stage between tall columns of flame, with blue and green screens behind",
     title: "Music",
-    text: "Pop. R&B. Rap.",
+    text: "Pop. R&B. Rap. Best heard live.",
+    shape: "tall",
   },
   {
     src: "/images/about/sunset-friends.jpg",
