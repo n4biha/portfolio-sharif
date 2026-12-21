@@ -161,7 +161,7 @@ export const PHOTOS: readonly AboutPhoto[] = [
     src: "/images/about/track-race.jpg",
     alt: "Two runners mid-stride on a red running track under a grey sky",
     title: "Race day",
-    text: "On the track.",
+    text: "Ran track and field in high school; now building my endurance back up, just for fun.",
     shape: "tall",
   },
   {
