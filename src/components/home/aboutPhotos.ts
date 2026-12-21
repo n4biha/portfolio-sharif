@@ -49,8 +49,8 @@ export const PHOTOS: readonly AboutPhoto[] = [
   {
     src: "/images/about/campanile-glade.jpg",
     alt: "The Campanile tower over a sunlit lawn, with people sitting and playing on the grass",
-    title: "Home base",
-    text: "The Campanile at golden hour.",
+    title: "Glade",
+    text: "Favorite place to escape when it’s sunny.",
     shape: "wide",
   },
   {
