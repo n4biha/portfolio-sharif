@@ -161,13 +161,6 @@ export const PHOTOS: readonly AboutPhoto[] = [
     focus: "50% 95%",
   },
   {
-    src: "/images/about/snack-run.jpg",
-    alt: "Two friends laughing at night behind a laundry basket lined with a blanket and filled with bags of chips and a small plush toy",
-    title: "Snack run",
-    text: "A laundry basket, a blanket and too many chips.",
-    shape: "tall",
-  },
-  {
     src: "/images/about/sea-float.jpg",
     alt: "A group of friends lying on a large white float on green-blue sea water, with rocky cliffs and boats behind them",
     title: "Out at sea",
