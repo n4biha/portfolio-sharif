@@ -53,15 +53,20 @@ html:has(.nb-about[open]) {
   /* the letters fly in from beyond the edges, and the Smiski's glow spills
      past the bottom; never let either add a scrollbar */
   overflow: clip;
-  /* it steps back as About me opens over it, and forward again as it closes */
+  /* it steps back as About me opens over it, and forward again, more slowly,
+     as About me closes (these are the timings for coming forward) */
   transition:
-    transform 560ms cubic-bezier(0.22, 0.7, 0.2, 1),
-    opacity 420ms ease;
+    transform 950ms cubic-bezier(0.22, 0.7, 0.2, 1),
+    opacity 800ms ease;
 }
 
 html:has(.nb-about[open]:not([data-closing])) .nb-home {
   transform: scale(0.955);
   opacity: 0;
+  /* stepping back, as About me opens */
+  transition:
+    transform 560ms cubic-bezier(0.22, 0.7, 0.2, 1),
+    opacity 420ms ease;
 }
 
 /* leaving for Projects or Experience: fade out first (HomeIntro.tsx) */
@@ -486,7 +491,7 @@ html:has(.nb-about[open]:not([data-closing])) .nb-home {
 /* closing: AboutGallery.tsx sets data-closing, waits, then really closes */
 .nb-about[data-closing],
 .nb-about[data-closing]::backdrop {
-  animation: nb-about-out 440ms cubic-bezier(0.5, 0, 0.75, 0.4) both;
+  animation: nb-about-out 780ms cubic-bezier(0.45, 0, 0.7, 0.5) both;
 }
 
 @keyframes nb-about-fade {
@@ -529,7 +534,7 @@ html:has(.nb-about[open]:not([data-closing])) .nb-home {
 
 /* the words leave a touch ahead of the black */
 .nb-about[data-closing] :is(.nb-about-words, .nb-about-controls, .nb-about-header) {
-  animation: nb-words-out 260ms ease both;
+  animation: nb-words-out 420ms ease both;
 }
 
 @keyframes nb-words-out {

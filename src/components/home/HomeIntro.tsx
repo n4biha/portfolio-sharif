@@ -219,13 +219,14 @@ export default function HomeIntro() {
     if (dialog && !dialog.open) dialog.showModal();
   };
 
-  // The other pages' "About" link points at /#about: open the About gallery for it.
+  // The page always opens on the start screen. The other pages' "About" link
+  // still points at /#about; that used to open About me on arrival, and on
+  // every reload after it. Now the "#about" is only tidied out of the address.
   useEffect(() => {
-    if (stage === 3 && window.location.hash === "#about") {
-      const dialog = about.current;
-      if (dialog && !dialog.open) dialog.showModal();
+    if (window.location.hash === "#about") {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
-  }, [stage]);
+  }, []);
 
   return (
     <MotionConfig reducedMotion="user">
