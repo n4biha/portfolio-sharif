@@ -14,6 +14,8 @@
   The optional fields:
     title, text  the words shown at the bottom when the picture is clicked
     shape        "wide", "tall" or "square" (default: "square")
+    aspect       an exact width / height for the frame, in place of a shape,
+                 for a picture that must not be cropped
     fit          "contain" shows the whole image on a coloured tile, for
                  cut-outs and logos. The default fills the tile, cropping.
     color        the tile colour behind a "contain" image
@@ -26,6 +28,7 @@ export type AboutPhoto = {
   title?: string;
   text?: string;
   shape?: "wide" | "tall" | "square";
+  aspect?: number;
   fit?: "contain";
   color?: string;
   focus?: string;
@@ -96,12 +99,12 @@ export const PHOTOS: readonly AboutPhoto[] = [
     focus: "50% 56%",
   },
   {
-    // the whole photo, at Nabiha's request
-    src: "/images/about/teaching-build.jpg",
+    // cropped to the framing Nabiha chose; the frame matches it exactly
+    src: "/images/about/teaching-kids.jpg",
     alt: "Two children at a table with modelling clay wired to a small circuit board, beside a laptop showing a pair of drums; one of them smiles at the camera",
     title: "Teaching",
     text: "Clay, wires and a laptop: a drum kit you can play.",
-    shape: "tall",
+    aspect: 0.926,
   },
   {
     src: "/images/about/golden-gate.jpg",
@@ -155,18 +158,19 @@ export const PHOTOS: readonly AboutPhoto[] = [
   },
   {
     // cropped from a larger photo to the people at the top
-    src: "/images/about/game-day.jpg",
+    src: "/images/about/game-day-wide.jpg",
     alt: "Three friends leaning over a wooden railing and smiling, one holding up two peace signs, with trees behind them",
     title: "Go Bears",
     text: "Game day with friends.",
     shape: "wide",
   },
   {
-    src: "/images/about/matcha-fruit.jpg",
+    src: "/images/about/matcha-cups.jpg",
     alt: "Two iced matcha drinks with fruit at the bottom, one orange and one red, beside a leafy plant",
     title: "Matcha, always",
     text: "Two at a time.",
-    focus: "50% 95%",
+    // cropped to the framing Nabiha chose; the frame matches it exactly
+    aspect: 1.172,
   },
   {
     src: "/images/about/sea-float.jpg",

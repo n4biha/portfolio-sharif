@@ -72,7 +72,7 @@ export default function AboutGallery({ ref }: { ref: RefObject<HTMLDialogElement
             key={photo.src}
             type="button"
             data-gallery-tile
-            data-aspect={ASPECT[photo.shape ?? "square"]}
+            data-aspect={photo.aspect ?? ASPECT[photo.shape ?? "square"]}
             data-fit={photo.fit}
             data-current={index === active || undefined}
             className="nb-gallery-tile"
