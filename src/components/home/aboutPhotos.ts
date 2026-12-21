@@ -103,6 +103,13 @@ export const PHOTOS: readonly AboutPhoto[] = [
     shape: "tall",
   },
   {
+    src: "/images/about/sunset-friends.jpg",
+    alt: "Four friends smiling close together on a grassy hilltop at sunset, with the coast and a pale blue sky behind them",
+    title: "Above the coast",
+    text: "Sunset with friends.",
+    shape: "wide",
+  },
+  {
     src: "/images/about/waterfall-rappel.jpg",
     alt: "A person in a white helmet rappelling down a rock face beside a waterfall, holding the rope",
     title: "Down a waterfall",
@@ -130,6 +137,13 @@ export const PHOTOS: readonly AboutPhoto[] = [
     title: "More matcha",
     text: "Two more, for research.",
     focus: "50% 95%",
+  },
+  {
+    src: "/images/about/snack-run.jpg",
+    alt: "Two friends laughing at night behind a laundry basket lined with a blanket and filled with bags of chips and a small plush toy",
+    title: "Snack run",
+    text: "A laundry basket, a blanket and too many chips.",
+    shape: "tall",
   },
   {
     src: "/images/about/sea-float.jpg",
