@@ -96,8 +96,8 @@ export const PHOTOS: readonly AboutPhoto[] = [
   {
     src: "/images/about/kayak-bay.jpg",
     alt: "Two friends smiling in a yellow kayak on calm water, holding yellow paddles, with green hills behind them",
-    title: "On the bay",
-    text: "Kayaking with the hills behind us.",
+    title: "Kayaking",
+    text: "Through the Berkeley Marina.",
     shape: "wide",
   },
   {

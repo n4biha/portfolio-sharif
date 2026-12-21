@@ -23,6 +23,11 @@ export default function AboutGallery({ ref }: { ref: RefObject<HTMLDialogElement
   // the picked picture, or null when none is
   const [active, setActive] = useState<number | null>(null);
   const picked = active === null ? null : PHOTOS[active];
+  // Which pictures are on the ball, in order. The motion keeps its own list of
+  // them, so when this changes (a picture added or swapped while the page is
+  // open, as happens while editing) the motion starts again with the new set.
+  // Without that, a click lit up one picture and raised its neighbour.
+  const photoSet = PHOTOS.map((photo) => photo.src).join("|");
 
   useEffect(() => {
     if (!ref.current || !viewport.current) return;
@@ -32,7 +37,7 @@ export default function AboutGallery({ ref }: { ref: RefObject<HTMLDialogElement
       gallery.destroy();
       engine.current = null;
     };
-  }, [ref]);
+  }, [ref, photoSet]);
 
   // Closing plays an exit first (closeSmoothly.ts): the pictures fall back
   // into the middle on a black screen, then the home page comes up through it.
