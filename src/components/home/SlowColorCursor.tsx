@@ -5,7 +5,7 @@
 
   A thin hollow ring follows the pointer with a clear lag. As it moves it
   leaves a few faint hollow outlines behind, which grow a little and fade
-  through violet, cyan, mint, amber and pink. Over one of the three links the
+  through violet, cyan, mint, amber and pink. Over one of the four links the
   ring drifts partway toward the link's middle and grows.
 
   This is a port of the demo Nabiha approved (the "slow colour cursor" demo

@@ -11,11 +11,8 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type RefObject, type SyntheticEvent } from "react";
 import { mountAboutGallery, type AboutGalleryHandle } from "./aboutGalleryMotion";
+import { closeSmoothly } from "./closeSmoothly";
 import { ABOUT_INTRO, PHOTOS } from "./aboutPhotos";
-
-// How long the black takes to thin out over the returning home page. Keep it
-// the same as the nb-about-out time in home.css.
-const SETTLE_MS = 460;
 
 // width / height for each shape
 const ASPECT = { wide: 1.4, tall: 0.74, square: 1 } as const;
@@ -37,28 +34,12 @@ export default function AboutGallery({ ref }: { ref: RefObject<HTMLDialogElement
     };
   }, [ref]);
 
-  // Closing plays an exit in two parts, then the dialog really closes.
-  //  1. "true": the pictures fall back into the middle and the words drop
-  //     away. The screen stays black and the home page stays hidden.
-  //  2. "settle": the black thins out while the home page comes up through
-  //     it, so the home page is never just sitting there underneath.
-  // home.css keys off data-closing for both parts.
+  // Closing plays an exit first (closeSmoothly.ts): the pictures fall back
+  // into the middle on a black screen, then the home page comes up through it.
   const close = () => {
     const dialog = ref.current;
     if (!dialog || !dialog.open || dialog.dataset.closing) return;
-    const wait = engine.current?.leave() ?? 0;
-    if (!wait) {
-      dialog.close();
-      return;
-    }
-    dialog.dataset.closing = "true";
-    window.setTimeout(() => {
-      dialog.dataset.closing = "settle";
-      window.setTimeout(() => {
-        delete dialog.dataset.closing;
-        dialog.close();
-      }, SETTLE_MS);
-    }, wait);
+    closeSmoothly(dialog, engine.current?.leave() ?? 0);
   };
 
   // Escape asks to close too; give it the same exit.

@@ -16,6 +16,7 @@
   --nb-pink: #f49ad6;
   --nb-apricot: #ffab71;
   --nb-mint: #a5e9cc;
+  --nb-lilac: #b9a7ff;
   --nb-ink: #1e1c18;
   --nb-paper: #f4e9cc;
 
@@ -165,13 +166,13 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
 }
 
 /* ---------------------------------------------------------------
-   The three links: plain text between two thin rules, each with its
+   The four links: plain text between two thin rules, each with its
    own colour for the arrow and the hover.
 --------------------------------------------------------------- */
 .nb-nav {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   column-gap: 12px;
   border-block: 1px solid var(--nb-rule);
 }
@@ -204,6 +205,10 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
 
 .nb-link--about {
   --tile: var(--nb-mint);
+}
+
+.nb-link--contact {
+  --tile: var(--nb-lilac);
 }
 
 .nb-arrow {
@@ -422,8 +427,21 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
     letter-spacing: 0.06em;
   }
 
+  /* four words do not fit side by side on a phone: two rows of two, with a
+     thin rule between the rows */
   .nb-nav {
-    column-gap: 4px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 0;
+  }
+
+  /* the space between the two columns is padding, not a gap, so the rule
+     between the rows runs unbroken */
+  .nb-nav > .nb-link:nth-child(even) {
+    padding-left: 16px;
+  }
+
+  .nb-nav > .nb-link:nth-child(n + 3) {
+    border-top: 1px solid var(--nb-rule);
   }
 
   .nb-link {
@@ -546,7 +564,7 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
 }
 
 /* the words leave a touch ahead of the black */
-.nb-about[data-closing] :is(.nb-about-words, .nb-about-controls, .nb-about-header) {
+.nb-about[data-closing] :is(.nb-about-words, .nb-about-controls, .nb-about-header, .nb-contact-body) {
   animation: nb-words-out 420ms ease both;
 }
 
@@ -857,5 +875,90 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
 
   .nb-gallery-pic {
     transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Contact: a second black screen, opened from the fourth link
+   (ContactPanel.tsx). It shares About me's shell, header and timing, so
+   only what is inside it is set here.
+--------------------------------------------------------------- */
+.nb-contact-body {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  gap: clamp(28px, 5vh, 56px);
+  width: min(100% - 2 * clamp(16px, 4vw, 54px), 860px);
+  margin-inline: auto;
+  padding-block: 80px max(32px, env(safe-area-inset-bottom));
+}
+
+/* the same bold line and grey sentence as About me, a size up */
+.nb-contact-words h3 {
+  color: #f5f5f7;
+  font: 700 clamp(44px, 8.5vw, 112px) / 1 var(--nb-apple);
+  letter-spacing: -0.04em;
+}
+
+.nb-contact-words p {
+  margin-top: clamp(10px, 1.4vw, 18px);
+  color: #86868b;
+  font: 600 clamp(17px, 2vw, 26px) / 1.25 var(--nb-apple);
+  letter-spacing: -0.014em;
+}
+
+/* the rows: the home page's links, stacked */
+.nb-contact-list {
+  border-top: 1px solid var(--nb-rule);
+}
+
+.nb-contact-list li {
+  border-bottom: 1px solid var(--nb-rule);
+}
+
+.nb-contact-link {
+  justify-content: flex-start;
+  gap: 14px;
+  min-height: clamp(58px, 9vh, 76px);
+  padding-inline: 4px;
+  font-size: clamp(12px, 1.25vw, 15px);
+}
+
+/* the small grey text is pushed to the right, next to the arrow */
+.nb-contact-handle {
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  color: #86868b;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+  transition: color 160ms ease;
+}
+
+.nb-contact-link:is(:hover, :focus-visible) .nb-contact-handle {
+  color: #f5f5f7;
+}
+
+/* arriving: the bold line, the sentence, then the rows one after another */
+.nb-contact[open] .nb-contact-words h3 {
+  animation: nb-rise-in 720ms cubic-bezier(0.2, 0.7, 0.2, 1) 160ms both;
+}
+
+.nb-contact[open] .nb-contact-words p {
+  animation: nb-rise-in 720ms cubic-bezier(0.2, 0.7, 0.2, 1) 240ms both;
+}
+
+.nb-contact[open] .nb-contact-list li {
+  animation: nb-rise-in 720ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(340ms + var(--i) * 80ms) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nb-contact[open] .nb-contact-words h3,
+  .nb-contact[open] .nb-contact-words p,
+  .nb-contact[open] .nb-contact-list li {
+    animation: none;
   }
 }

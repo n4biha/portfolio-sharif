@@ -8,13 +8,14 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import portrait from "../../../public/images/nabiha-portrait.jpg";
 import sitter from "../../../public/images/smiski-footer/smiski-title-sitter.png";
 import AboutGallery from "./AboutGallery";
+import ContactPanel from "./ContactPanel";
 import SlowColorCursor from "./SlowColorCursor";
 
 /*
   The first screen, in the order it arrives:
     1. the six cut-out letters scatter in and spring into place
     2. the portrait pops onto the page once the letters have landed
-    3. the caption and the three links rise in, and the Smiski sits down
+    3. the caption and the four links rise in, and the Smiski sits down
 
   One hidden extra: click the Smiski and the lights go down while he glows
   green, the way the real figures glow in the dark. He stops by himself after
@@ -149,6 +150,7 @@ function Arrow() {
 export default function HomeIntro() {
   const root = useRef<HTMLElement>(null);
   const about = useRef<HTMLDialogElement>(null);
+  const contact = useRef<HTMLDialogElement>(null);
   const still = useReducedMotion() ?? false;
   // 0 waiting for the images, 1 letters, 2 photo, 3 caption and links
   const [stage, setStage] = useState(0);
@@ -216,6 +218,11 @@ export default function HomeIntro() {
 
   const openAbout = () => {
     const dialog = about.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  };
+
+  const openContact = () => {
+    const dialog = contact.current;
     if (dialog && !dialog.open) dialog.showModal();
   };
 
@@ -320,8 +327,11 @@ export default function HomeIntro() {
             <Link className="nb-link nb-link--projects" href="/projects" onClick={leaveTo("/projects")}>
               <Roll>Projects</Roll> <Arrow />
             </Link>
+            <button type="button" className="nb-link nb-link--contact" aria-haspopup="dialog" onClick={openContact}>
+              <Roll>Contact</Roll> <Arrow />
+            </button>
             {/* The Smiski is his own button, sitting at the far right end of the
-                line. He comes last so the keyboard reaches the three links first. */}
+                line. He comes last so the keyboard reaches the four links first. */}
             <motion.button
               type="button"
               className="nb-sitter"
@@ -339,6 +349,7 @@ export default function HomeIntro() {
 
       <SlowColorCursor />
       <AboutGallery ref={about} />
+      <ContactPanel ref={contact} />
     </MotionConfig>
   );
 }

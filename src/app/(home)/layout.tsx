@@ -6,7 +6,7 @@ import "./home.css";
 // three fonts and its own stylesheet. Projects and Experience keep theirs in
 // src/app/(site). Moving between the two is a normal full page load.
 
-// Small tracked capitals: the caption under the photo and the three links.
+// Small tracked capitals: the caption under the photo and the four links.
 const dmMono = DM_Mono({ variable: "--font-dm-mono", subsets: ["latin"], weight: "400" });
 
 // The fallback for the About Me words where Apple's own typeface is missing.
