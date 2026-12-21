@@ -15,7 +15,7 @@ import { ABOUT_INTRO, PHOTOS } from "./aboutPhotos";
 
 // How long the black takes to thin out over the returning home page. Keep it
 // the same as the nb-about-out time in home.css.
-const SETTLE_MS = 820;
+const SETTLE_MS = 460;
 
 // width / height for each shape
 const ASPECT = { wide: 1.4, tall: 0.74, square: 1 } as const;
