@@ -265,31 +265,28 @@ export default function HomeIntro() {
             initial="hidden"
             animate={stage >= 3 ? "show" : "hidden"}
           >
-            {/* The Smiski is his own button, beside "About me" rather than inside
-                it, so he can be clicked without opening the scrapbook. He comes
-                after "About me" so the keyboard reaches the link first. */}
-            <div className="nb-about">
-              <button type="button" className="nb-link nb-link--about" aria-haspopup="dialog" onClick={openAbout}>
-                About me <Arrow />
-              </button>
-              <motion.button
-                type="button"
-                className="nb-sitter"
-                aria-label="Make the Smiski glow"
-                aria-pressed={glowing}
-                variants={sitDown}
-                custom={still}
-                onClick={() => setGlowing((on) => !on)}
-              >
-                <Image src={sitter} alt="" sizes="44px" />
-              </motion.button>
-            </div>
+            <button type="button" className="nb-link nb-link--about" aria-haspopup="dialog" onClick={openAbout}>
+              About me <Arrow />
+            </button>
             <Link className="nb-link nb-link--experience" href="/experience">
               Experience <Arrow />
             </Link>
             <Link className="nb-link nb-link--projects" href="/projects">
               Projects <Arrow />
             </Link>
+            {/* The Smiski is his own button, sitting at the far right end of the
+                line. He comes last so the keyboard reaches the three links first. */}
+            <motion.button
+              type="button"
+              className="nb-sitter"
+              aria-label="Make the Smiski glow"
+              aria-pressed={glowing}
+              variants={sitDown}
+              custom={still}
+              onClick={() => setGlowing((on) => !on)}
+            >
+              <Image src={sitter} alt="" sizes="44px" />
+            </motion.button>
           </motion.nav>
         </div>
       </main>

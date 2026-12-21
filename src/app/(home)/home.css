@@ -134,6 +134,7 @@ html:has(.nb-scrap[open]) {
    own colour for the arrow and the hover.
 --------------------------------------------------------------- */
 .nb-nav {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   column-gap: 12px;
@@ -196,14 +197,9 @@ html:has(.nb-scrap[open]) {
   outline-offset: -2px;
 }
 
-/* "About me" and the Smiski share the first column of the links row. */
-.nb-about {
-  position: relative;
-  display: grid;
-}
-
-/* The Smiski sits on the rule, just above "About me". He is a button; the
-   padding around him is invisible and only makes him easier to press. */
+/* The Smiski sits on the rule at its far right end, above the last link. He
+   is a button placed against the links row (.nb-nav); the padding around him
+   is invisible and only makes him easier to press. */
 .nb-sitter {
   --reach: 10px;
   position: absolute;
