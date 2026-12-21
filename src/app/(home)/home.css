@@ -270,11 +270,15 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
    is invisible and only makes him easier to press. */
 .nb-sitter {
   --reach: 10px;
+  --sitter-w: clamp(13px, 2.3cqw, 23px);
   position: absolute;
   right: calc(clamp(8px, 2.2cqw, 22px) - var(--reach));
-  bottom: calc(100% - 1px);
+  /* Lowered by a fifth of his width (about 4px on a laptop), so he sits down
+     onto the line with his feet just over it, not perched above it. The
+     picture also has a little empty space under his feet. */
+  bottom: calc(100% - 1px - var(--sitter-w) * 0.2);
   box-sizing: content-box;
-  width: clamp(13px, 2.3cqw, 23px);
+  width: var(--sitter-w);
   padding: var(--reach) var(--reach) 0;
   transform-origin: 50% 100%;
   cursor: pointer;
