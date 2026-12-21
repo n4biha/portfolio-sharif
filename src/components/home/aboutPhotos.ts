@@ -141,7 +141,7 @@ export const PHOTOS: readonly AboutPhoto[] = [
     src: "/images/about/concert.jpg",
     alt: "A concert seen from the crowd: a performer alone on stage between tall columns of flame, with blue and green screens behind",
     title: "Music",
-    text: "Pop. R&B. Rap. Best heard live.",
+    text: "Pop. R&B. Rap. My favorites include Drake and beabadoobee.",
     shape: "tall",
   },
   {
