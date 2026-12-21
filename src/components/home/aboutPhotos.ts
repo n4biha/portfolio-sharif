@@ -96,12 +96,12 @@ export const PHOTOS: readonly AboutPhoto[] = [
     focus: "50% 56%",
   },
   {
-    // cropped to the table and the hands, so that the children's faces are
-    // not on a public page
+    // the whole photo, at Nabiha's request
     src: "/images/about/teaching-build.jpg",
-    alt: "Children’s hands on a table with modelling clay wired to a small circuit board, beside a laptop showing a pair of drums",
+    alt: "Two children at a table with modelling clay wired to a small circuit board, beside a laptop showing a pair of drums; one of them smiles at the camera",
     title: "Teaching",
     text: "Clay, wires and a laptop: a drum kit you can play.",
+    shape: "tall",
   },
   {
     src: "/images/about/golden-gate.jpg",
