@@ -54,11 +54,12 @@ export const PHOTOS: readonly AboutPhoto[] = [
     shape: "wide",
   },
   {
-    // one of the pieces from her own About Me slide, on its light background
-    src: "/images/about/roots-sylhet-la.jpg",
-    alt: "A watercolour of the Bangladesh flag labelled Sylhet, Bangladesh, a cross, and a beach umbrella on sand labelled Los Angeles, CA",
-    title: "Sylhet × Los Angeles",
-    text: "Where I’m from: Sylhet, Bangladesh and Los Angeles, CA.",
+    // the whole photo; the frame matches its shape
+    src: "/images/about/bangladesh-childhood.jpg",
+    alt: "Two young children smiling in front of a stone wall, wearing headbands of red and yellow flowers; the older one’s band is in the green and red of the Bangladesh flag",
+    title: "Bangladesh",
+    text: "Where I grew up.",
+    aspect: 1.856,
   },
   {
     src: "/images/about/team-suits.jpg",
