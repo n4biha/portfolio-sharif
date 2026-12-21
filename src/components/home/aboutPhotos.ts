@@ -39,6 +39,9 @@ export const ABOUT_INTRO = {
   text: "I like learning something new and finding a way to teach it to someone else.",
 };
 
+// Nabiha's own pictures. The captions are temporary: she will rewrite them.
+// The order mixes people, places and things so that similar pictures do not
+// sit together on the ball.
 export const PHOTOS: readonly AboutPhoto[] = [
   {
     src: "/images/nabiha-portrait.jpg",
@@ -46,6 +49,28 @@ export const PHOTOS: readonly AboutPhoto[] = [
     title: "That’s me",
     shape: "wide",
     focus: "49% 40%",
+  },
+  {
+    src: "/images/about/campanile-glade.jpg",
+    alt: "The Campanile tower over a sunlit lawn, with people sitting and playing on the grass",
+    title: "Home base",
+    text: "The Campanile at golden hour.",
+    shape: "wide",
+  },
+  {
+    src: "/images/about/team-suits.jpg",
+    alt: "Nine students in black suits standing together outside a stone building with tall columns",
+    title: "The team",
+    text: "Suited up on campus.",
+    shape: "tall",
+    focus: "50% 80%",
+  },
+  {
+    src: "/images/about/matcha-blue.jpg",
+    alt: "Two iced matcha drinks with a pale blue layer on top, on a stone counter",
+    title: "Matcha, always",
+    text: "Iced, and usually with a friend.",
+    focus: "50% 80%",
   },
   {
     src: "/images/about/meadow-hike.jpg",
@@ -57,12 +82,18 @@ export const PHOTOS: readonly AboutPhoto[] = [
     focus: "50% 33%",
   },
   {
-    src: "/images/smiski-footer/smiski-berkeley.png",
-    alt: "A Smiski figure in Berkeley colours",
-    title: "At Berkeley",
-    text: "Data Science and Cognitive Science: how people think, and how the systems we build think.",
-    fit: "contain",
-    color: "#1f4b6b",
+    src: "/images/about/kayak-bay.jpg",
+    alt: "Two friends smiling in a yellow kayak on calm water, holding yellow paddles, with green hills behind them",
+    title: "On the bay",
+    text: "Kayaking with the hills behind us.",
+    shape: "wide",
+  },
+  {
+    src: "/images/about/works-out-sign.jpg",
+    alt: "A sheet of newspaper pinned to a wooden post, painted in pink letters: What if it all works out?",
+    title: "What if it all works out?",
+    text: "Found on a walk.",
+    focus: "50% 56%",
   },
   {
     src: "/images/photo-portrait.jpg",
@@ -72,12 +103,18 @@ export const PHOTOS: readonly AboutPhoto[] = [
     focus: "50% 22%",
   },
   {
-    src: "/images/smiski-footer/smiski-music.png",
-    alt: "A Smiski figure holding a record",
-    title: "On repeat",
-    text: "Music, and the things I keep coming back to.",
-    fit: "contain",
-    color: "#e2553f",
+    src: "/images/about/golden-gate.jpg",
+    alt: "The Golden Gate Bridge across blue water under a clear sky, with a small wave breaking on the beach in front",
+    title: "The Bay",
+    text: "The Golden Gate on a clear day.",
+    focus: "50% 70%",
+  },
+  {
+    src: "/images/about/dorm-hallway.jpg",
+    alt: "Friends posing in a narrow hallway: one braced between the walls near the ceiling, one doing a handstand, the rest smiling behind them",
+    title: "The hallway",
+    text: "Everyone fit in the frame, somehow.",
+    shape: "tall",
   },
   {
     src: "/images/podcast-thumbnail.png",
@@ -86,11 +123,17 @@ export const PHOTOS: readonly AboutPhoto[] = [
     text: "The Data Science Education Podcast: making technical ideas easier to talk about.",
   },
   {
-    src: "/images/smiski-footer/smiski-artist.png",
-    alt: "A Smiski figure holding a paintbrush and palette",
-    title: "Making art",
-    fit: "contain",
-    color: "#e9b949",
+    src: "/images/about/waterfall-rappel.jpg",
+    alt: "A person in a white helmet rappelling down a rock face beside a waterfall, holding the rope",
+    title: "Down a waterfall",
+    text: "Rappelling, rope in hand.",
+    shape: "wide",
+  },
+  {
+    src: "/images/about/track-race.jpg",
+    alt: "Two runners mid-stride on a red running track under a grey sky",
+    title: "Race day",
+    text: "On the track.",
     shape: "tall",
   },
   {
@@ -100,11 +143,26 @@ export const PHOTOS: readonly AboutPhoto[] = [
     focus: "50% 20%",
   },
   {
-    src: "/images/smiski-footer/smiski-reading.png",
-    alt: "A seated Smiski figure reading a book",
-    title: "Reading",
-    fit: "contain",
-    color: "#55704a",
+    // cropped from a larger photo to the people at the top
+    src: "/images/about/game-day.jpg",
+    alt: "Three friends leaning over a wooden railing and smiling, one holding up two peace signs, with trees behind them",
+    title: "Go Bears",
+    text: "Game day with friends.",
+    shape: "wide",
+  },
+  {
+    src: "/images/about/matcha-fruit.jpg",
+    alt: "Two iced matcha drinks with fruit at the bottom, one orange and one red, beside a leafy plant",
+    title: "More matcha",
+    text: "Two more, for research.",
+    focus: "50% 95%",
+  },
+  {
+    src: "/images/about/sea-float.jpg",
+    alt: "A group of friends lying on a large white float on green-blue sea water, with rocky cliffs and boats behind them",
+    title: "Out at sea",
+    text: "Everyone on one float.",
+    shape: "tall",
   },
   {
     src: "/images/tinypause-preview.png",
@@ -113,36 +171,5 @@ export const PHOTOS: readonly AboutPhoto[] = [
     text: "Tiny Pause: an experiment in taking a short break from your phone.",
     shape: "tall",
     focus: "50% 55%",
-  },
-  {
-    src: "/images/smiski-footer/smiski-coding.png",
-    alt: "A Smiski figure lying down with a laptop",
-    title: "Building",
-    fit: "contain",
-    color: "#6f4a8e",
-    shape: "wide",
-  },
-  {
-    src: "/images/stickers/hold.svg",
-    alt: "An illustrated climbing hold",
-    title: "Off the wall",
-    text: "Climbing.",
-    fit: "contain",
-    color: "#a45434",
-  },
-  {
-    src: "/images/smiski-footer/smiski-lounging.png",
-    alt: "A Smiski figure lounging on its side",
-    title: "Doing nothing",
-    fit: "contain",
-    color: "#2f6f73",
-    shape: "wide",
-  },
-  {
-    src: "/images/smiski-footer/smiski-data.png",
-    alt: "A Smiski figure with a chart",
-    title: "Data",
-    fit: "contain",
-    color: "#3a4564",
   },
 ];
