@@ -64,8 +64,8 @@ export const PHOTOS: readonly AboutPhoto[] = [
   {
     src: "/images/about/team-suits.jpg",
     alt: "Nine students in black suits standing together outside a stone building with tall columns",
-    title: "The team",
-    text: "Suited up on campus.",
+    title: "DataFamily",
+    text: "Consultant by role, family by heart.",
     shape: "tall",
     focus: "50% 80%",
   },
