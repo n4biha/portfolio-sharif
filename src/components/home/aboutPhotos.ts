@@ -44,13 +44,6 @@ export const ABOUT_INTRO = {
 // sit together on the ball.
 export const PHOTOS: readonly AboutPhoto[] = [
   {
-    src: "/images/nabiha-portrait.jpg",
-    alt: "Nabiha in a black suit, smiling, sitting on a stone ledge outside a campus building",
-    title: "That’s me",
-    shape: "wide",
-    focus: "49% 40%",
-  },
-  {
     src: "/images/about/campanile-glade.jpg",
     alt: "The Campanile tower over a sunlit lawn, with people sitting and playing on the grass",
     title: "Home base",
@@ -96,13 +89,6 @@ export const PHOTOS: readonly AboutPhoto[] = [
     focus: "50% 56%",
   },
   {
-    src: "/images/photo-portrait.jpg",
-    alt: "Nabiha in a black blazer, standing outside a campus building",
-    title: "On campus",
-    shape: "tall",
-    focus: "50% 22%",
-  },
-  {
     src: "/images/about/golden-gate.jpg",
     alt: "The Golden Gate Bridge across blue water under a clear sky, with a small wave breaking on the beach in front",
     title: "The Bay",
@@ -117,12 +103,6 @@ export const PHOTOS: readonly AboutPhoto[] = [
     shape: "tall",
   },
   {
-    src: "/images/podcast-thumbnail.png",
-    alt: "Cover art for the Data Science Education Podcast",
-    title: "Data science, out loud",
-    text: "The Data Science Education Podcast: making technical ideas easier to talk about.",
-  },
-  {
     src: "/images/about/waterfall-rappel.jpg",
     alt: "A person in a white helmet rappelling down a rock face beside a waterfall, holding the rope",
     title: "Down a waterfall",
@@ -135,12 +115,6 @@ export const PHOTOS: readonly AboutPhoto[] = [
     title: "Race day",
     text: "On the track.",
     shape: "tall",
-  },
-  {
-    src: "/images/nabiha-illustration.webp",
-    alt: "An illustration of Nabiha in a grey hoodie behind a laptop",
-    title: "Drawn",
-    focus: "50% 20%",
   },
   {
     // cropped from a larger photo to the people at the top
@@ -163,13 +137,5 @@ export const PHOTOS: readonly AboutPhoto[] = [
     title: "Out at sea",
     text: "Everyone on one float.",
     shape: "tall",
-  },
-  {
-    src: "/images/tinypause-preview.png",
-    alt: "A phone screen showing Tiny Pause, with a small green blob character",
-    title: "Small experiments",
-    text: "Tiny Pause: an experiment in taking a short break from your phone.",
-    shape: "tall",
-    focus: "50% 55%",
   },
 ];
