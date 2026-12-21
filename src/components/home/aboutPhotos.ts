@@ -157,9 +157,9 @@ export const PHOTOS: readonly AboutPhoto[] = [
     shape: "wide",
   },
   {
-    // the whole photo, uncropped, at Nabiha's request
-    src: "/images/about/game-day-full.jpg",
-    alt: "Friends leaning over the railing of a blue wooden stand painted with a gold bear inside a C, smiling, one holding up two peace signs; a Cal sign and a red sign stand in front",
+    // the whole photo, uncropped, with the red sign blurred, at Nabiha's request
+    src: "/images/about/game-day-blur.jpg",
+    alt: "Friends leaning over the railing of a blue wooden stand painted with a gold bear inside a C, smiling, one holding up two peace signs; a Cal sign and a blurred red sign stand in front",
     title: "Go Bears",
     text: "Game day with friends.",
     aspect: 1.333,
