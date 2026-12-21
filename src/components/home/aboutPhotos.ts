@@ -51,8 +51,8 @@ export const PHOTOS: readonly AboutPhoto[] = [
     shape: "wide",
   },
   {
-    // cut from her own About Me slide, on its white background
-    src: "/images/about/roots-sylhet-la.png",
+    // one of the pieces from her own About Me slide, on its light background
+    src: "/images/about/roots-sylhet-la.jpg",
     alt: "A watercolour of the Bangladesh flag labelled Sylhet, Bangladesh, a cross, and a beach umbrella on sand labelled Los Angeles, CA",
     title: "Sylhet × Los Angeles",
     text: "Where I’m from: Sylhet, Bangladesh and Los Angeles, CA.",
@@ -66,13 +66,6 @@ export const PHOTOS: readonly AboutPhoto[] = [
     focus: "50% 80%",
   },
   {
-    src: "/images/about/matcha-blue.jpg",
-    alt: "Two iced matcha drinks with a pale blue layer on top, on a stone counter",
-    title: "Matcha, always",
-    text: "Iced, and usually with a friend.",
-    focus: "50% 80%",
-  },
-  {
     src: "/images/about/meadow-hike.jpg",
     alt: "A line of hikers walking through a meadow toward a tall granite peak, with pine trees on both sides",
     title: "Out on the trail",
@@ -82,18 +75,18 @@ export const PHOTOS: readonly AboutPhoto[] = [
     focus: "50% 33%",
   },
   {
+    // one of the pieces from her own About Me slide, on its light background
+    src: "/images/about/cog-sci-brain.jpg",
+    alt: "A halftone drawing of a brain with two red starbursts on it",
+    title: "Cognitive Science",
+    text: "One of my two majors: how people think.",
+  },
+  {
     src: "/images/about/kayak-bay.jpg",
     alt: "Two friends smiling in a yellow kayak on calm water, holding yellow paddles, with green hills behind them",
     title: "On the bay",
     text: "Kayaking with the hills behind us.",
     shape: "wide",
-  },
-  {
-    // cut from her own About Me slide, on its white background
-    src: "/images/about/cal-majors.png",
-    alt: "The Cal script logo labelled Student at UC Berkeley, with a brain labelled Cognitive Science and hands on a laptop labelled Data Science",
-    title: "Cal",
-    text: "Cognitive Science and Data Science at UC Berkeley.",
   },
   {
     src: "/images/about/works-out-sign.jpg",
@@ -117,6 +110,13 @@ export const PHOTOS: readonly AboutPhoto[] = [
     shape: "tall",
   },
   {
+    // one of the pieces from her own About Me slide, on its light background
+    src: "/images/about/music.jpg",
+    alt: "Two cassette tapes and a pair of headphones in a halftone collage style",
+    title: "Music",
+    text: "Pop. R&B. Rap.",
+  },
+  {
     src: "/images/about/sunset-friends.jpg",
     alt: "Four friends smiling close together on a grassy hilltop at sunset, with the coast and a pale blue sky behind them",
     title: "Above the coast",
@@ -138,6 +138,14 @@ export const PHOTOS: readonly AboutPhoto[] = [
     shape: "tall",
   },
   {
+    // one of the pieces from her own About Me slide, on its light background
+    src: "/images/about/data-science-laptop.jpg",
+    alt: "Two hands typing on a laptop with a coral screen, in a halftone collage style",
+    title: "Data Science",
+    text: "The other major: what the numbers say.",
+    shape: "wide",
+  },
+  {
     // cropped from a larger photo to the people at the top
     src: "/images/about/game-day.jpg",
     alt: "Three friends leaning over a wooden railing and smiling, one holding up two peace signs, with trees behind them",
@@ -148,8 +156,8 @@ export const PHOTOS: readonly AboutPhoto[] = [
   {
     src: "/images/about/matcha-fruit.jpg",
     alt: "Two iced matcha drinks with fruit at the bottom, one orange and one red, beside a leafy plant",
-    title: "More matcha",
-    text: "Two more, for research.",
+    title: "Matcha, always",
+    text: "Two at a time.",
     focus: "50% 95%",
   },
   {
