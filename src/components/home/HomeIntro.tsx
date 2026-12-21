@@ -1,0 +1,272 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { MotionConfig, motion, useReducedMotion, type Variants } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import portrait from "../../../public/images/nabiha-portrait.jpg";
+import sitter from "../../../public/images/smiski-footer/smiski-title-sitter.png";
+import AboutScrapbook from "./AboutScrapbook";
+
+/*
+  The first screen, in the order it arrives:
+    1. the six cut-out letters scatter in and spring into place
+    2. the portrait pops onto the page once the letters have landed
+    3. the caption and the three links rise in, and the Smiski sits down
+
+  Nothing starts until the letters and the photo have loaded, so the entrance
+  never plays over empty boxes. With reduced motion the finished page simply
+  appears.
+*/
+
+// One entry per letter. `rotate` is its resting tilt and `filter` its colour,
+// both from the approved mockup. `from` is where it flies in from, and
+// `w`/`h` are the PNG's own pixel size so the browser reserves the right box.
+const LETTERS = [
+  { char: "N", src: "/images/letter-1-n.png", w: 356, h: 342, rotate: -4, from: { x: -240, y: -50, r: -65 }, filter: "grayscale(1) brightness(1.35)" },
+  { char: "a", src: "/images/letter-2-a.png", w: 284, h: 324, rotate: 3, from: { x: 0, y: -220, r: 45 }, filter: "hue-rotate(125deg) saturate(0.8) brightness(1.15)" },
+  { char: "b", src: "/images/letter-3-b.png", w: 298, h: 326, rotate: -4, from: { x: 230, y: -40, r: 75 }, filter: "hue-rotate(23deg) brightness(1.12)" },
+  { char: "i", src: "/images/letter-4-i.png", w: 196, h: 370, rotate: 4, from: { x: -190, y: 190, r: -55 }, filter: "brightness(1.28)" },
+  { char: "h", src: "/images/letter-5-h.png", w: 292, h: 334, rotate: -4, from: { x: 70, y: 240, r: 65 }, filter: "grayscale(1) brightness(1.12)" },
+  { char: "a", src: "/images/letter-6-a.png", w: 326, h: 298, rotate: 4, from: { x: 250, y: 130, r: -45 }, filter: "hue-rotate(19deg) saturate(1.35)" },
+];
+
+// How long to wait for the images before starting anyway.
+const LOAD_FAILSAFE_MS = 2500;
+// Counted from the first letter taking off: the last letter has settled by
+// about one second, which is when the photo pops.
+const PHOTO_AT_MS = 1000;
+const REST_AT_MS = PHOTO_AT_MS + 400;
+
+const INSTANT = { duration: 0 };
+
+type LetterCustom = { rot: number; from: { x: number; y: number; r: number }; still: boolean };
+type RiseCustom = { still: boolean; delay: number };
+
+// The "scatter in" from the live site, unchanged: the letters go one after
+// another, left to right, each flying in from its own offset and angle and
+// springing into its resting tilt.
+const nameGroup: Variants = {
+  hidden: {},
+  show: (still: boolean) => ({
+    transition: still ? INSTANT : { staggerChildren: 0.085, delayChildren: 0.04 },
+  }),
+};
+
+const letterMove: Variants = {
+  hidden: (c: LetterCustom) => ({ opacity: 0, x: c.from.x, y: c.from.y, rotate: c.from.r, scale: 0.7 }),
+  show: (c: LetterCustom) => ({
+    opacity: 1,
+    x: 0,
+    y: 0,
+    rotate: c.rot,
+    scale: 1,
+    transition: c.still ? INSTANT : { type: "spring", stiffness: 260, damping: 18, mass: 0.9 },
+  }),
+};
+
+// The photo pop: small and tilted, a quick overshoot, then flat and square.
+const photoPop: Variants = {
+  hidden: { opacity: 0, scale: 0.82, rotate: -4 },
+  show: (still: boolean) =>
+    still
+      ? { opacity: 1, scale: 1, rotate: 0, transition: INSTANT }
+      : {
+          opacity: 1,
+          scale: [0.82, 1.045, 1],
+          rotate: [-4, 1.2, 0],
+          transition: {
+            duration: 0.52,
+            times: [0, 0.4, 1],
+            ease: ["easeOut", "easeInOut"],
+            opacity: { duration: 0.14 },
+          },
+        },
+};
+
+// Caption and links: a short rise as they fade in.
+const rise: Variants = {
+  hidden: { opacity: 0, y: 10 },
+  show: (c: RiseCustom) => ({
+    opacity: 1,
+    y: 0,
+    transition: c.still ? INSTANT : { duration: 0.5, delay: c.delay, ease: [0.22, 1, 0.36, 1] },
+  }),
+};
+
+// The Smiski lands last, like a sticker pressed onto the line.
+const sitDown: Variants = {
+  hidden: { opacity: 0, scale: 0 },
+  show: (still: boolean) => ({
+    opacity: 1,
+    scale: 1,
+    transition: still ? INSTANT : { type: "spring", stiffness: 600, damping: 13, mass: 0.55, delay: 0.45 },
+  }),
+};
+
+// Resolves once an image has loaded and is ready to paint (or has failed).
+function settled(img: HTMLImageElement) {
+  const loaded = img.complete
+    ? Promise.resolve()
+    : new Promise<void>((resolve) => {
+        img.addEventListener("load", () => resolve(), { once: true });
+        img.addEventListener("error", () => resolve(), { once: true });
+      });
+  return loaded.then(() => (img.naturalWidth > 0 ? img.decode().catch(() => undefined) : undefined));
+}
+
+function Arrow() {
+  return (
+    <svg className="nb-arrow" viewBox="0 0 10 10" aria-hidden="true">
+      <path d="M2 8 8 2M3.4 2H8v4.6" />
+    </svg>
+  );
+}
+
+export default function HomeIntro() {
+  const root = useRef<HTMLElement>(null);
+  const about = useRef<HTMLDialogElement>(null);
+  const still = useReducedMotion() ?? false;
+  // 0 waiting for the images, 1 letters, 2 photo, 3 caption and links
+  const [stage, setStage] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    const timers: number[] = [];
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const images = Array.from(root.current?.querySelectorAll<HTMLImageElement>("img[data-intro]") ?? []);
+    const loaded = Promise.all(images.map(settled));
+    const failsafe = new Promise<void>((resolve) => {
+      timers.push(window.setTimeout(resolve, LOAD_FAILSAFE_MS));
+    });
+
+    Promise.race([loaded, failsafe]).then(() => {
+      if (cancelled) return;
+      if (reduce) {
+        setStage(3);
+        return;
+      }
+      setStage(1);
+      timers.push(window.setTimeout(() => setStage(2), PHOTO_AT_MS));
+      timers.push(window.setTimeout(() => setStage(3), REST_AT_MS));
+    });
+
+    return () => {
+      cancelled = true;
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
+
+  const openAbout = () => {
+    const dialog = about.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  };
+
+  // The other pages' "About" link points at /#about: open the scrapbook for it.
+  useEffect(() => {
+    if (stage === 3 && window.location.hash === "#about") {
+      const dialog = about.current;
+      if (dialog && !dialog.open) dialog.showModal();
+    }
+  }, [stage]);
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <main ref={root} className="nb-home">
+        <div className="nb-stage">
+          <motion.h1
+            className="nb-name"
+            variants={nameGroup}
+            custom={still}
+            initial="hidden"
+            animate={stage >= 1 ? "show" : "hidden"}
+          >
+            <span className="sr-only">Nabiha Sharif</span>
+            {LETTERS.map((l, i) => (
+              <motion.span
+                key={i}
+                aria-hidden="true"
+                className={`nb-letter nb-anim${l.char === "i" ? " nb-letter--i" : ""}`}
+                variants={letterMove}
+                custom={{ rot: l.rotate, from: l.from, still } satisfies LetterCustom}
+                whileHover={still ? undefined : { rotate: 0, scale: 1.08 }}
+                transition={{ type: "spring", stiffness: 200 }}
+              >
+                {/* a plain <img>: the original cut-out, untouched, and easy to wait for */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  data-intro
+                  src={l.src}
+                  alt=""
+                  width={l.w}
+                  height={l.h}
+                  draggable={false}
+                  style={{ filter: l.filter }}
+                />
+              </motion.span>
+            ))}
+          </motion.h1>
+
+          <figure className="nb-portrait">
+            <motion.div
+              className="nb-frame nb-anim"
+              variants={photoPop}
+              custom={still}
+              initial="hidden"
+              animate={stage >= 2 ? "show" : "hidden"}
+            >
+              <Image
+                data-intro
+                src={portrait}
+                alt="Nabiha in a black suit, sitting on a stone ledge outside a campus building and smiling"
+                fill
+                preload
+                loading="eager"
+                fetchPriority="high"
+                sizes="(max-width: 640px) 100vw, (max-width: 1190px) 84vw, 1000px"
+              />
+            </motion.div>
+            <motion.figcaption
+              className="nb-caption nb-anim"
+              variants={rise}
+              custom={{ still, delay: 0 } satisfies RiseCustom}
+              initial="hidden"
+              animate={stage >= 3 ? "show" : "hidden"}
+            >
+              <span>Product · Data Science · AI/ML</span>
+              <span>
+                <span aria-hidden="true">Data + Cog Sci @ UC Berkeley</span>
+                <span className="sr-only">Data Science and Cognitive Science at UC Berkeley</span>
+              </span>
+            </motion.figcaption>
+          </figure>
+
+          <motion.nav
+            className="nb-nav nb-anim"
+            aria-label="Portfolio"
+            variants={rise}
+            custom={{ still, delay: 0.08 } satisfies RiseCustom}
+            initial="hidden"
+            animate={stage >= 3 ? "show" : "hidden"}
+          >
+            <Link className="nb-link nb-link--projects" href="/projects">
+              Projects <Arrow />
+            </Link>
+            <Link className="nb-link nb-link--experience" href="/experience">
+              Experience <Arrow />
+            </Link>
+            <button type="button" className="nb-link nb-link--about" aria-haspopup="dialog" onClick={openAbout}>
+              <motion.span className="nb-sitter" aria-hidden="true" variants={sitDown} custom={still}>
+                <Image src={sitter} alt="" sizes="44px" />
+              </motion.span>
+              About me <Arrow />
+            </button>
+          </motion.nav>
+        </div>
+      </main>
+
+      <AboutScrapbook ref={about} />
+    </MotionConfig>
+  );
+}

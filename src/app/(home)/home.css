@@ -1,0 +1,447 @@
+/* Only this folder and the home components feed Tailwind here, so the home
+   page's stylesheet doesn't carry the other pages' utility classes. */
+@import "tailwindcss" source(none);
+@source "./";
+@source "../../components/home";
+
+/* ---------------------------------------------------------------
+   The redesigned home page. Colours and type from the approved mockup.
+--------------------------------------------------------------- */
+:root {
+  --nb-bg: #080808;
+  --nb-text: #eae7df;
+  --nb-caption: #c5c1b6;
+  --nb-rule: #3c3b37;
+  --nb-frame: #f3ebd7;
+  --nb-pink: #f49ad6;
+  --nb-apricot: #ffab71;
+  --nb-mint: #a5e9cc;
+  --nb-ink: #1e1c18;
+  --nb-paper: #f4e9cc;
+
+  --nb-mono: var(--font-dm-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --nb-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --nb-serif: var(--font-fraunces), Georgia, serif;
+}
+
+html {
+  background: var(--nb-bg);
+  color-scheme: dark;
+}
+
+body {
+  background: var(--nb-bg);
+  color: var(--nb-text);
+  font-family: var(--nb-sans);
+}
+
+/* the page behind the scrapbook stays put while it is open */
+html:has(.nb-scrap[open]) {
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------
+   The page: one centred column.
+--------------------------------------------------------------- */
+.nb-home {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(20px, 4svh, 44px) max(16px, env(safe-area-inset-right)) clamp(20px, 4svh, 44px)
+    max(16px, env(safe-area-inset-left));
+  /* the letters fly in from beyond the edges; never let that add a scrollbar */
+  overflow-x: clip;
+}
+
+/* One width drives everything: the name, the photo, the caption and the links
+   are all sized from it. It is capped by the window's width AND its height, so
+   the whole page fits on one screen. (Measured: the column is about 0.77 of
+   this width tall plus 23px, and the page padding takes 8% of the window's
+   height. Solving for the width that just fits gives the last term.) */
+.nb-stage {
+  --w: min(84vw, 1000px, calc(117svh - 36px));
+  width: max(var(--w), min(100%, 420px));
+  /* lets everything inside size itself in cqw units: hundredths of this width */
+  container-type: inline-size;
+}
+
+/* ---------------------------------------------------------------
+   The name: six cut-out letters. Their tilt and motion are set in
+   HomeIntro.tsx; this is only the row they sit in.
+--------------------------------------------------------------- */
+.nb-name {
+  width: 84.5%;
+  margin: 0 auto clamp(14px, 5cqw, 50px);
+  display: grid;
+  grid-template-columns: 1.07fr 1fr 1fr 0.62fr 0.98fr 1.12fr;
+  gap: clamp(2px, 0.7cqw, 8px);
+  align-items: center;
+}
+
+.nb-letter {
+  display: block;
+  aspect-ratio: 1;
+  will-change: transform;
+}
+
+.nb-letter--i {
+  aspect-ratio: 0.56;
+}
+
+.nb-letter img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+
+/* ---------------------------------------------------------------
+   The portrait and its caption.
+--------------------------------------------------------------- */
+.nb-frame {
+  position: relative;
+  aspect-ratio: 2.25;
+  border: clamp(2px, 0.28cqw, 3px) solid var(--nb-frame);
+  background: #18231a;
+  overflow: hidden;
+  will-change: transform;
+}
+
+/* The photo is taller than its window: this picks the part that shows. */
+.nb-frame img {
+  object-fit: cover;
+  object-position: 49% 65%;
+}
+
+.nb-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px 18px;
+  /* the bottom gap leaves the Smiski room to sit under the caption */
+  padding: clamp(10px, 2.2cqw, 22px) 0 max(16px, 4.6cqw);
+  color: var(--nb-caption);
+  font: 400 clamp(10px, 1.45cqw, 14px) / 1.5 var(--nb-mono);
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------------
+   The three links: plain text between two thin rules, each with its
+   own colour for the arrow and the hover.
+--------------------------------------------------------------- */
+.nb-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 12px;
+  border-block: 1px solid var(--nb-rule);
+}
+
+.nb-link {
+  --tile: var(--nb-text);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: clamp(48px, 5cqw, 58px);
+  padding: 8px clamp(4px, 0.8cqw, 8px);
+  color: var(--nb-text);
+  font: 400 clamp(10px, 1.45cqw, 14px) / 1.25 var(--nb-mono);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.nb-link--projects {
+  --tile: var(--nb-pink);
+}
+
+.nb-link--experience {
+  --tile: var(--nb-apricot);
+}
+
+.nb-link--about {
+  --tile: var(--nb-mint);
+}
+
+.nb-arrow {
+  flex: none;
+  width: 0.72em;
+  height: 0.72em;
+  fill: none;
+  stroke: var(--tile);
+  stroke-width: 1.1;
+  stroke-linecap: square;
+  transition: transform 160ms ease;
+}
+
+.nb-link:hover {
+  color: var(--tile);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.nb-link:hover .nb-arrow {
+  transform: translate(2px, -2px);
+}
+
+.nb-link:focus-visible {
+  outline: 2px solid var(--tile);
+  outline-offset: -2px;
+}
+
+/* The Smiski sits on the rule, just above "About me". */
+.nb-sitter {
+  position: absolute;
+  right: clamp(8px, 2.2cqw, 22px);
+  bottom: calc(100% - 1px);
+  width: clamp(13px, 2.3cqw, 23px);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+
+.nb-sitter img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------------------------------------------------------------
+   The About Me scrapbook (a <dialog>, see AboutScrapbook.tsx).
+--------------------------------------------------------------- */
+.nb-scrap {
+  width: min(760px, calc(100% - 22px));
+  max-width: none;
+  max-height: calc(100% - 22px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #e2cda1;
+  color: var(--nb-ink);
+  background: var(--nb-paper);
+  box-shadow: 0 12px 56px #0009;
+  font: 500 15px / 1.45 var(--nb-sans);
+}
+
+.nb-scrap[open] {
+  animation: nb-scrap-pop 260ms cubic-bezier(0.18, 0.81, 0.4, 1.14) both;
+}
+
+.nb-scrap::backdrop {
+  background: #080808cc;
+}
+
+.nb-scrap[open]::backdrop {
+  animation: nb-scrap-dim 200ms ease-out both;
+}
+
+@keyframes nb-scrap-pop {
+  from {
+    opacity: 0.1;
+    transform: translateY(19px) scale(0.94) rotate(-2deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes nb-scrap-dim {
+  from {
+    opacity: 0;
+  }
+}
+
+.nb-spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 300px;
+}
+
+.nb-close {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 3;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 3px;
+  color: var(--nb-ink);
+  background: #f9f0dc;
+  box-shadow: 0 0 0 1px #7d624433;
+  font: 400 22px / 1 var(--nb-sans);
+  cursor: pointer;
+}
+
+.nb-close:hover {
+  background: white;
+}
+
+.nb-close:focus-visible {
+  outline: 2px solid var(--nb-ink);
+  outline-offset: 2px;
+}
+
+/* left page: pale green grid paper with the photo taped on */
+.nb-journal {
+  display: grid;
+  place-items: center;
+  padding: 27px 23px;
+  border-right: 1px solid #a0a786;
+  background-color: #dfebcf;
+  background-image:
+    linear-gradient(to bottom, #53764c25 1px, transparent 1px),
+    linear-gradient(to right, #53764c25 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.nb-print {
+  position: relative;
+  width: 100%;
+  max-width: 295px;
+  aspect-ratio: 1.17;
+  padding: 7px 7px 17px;
+  background: #fff8e7;
+  box-shadow: 3px 4px 0 #63735850;
+  transform: rotate(-5deg);
+}
+
+/* the strip of tape */
+.nb-print::after {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 34%;
+  width: 31%;
+  height: 20px;
+  background: #ffc26bbe;
+  transform: rotate(7deg);
+}
+
+.nb-print-photo {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.nb-print-photo img {
+  object-fit: cover;
+  object-position: 49% 65%;
+}
+
+/* right page: the words */
+.nb-page {
+  padding: 32px 21px 22px;
+}
+
+.nb-page h2 {
+  margin: 2px 34px 11px 0;
+  font: italic 750 clamp(25px, 4vw, 45px) / 0.98 var(--nb-serif);
+  letter-spacing: -0.065em;
+}
+
+.nb-page p {
+  max-width: 32ch;
+  font-size: 14px;
+}
+
+.nb-smiskis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 20px;
+}
+
+.nb-smiskis li {
+  display: grid;
+  grid-template-rows: clamp(42px, 8vw, 74px) auto;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+  font: 400 10px / 1.25 var(--nb-mono);
+}
+
+.nb-smiski {
+  position: relative;
+  width: 100%;
+}
+
+.nb-smiski img {
+  object-fit: contain;
+}
+
+/* ---------------------------------------------------------------
+   Phones.
+--------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .nb-stage {
+    --w: 100%;
+    width: 100%;
+  }
+
+  .nb-name {
+    width: 94%;
+  }
+
+  /* a little taller, so the photo keeps some presence on a narrow screen */
+  .nb-frame {
+    aspect-ratio: 1.85;
+  }
+
+  .nb-caption {
+    padding: 9px 0 max(16px, 6cqw);
+    letter-spacing: 0.06em;
+  }
+
+  .nb-nav {
+    column-gap: 4px;
+  }
+
+  .nb-link {
+    letter-spacing: 0.05em;
+  }
+}
+
+@media (max-width: 570px) {
+  .nb-spread {
+    grid-template-columns: 1fr;
+  }
+
+  .nb-journal {
+    padding: 23px 20px;
+    border-right: 0;
+    border-bottom: 1px solid #a0a786;
+  }
+
+  .nb-print {
+    width: 70%;
+    aspect-ratio: 1.6;
+  }
+
+  .nb-page {
+    padding: 17px 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nb-scrap[open],
+  .nb-scrap[open]::backdrop {
+    animation: none;
+  }
+
+  .nb-link,
+  .nb-arrow {
+    transition: none;
+  }
+
+  .nb-link:hover .nb-arrow {
+    transform: none;
+  }
+}
