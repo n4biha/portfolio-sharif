@@ -49,8 +49,9 @@ html:has(.nb-scrap[open]) {
   place-items: center;
   padding: clamp(20px, 4svh, 44px) max(16px, env(safe-area-inset-right)) clamp(20px, 4svh, 44px)
     max(16px, env(safe-area-inset-left));
-  /* the letters fly in from beyond the edges; never let that add a scrollbar */
-  overflow-x: clip;
+  /* the letters fly in from beyond the edges, and the Smiski's glow spills
+     past the bottom; never let either add a scrollbar */
+  overflow: clip;
 }
 
 /* One width drives everything: the name, the photo, the caption and the links
@@ -195,20 +196,148 @@ html:has(.nb-scrap[open]) {
   outline-offset: -2px;
 }
 
-/* The Smiski sits on the rule, just above "About me". */
+/* "About me" and the Smiski share the first column of the links row. */
+.nb-about {
+  position: relative;
+  display: grid;
+}
+
+/* The Smiski sits on the rule, just above "About me". He is a button; the
+   padding around him is invisible and only makes him easier to press. */
 .nb-sitter {
+  --reach: 10px;
   position: absolute;
-  right: clamp(8px, 2.2cqw, 22px);
+  right: calc(clamp(8px, 2.2cqw, 22px) - var(--reach));
   bottom: calc(100% - 1px);
+  box-sizing: content-box;
   width: clamp(13px, 2.3cqw, 23px);
+  padding: var(--reach) var(--reach) 0;
   transform-origin: 50% 100%;
-  pointer-events: none;
+  cursor: pointer;
+}
+
+/* a bigger invisible area to press on a touch screen */
+@media (pointer: coarse) {
+  .nb-sitter {
+    --reach: 16px;
+  }
 }
 
 .nb-sitter img {
+  position: relative;
   display: block;
   width: 100%;
   height: auto;
+  transform-origin: 50% 100%;
+  transition: filter 500ms ease;
+}
+
+/* a small wiggle is the only hint that he does something */
+.nb-sitter:hover img {
+  animation: nb-wiggle 520ms ease-in-out;
+}
+
+.nb-sitter:focus-visible {
+  outline: 2px solid var(--nb-mint);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------
+   The hidden extra: click the Smiski and he glows in the dark.
+   HomeIntro.tsx sets data-glow on the page while it lasts.
+--------------------------------------------------------------- */
+
+/* the lights go down on everything but him */
+.nb-name,
+.nb-portrait,
+.nb-link {
+  transition:
+    filter 700ms ease,
+    color 160ms ease;
+}
+
+.nb-home[data-glow] .nb-name,
+.nb-home[data-glow] .nb-portrait,
+.nb-home[data-glow] .nb-link {
+  filter: brightness(0.3) saturate(0.7);
+}
+
+/* the soft green light he throws on the page around him */
+.nb-sitter::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 30%;
+  width: clamp(150px, 26cqw, 280px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #8dff8a38 0%, #8dff8a14 38%, transparent 70%);
+  opacity: 0;
+  transform: translate(-50%, 50%) scale(0.6);
+  transition:
+    opacity 700ms ease,
+    transform 700ms ease;
+  pointer-events: none;
+}
+
+.nb-home[data-glow] .nb-sitter::before {
+  opacity: 1;
+  transform: translate(-50%, 50%) scale(1);
+}
+
+/* he hops once, then glows green and slowly breathes */
+.nb-home[data-glow] .nb-sitter img {
+  filter: brightness(1.06) saturate(1.7) hue-rotate(22deg) drop-shadow(0 0 3px #d9ffc4)
+    drop-shadow(0 0 10px #8dff8a) drop-shadow(0 0 24px #5dff7acc);
+  animation:
+    nb-hop 460ms ease-out,
+    nb-breathe 1.8s ease-in-out 460ms infinite;
+}
+
+@keyframes nb-wiggle {
+  30% {
+    transform: rotate(-7deg);
+  }
+
+  65% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes nb-hop {
+  40% {
+    transform: translateY(-38%) rotate(-8deg);
+  }
+
+  75% {
+    transform: translateY(0) rotate(3deg);
+  }
+}
+
+@keyframes nb-breathe {
+  50% {
+    filter: brightness(1.14) saturate(1.8) hue-rotate(22deg) drop-shadow(0 0 5px #d9ffc4)
+      drop-shadow(0 0 16px #8dff8a) drop-shadow(0 0 36px #5dff7a);
+  }
+}
+
+/* ---------------------------------------------------------------
+   The slow colourful cursor (a canvas, see SlowColorCursor.tsx). It
+   lies over the whole window and never takes clicks.
+--------------------------------------------------------------- */
+.nb-cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .nb-cursor {
+    display: none;
+  }
 }
 
 /* ---------------------------------------------------------------
@@ -443,5 +572,18 @@ html:has(.nb-scrap[open]) {
 
   .nb-link:hover .nb-arrow {
     transform: none;
+  }
+
+  /* he still glows, without the wiggle, the hop or the breathing */
+  .nb-sitter:hover img,
+  .nb-home[data-glow] .nb-sitter img {
+    animation: none;
+  }
+
+  .nb-name,
+  .nb-portrait,
+  .nb-sitter img,
+  .nb-sitter::before {
+    transition: none;
   }
 }

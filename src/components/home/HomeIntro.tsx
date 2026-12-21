@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import portrait from "../../../public/images/nabiha-portrait.jpg";
 import sitter from "../../../public/images/smiski-footer/smiski-title-sitter.png";
 import AboutScrapbook from "./AboutScrapbook";
+import SlowColorCursor from "./SlowColorCursor";
 
 /*
   The first screen, in the order it arrives:
@@ -14,21 +15,26 @@ import AboutScrapbook from "./AboutScrapbook";
     2. the portrait pops onto the page once the letters have landed
     3. the caption and the three links rise in, and the Smiski sits down
 
+  One hidden extra: click the Smiski and the lights go down while he glows
+  green, the way the real figures glow in the dark. He stops by himself after
+  a few seconds, or when he is clicked again.
+
   Nothing starts until the letters and the photo have loaded, so the entrance
   never plays over empty boxes. With reduced motion the finished page simply
   appears.
 */
 
-// One entry per letter. `rotate` is its resting tilt and `filter` its colour,
-// both from the approved mockup. `from` is where it flies in from, and
-// `w`/`h` are the PNG's own pixel size so the browser reserves the right box.
+// One entry per letter. `rotate` is its resting tilt, from the approved
+// mockup. `from` is where it flies in from, and `w`/`h` are the PNG's own
+// pixel size so the browser reserves the right box. The letters keep their own
+// colours: the mockup recoloured them, and Nabiha asked for the originals.
 const LETTERS = [
-  { char: "N", src: "/images/letter-1-n.png", w: 356, h: 342, rotate: -4, from: { x: -240, y: -50, r: -65 }, filter: "grayscale(1) brightness(1.35)" },
-  { char: "a", src: "/images/letter-2-a.png", w: 284, h: 324, rotate: 3, from: { x: 0, y: -220, r: 45 }, filter: "hue-rotate(125deg) saturate(0.8) brightness(1.15)" },
-  { char: "b", src: "/images/letter-3-b.png", w: 298, h: 326, rotate: -4, from: { x: 230, y: -40, r: 75 }, filter: "hue-rotate(23deg) brightness(1.12)" },
-  { char: "i", src: "/images/letter-4-i.png", w: 196, h: 370, rotate: 4, from: { x: -190, y: 190, r: -55 }, filter: "brightness(1.28)" },
-  { char: "h", src: "/images/letter-5-h.png", w: 292, h: 334, rotate: -4, from: { x: 70, y: 240, r: 65 }, filter: "grayscale(1) brightness(1.12)" },
-  { char: "a", src: "/images/letter-6-a.png", w: 326, h: 298, rotate: 4, from: { x: 250, y: 130, r: -45 }, filter: "hue-rotate(19deg) saturate(1.35)" },
+  { char: "N", src: "/images/letter-1-n.png", w: 356, h: 342, rotate: -4, from: { x: -240, y: -50, r: -65 } },
+  { char: "a", src: "/images/letter-2-a.png", w: 284, h: 324, rotate: 3, from: { x: 0, y: -220, r: 45 } },
+  { char: "b", src: "/images/letter-3-b.png", w: 298, h: 326, rotate: -4, from: { x: 230, y: -40, r: 75 } },
+  { char: "i", src: "/images/letter-4-i.png", w: 196, h: 370, rotate: 4, from: { x: -190, y: 190, r: -55 } },
+  { char: "h", src: "/images/letter-5-h.png", w: 292, h: 334, rotate: -4, from: { x: 70, y: 240, r: 65 } },
+  { char: "a", src: "/images/letter-6-a.png", w: 326, h: 298, rotate: 4, from: { x: 250, y: 130, r: -45 } },
 ];
 
 // How long to wait for the images before starting anyway.
@@ -37,6 +43,8 @@ const LOAD_FAILSAFE_MS = 2500;
 // about one second, which is when the photo pops.
 const PHOTO_AT_MS = 1000;
 const REST_AT_MS = PHOTO_AT_MS + 400;
+// How long the Smiski glows before the lights come back up.
+const GLOW_MS = 6500;
 
 const INSTANT = { duration: 0 };
 
@@ -129,6 +137,7 @@ export default function HomeIntro() {
   const still = useReducedMotion() ?? false;
   // 0 waiting for the images, 1 letters, 2 photo, 3 caption and links
   const [stage, setStage] = useState(0);
+  const [glowing, setGlowing] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -158,6 +167,13 @@ export default function HomeIntro() {
     };
   }, []);
 
+  // The glow ends by itself.
+  useEffect(() => {
+    if (!glowing) return;
+    const id = window.setTimeout(() => setGlowing(false), GLOW_MS);
+    return () => window.clearTimeout(id);
+  }, [glowing]);
+
   const openAbout = () => {
     const dialog = about.current;
     if (dialog && !dialog.open) dialog.showModal();
@@ -173,7 +189,7 @@ export default function HomeIntro() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main ref={root} className="nb-home">
+      <main ref={root} className="nb-home" data-glow={glowing ? "on" : undefined}>
         <div className="nb-stage">
           <motion.h1
             className="nb-name"
@@ -202,7 +218,6 @@ export default function HomeIntro() {
                   width={l.w}
                   height={l.h}
                   draggable={false}
-                  style={{ filter: l.filter }}
                 />
               </motion.span>
             ))}
@@ -250,22 +265,36 @@ export default function HomeIntro() {
             initial="hidden"
             animate={stage >= 3 ? "show" : "hidden"}
           >
-            <Link className="nb-link nb-link--projects" href="/projects">
-              Projects <Arrow />
-            </Link>
+            {/* The Smiski is his own button, beside "About me" rather than inside
+                it, so he can be clicked without opening the scrapbook. He comes
+                after "About me" so the keyboard reaches the link first. */}
+            <div className="nb-about">
+              <button type="button" className="nb-link nb-link--about" aria-haspopup="dialog" onClick={openAbout}>
+                About me <Arrow />
+              </button>
+              <motion.button
+                type="button"
+                className="nb-sitter"
+                aria-label="Make the Smiski glow"
+                aria-pressed={glowing}
+                variants={sitDown}
+                custom={still}
+                onClick={() => setGlowing((on) => !on)}
+              >
+                <Image src={sitter} alt="" sizes="44px" />
+              </motion.button>
+            </div>
             <Link className="nb-link nb-link--experience" href="/experience">
               Experience <Arrow />
             </Link>
-            <button type="button" className="nb-link nb-link--about" aria-haspopup="dialog" onClick={openAbout}>
-              <motion.span className="nb-sitter" aria-hidden="true" variants={sitDown} custom={still}>
-                <Image src={sitter} alt="" sizes="44px" />
-              </motion.span>
-              About me <Arrow />
-            </button>
+            <Link className="nb-link nb-link--projects" href="/projects">
+              Projects <Arrow />
+            </Link>
           </motion.nav>
         </div>
       </main>
 
+      <SlowColorCursor />
       <AboutScrapbook ref={about} />
     </MotionConfig>
   );
