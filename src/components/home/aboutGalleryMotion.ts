@@ -1,28 +1,30 @@
 /*
   The motion behind the About Me wall (see AboutGallery.tsx).
 
-  The pictures are scattered in a loose cluster on a black screen, in different
-  sizes. Drag, scroll or use the arrow keys to move the wall. Bigger pictures
-  count as closer: they sit on top and move a little faster than the small ones
-  behind, which gives the wall its depth. The wall has no edge: each picture
-  comes back round from the other side.
+  The pictures sit on an invisible ball in the middle of a black screen. The
+  ball stays where it is and spins: slowly by itself, and wherever you send it
+  when you drag, flick, scroll or press an arrow key. Every picture keeps facing
+  you. The ones at the front are large and bright; the ones round the back are
+  small and dim, and show through the gaps.
 
-  Click a picture to bring it to the middle and lift it; the rest dim. Click it
-  again, or the black, to let go.
+  Click a picture and the ball turns to bring it to the front, where it lifts
+  and the rest dim. Click it again, or the black, to let go.
 
   For people who ask for reduced motion none of this runs. The pictures are laid
   out as a plain grid instead (the CSS does that, from data-still).
 */
 
-type Point = { x: number; y: number };
+type Vec = [number, number, number]; // x right, y down, z toward you
+type Quat = [number, number, number, number]; // a rotation, as x y z w
+type Spin = { x: number; y: number }; // turning speed about each screen axis, radians per ms
+type Point = { x: number; y: number }; // a place on screen, in px
 
 type Tile = {
   el: HTMLButtonElement;
   index: number;
   aspect: number; // width / height
   size: number; // 1 = the base size
-  depth: number; // how fast it moves with the wall; bigger = closer
-  base: Point; // its place in the cluster, in px from the middle
+  at: Vec; // its fixed place on the ball
   lift: number; // 0..1, how far it has risen as the picked picture
 };
 
@@ -31,130 +33,170 @@ export type AboutGalleryHandle = {
   destroy: () => void;
 };
 
-// Sizes are handed out in this order, so neighbours never match.
-const SIZES = [1.32, 0.8, 1.06, 0.64, 1.18, 0.86, 1.0, 0.7, 1.24, 0.66, 0.94, 1.1, 0.76];
-const SMALLEST = 0.64;
-const LARGEST = 1.32;
-// Each picture is placed this angle on from the last, spiralling outward. It is
-// the angle sunflower seeds use, and it spreads any number of pictures evenly.
+// Base sizes are handed out in this order, so neighbours never match.
+const SIZES = [1.12, 0.9, 1.02, 0.84, 1.08, 0.94, 1.0, 0.86, 1.1, 0.88, 0.98, 1.06, 0.92];
+// Each picture is placed this angle on from the last, winding round the ball.
+// It is the angle sunflower seeds use, and it spreads any number evenly.
 const GOLDEN_ANGLE = 2.39996;
+// How much nearer pictures grow: 1.49x at the very front, 0.75x at the back.
+const PERSPECTIVE = 0.33;
+// How dark a picture at the very back gets (0 = not at all, 1 = black).
+const BACK_SHADE = 0.74;
 
-// How quickly the wall catches up: while dragging, and while gliding after.
-const DRAG_MS = 55;
-const GLIDE_MS = 240;
-// How far a flick carries on after the finger lifts (velocity x this).
-const FLICK_MS = 380;
-const FLICK_LIMIT = 900;
+// The slow turn the ball settles into when left alone, and the fastest it goes.
+const IDLE_SPEED = 0.00011;
+const MAX_SPEED = 0.011;
+// How long a flick takes to die down to the idle turn.
+const SPIN_FADE_MS = 720;
+// How quickly the ball turns to a picked picture, and unrolls as it opens.
+const TURN_MS = 210;
+const OPEN_TURN_MS = 420;
+const OPEN_TWIST = 1.25;
+// A scroll of one px, or one arrow press, adds this much turning speed.
+const WHEEL_PUSH = 0.000005;
+const ARROW_PUSH = 0.0009;
 // The entrance: each picture flies out from the middle, one after another.
 const INTRO_MS = 900;
 const INTRO_STAGGER_MS = 45;
 // How much the picked picture grows.
-const LIFT_SCALE = 0.16;
-const ARROW_STEP = 150;
+const LIFT_SCALE = 0.14;
 
 const clamp = (low: number, value: number, high: number) => Math.max(low, Math.min(high, value));
-// Fold a distance into the half-period on either side of the middle.
-const wrap = (value: number, period: number) => value - period * Math.round(value / period);
 const easeOut = (t: number) => 1 - (1 - t) ** 4;
+
+// --- a little rotation maths -------------------------------------------------
+
+// Do `b`, then `a`.
+const combine = (a: Quat, b: Quat): Quat => [
+  a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+  a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+  a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+  a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2],
+];
+
+const tidy = (q: Quat): Quat => {
+  const length = Math.hypot(q[0], q[1], q[2], q[3]) || 1;
+  return [q[0] / length, q[1] / length, q[2] / length, q[3] / length];
+};
+
+// A turn of `angle` radians about the axis (x, y, z).
+const turn = (x: number, y: number, z: number, angle: number): Quat => {
+  const length = Math.hypot(x, y, z);
+  if (!length) return [0, 0, 0, 1];
+  const s = Math.sin(angle / 2) / length;
+  return [x * s, y * s, z * s, Math.cos(angle / 2)];
+};
+
+// Where the point `v` ends up after the rotation `q`.
+const rotate = (q: Quat, v: Vec): Vec => {
+  const [x, y, z, w] = q;
+  const tx = 2 * (y * v[2] - z * v[1]);
+  const ty = 2 * (z * v[0] - x * v[2]);
+  const tz = 2 * (x * v[1] - y * v[0]);
+  return [v[0] + w * tx + (y * tz - z * ty), v[1] + w * ty + (z * tx - x * tz), v[2] + w * tz + (x * ty - y * tx)];
+};
+
+// How far apart two rotations are, in radians.
+const gap = (a: Quat, b: Quat) => 2 * Math.acos(Math.min(1, Math.abs(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3])));
+
+// Part of the way from `a` to `b`, the short way round.
+const toward = (a: Quat, b: Quat, t: number): Quat => {
+  const sign = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -1 : 1;
+  return tidy([
+    a[0] + (b[0] * sign - a[0]) * t,
+    a[1] + (b[1] * sign - a[1]) * t,
+    a[2] + (b[2] * sign - a[2]) * t,
+    a[3] + (b[3] * sign - a[3]) * t,
+  ]);
+};
+
+// The rotation that, added to `q`, brings the point `at` to face you.
+const facing = (q: Quat, at: Vec): Quat => {
+  const now = rotate(q, at);
+  const angle = Math.acos(clamp(-1, now[2], 1));
+  // straight behind: any sideways turn will do
+  if (Math.hypot(now[0], now[1]) < 1e-5) return now[2] > 0 ? q : tidy(combine(turn(0, 1, 0, Math.PI), q));
+  return tidy(combine(turn(now[1], -now[0], 0, angle), q));
+};
+
+// A drag of (dx, dy) px, as a turning axis: the front follows the finger.
+const dragAxis = (dx: number, dy: number): Spin => ({ x: -dy, y: dx });
+
+// -----------------------------------------------------------------------------
 
 export function mountAboutGallery(
   dialog: HTMLDialogElement,
   viewport: HTMLDivElement,
   onSelect: (index: number | null) => void,
 ): AboutGalleryHandle {
-  const tiles: Tile[] = Array.from(viewport.querySelectorAll<HTMLButtonElement>("[data-gallery-tile]")).map(
-    (el, index) => {
-      const size = SIZES[index % SIZES.length];
-      return {
-        el,
-        index,
-        aspect: Number(el.dataset.aspect) || 1,
-        size,
-        depth: 0.74 + (0.4 * (size - SMALLEST)) / (LARGEST - SMALLEST),
-        base: { x: 0, y: 0 },
-        lift: 0,
-      };
-    },
-  );
+  const elements = Array.from(viewport.querySelectorAll<HTMLButtonElement>("[data-gallery-tile]"));
+  const tiles: Tile[] = elements.map((el, index) => {
+    // wind the pictures round the ball from front to back
+    const z = 1 - (2 * index + 1) / elements.length;
+    const ring = Math.sqrt(1 - z * z);
+    const angle = index * GOLDEN_ANGLE;
+    return {
+      el,
+      index,
+      aspect: Number(el.dataset.aspect) || 1,
+      size: SIZES[index % SIZES.length],
+      at: [Math.cos(angle) * ring, Math.sin(angle) * ring, z],
+      lift: 0,
+    };
+  });
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  // the ball as it first appears: the first picture at the front
+  const home: Quat = tiles.length ? facing([0, 0, 0, 1], tiles[0].at) : [0, 0, 0, 1];
 
   let width = 0;
-  let height = 0;
-  let period: Point = { x: 1, y: 1 };
-  let camera: Point = { x: 0, y: 0 }; // where the wall is
-  let target: Point = { x: 0, y: 0 }; // where it is heading
+  let radius = 1; // of the ball, in px
+  let pull = 0.005; // radians the ball turns per px dragged
+  let facingNow: Quat = home; // how the ball is turned
+  let goal: Quat | null = null; // where it is being turned to, if anywhere
+  let goalMs = TURN_MS;
+  let spin: Spin = { x: 0, y: 0 };
+  let idle: Spin = { x: IDLE_SPEED * 0.28, y: IDLE_SPEED * 0.96 };
   let selected: number | null = null;
   let openedAt = 0;
   let frame = 0;
   let previousFrame = 0;
   let suppressClick = false;
-  let drag: {
-    id: number;
-    start: Point;
-    origin: Point;
-    last: Point;
-    at: number;
-    velocity: Point;
-    moved: boolean;
-  } | null = null;
+  let drag: { id: number; start: Point; last: Point; at: number; velocity: Point; moved: boolean } | null = null;
 
   const still = () => reduceMotion.matches;
-
-  // Where a tile is on screen, in px from the middle, once the entrance is over.
-  const place = (tile: Tile): Point => ({
-    x: wrap(tile.base.x - camera.x * tile.depth, period.x),
-    y: wrap(tile.base.y - camera.y * tile.depth, period.y),
-  });
 
   function paint(now: number) {
     if (!dialog.open || still() || !width) return;
     for (const tile of tiles) {
       const started = (now - openedAt - tile.index * INTRO_STAGGER_MS) / INTRO_MS;
       const arrived = easeOut(clamp(0, started, 1));
-      const at = place(tile);
-      const scale = (0.3 + 0.7 * arrived) * (1 + LIFT_SCALE * tile.lift);
+      const [x, y, z] = rotate(facingNow, tile.at);
+      const near = 1 / (1 - PERSPECTIVE * z);
+      const reach = radius * near * arrived;
+      const scale = near * (0.3 + 0.7 * arrived) * (1 + LIFT_SCALE * tile.lift);
       const style = tile.el.style;
-      style.transform = `translate3d(${at.x * arrived}px,${at.y * arrived}px,0) translate(-50%,-50%) scale(${scale})`;
+      style.transform = `translate3d(${(x * reach).toFixed(2)}px,${(y * reach).toFixed(2)}px,0) translate(-50%,-50%) scale(${scale.toFixed(4)})`;
       style.opacity = String(clamp(0, started * 3, 1));
-      style.zIndex = String(tile.index === selected ? 999 : Math.round(tile.size * 100));
+      style.zIndex = String(tile.index === selected ? 3000 : Math.round((z + 1) * 1000));
+      style.setProperty("--shade", (((1 - z) / 2) ** 1.15 * BACK_SHADE * (1 - tile.lift)).toFixed(3));
     }
   }
 
-  // Size the pictures and lay the cluster out for the current window.
+  // Size the ball and the pictures for the current window.
   function measure() {
     width = viewport.clientWidth;
-    height = viewport.clientHeight;
+    const height = viewport.clientHeight;
     if (!width || !height || still()) return;
-
-    const unit = clamp(92, Math.min(width, height * 1.25) * 0.165, 215);
-    const wide = width >= height;
-    const stretch = wide ? { x: 1.42, y: 0.92 } : { x: 0.92, y: 1.3 };
-    const spread = unit * 0.6;
-    const reach = { x: 0, y: 0 };
-    const biggest = { x: 0, y: 0 };
-
+    radius = Math.min(width * 0.36, height * 0.27, 300);
+    // so a picture at the front stays roughly under the finger that drags it
+    pull = 1 / (radius * 1.4);
+    const unit = radius * 0.56;
     for (const tile of tiles) {
       // every picture of one size covers the same area, whatever its shape
       const w = unit * tile.size * Math.sqrt(tile.aspect);
-      const h = w / tile.aspect;
       tile.el.style.width = `${w.toFixed(1)}px`;
-      tile.el.style.height = `${h.toFixed(1)}px`;
-
-      const radius = spread * Math.sqrt(tile.index + 0.3);
-      const angle = tile.index * GOLDEN_ANGLE + 0.9;
-      tile.base = { x: Math.cos(angle) * radius * stretch.x, y: Math.sin(angle) * radius * stretch.y };
-
-      reach.x = Math.max(reach.x, Math.abs(tile.base.x) + w / 2);
-      reach.y = Math.max(reach.y, Math.abs(tile.base.y) + h / 2);
-      biggest.x = Math.max(biggest.x, w);
-      biggest.y = Math.max(biggest.y, h);
+      tile.el.style.height = `${(w / tile.aspect).toFixed(1)}px`;
     }
-
-    // A picture comes back round only after it has fully left the screen.
-    period = {
-      x: Math.max(width + biggest.x * 1.3 + 60, reach.x * 2 + unit),
-      y: Math.max(height + biggest.y * 1.3 + 60, reach.y * 2 + unit),
-    };
     paint(performance.now());
   }
 
@@ -163,26 +205,43 @@ export function mountAboutGallery(
     if (!dialog.open || still()) return;
     const elapsed = previousFrame ? Math.min(48, now - previousFrame) : 16;
     previousFrame = now;
+    let turning = false;
 
-    const follow = 1 - Math.exp(-elapsed / (drag?.moved ? DRAG_MS : GLIDE_MS));
-    camera.x += (target.x - camera.x) * follow;
-    camera.y += (target.y - camera.y) * follow;
+    if (drag?.moved) {
+      turning = true; // the finger turns the ball directly, in onPointerMove
+    } else if (goal) {
+      facingNow = toward(facingNow, goal, 1 - Math.exp(-elapsed / goalMs));
+      if (gap(facingNow, goal) < 0.002) {
+        facingNow = goal;
+        goal = null;
+      }
+      turning = true;
+    } else {
+      // a flick dies down to the slow idle turn, or to nothing while one is picked
+      const rest = selected === null ? idle : { x: 0, y: 0 };
+      const fade = 1 - Math.exp(-elapsed / SPIN_FADE_MS);
+      spin = { x: spin.x + (rest.x - spin.x) * fade, y: spin.y + (rest.y - spin.y) * fade };
+      const speed = Math.hypot(spin.x, spin.y);
+      if (speed > 1e-6) {
+        facingNow = tidy(combine(turn(spin.x, spin.y, 0, speed * elapsed), facingNow));
+        turning = true;
+      }
+    }
 
     let lifting = false;
     const rise = 1 - Math.exp(-elapsed / 130);
     for (const tile of tiles) {
-      const goal = tile.index === selected ? 1 : 0;
-      tile.lift += (goal - tile.lift) * rise;
-      if (Math.abs(goal - tile.lift) > 0.004) lifting = true;
-      else tile.lift = goal;
+      const to = tile.index === selected ? 1 : 0;
+      tile.lift += (to - tile.lift) * rise;
+      if (Math.abs(to - tile.lift) > 0.004) lifting = true;
+      else tile.lift = to;
     }
 
     const arriving = now - openedAt < INTRO_MS + tiles.length * INTRO_STAGGER_MS + 40;
-    const moving = Math.hypot(target.x - camera.x, target.y - camera.y) > 0.3;
-    if (!moving) camera = { ...target };
     paint(now);
 
-    if (moving || lifting || arriving || drag?.moved) frame = requestAnimationFrame(tick);
+    // With a picture picked and everything at rest there is nothing to draw.
+    if (turning || lifting || arriving) frame = requestAnimationFrame(tick);
     else previousFrame = 0;
   }
 
@@ -197,7 +256,7 @@ export function mountAboutGallery(
     onSelect(index);
   }
 
-  // Pick a picture and bring it to the middle.
+  // Pick a picture and turn the ball to bring it to the front.
   function select(index: number) {
     const tile = tiles[index];
     if (!tile) return;
@@ -206,8 +265,9 @@ export function mountAboutGallery(
       tile.el.scrollIntoView({ block: "nearest", behavior: "instant" });
       return;
     }
-    const at = place(tile);
-    target = { x: camera.x + at.x / tile.depth, y: camera.y + at.y / tile.depth };
+    spin = { x: 0, y: 0 };
+    goal = facing(facingNow, tile.at);
+    goalMs = TURN_MS;
     schedule();
   }
 
@@ -223,6 +283,18 @@ export function mountAboutGallery(
     select((((from + direction) % count) + count) % count);
   }
 
+  // Give the ball a shove about `axis`, capped at the top speed.
+  function push(axis: Spin, amount: number) {
+    goal = null;
+    const next = { x: spin.x + axis.x * amount, y: spin.y + axis.y * amount };
+    const speed = Math.hypot(next.x, next.y);
+    const cap = speed > MAX_SPEED ? MAX_SPEED / speed : 1;
+    spin = { x: next.x * cap, y: next.y * cap };
+    // keep idling the way it was last sent
+    if (speed > IDLE_SPEED * 2) idle = { x: (next.x / speed) * IDLE_SPEED, y: (next.y / speed) * IDLE_SPEED };
+    schedule();
+  }
+
   function onKey(event: KeyboardEvent) {
     const directions: Record<string, Point> = {
       ArrowLeft: { x: -1, y: 0 },
@@ -234,62 +306,62 @@ export function mountAboutGallery(
     if (!direction && event.key !== "Home") return;
     if (still()) return; // the plain grid scrolls by itself
     event.preventDefault();
+    clear();
     if (event.key === "Home") {
-      target = { x: 0, y: 0 };
-      clear();
+      spin = { x: 0, y: 0 };
+      goal = home;
+      goalMs = TURN_MS;
+      schedule();
     } else {
-      target = { x: target.x + direction.x * ARROW_STEP, y: target.y + direction.y * ARROW_STEP };
+      push(dragAxis(direction.x, direction.y), ARROW_PUSH);
     }
-    schedule();
   }
 
   function onWheel(event: WheelEvent) {
     if (still() || event.ctrlKey || event.metaKey || drag?.moved) return;
     event.preventDefault();
-    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? height : 1;
-    target = { x: target.x + event.deltaX * unit, y: target.y + event.deltaY * unit };
-    schedule();
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
+    clear();
+    // scrolling down sends the front upward, as a page would move
+    push(dragAxis(-event.deltaX * unit, -event.deltaY * unit), WHEEL_PUSH);
   }
 
   function onPointerDown(event: PointerEvent) {
     if (still() || !event.isPrimary || event.button !== 0) return;
     const point = { x: event.clientX, y: event.clientY };
     suppressClick = false;
-    drag = {
-      id: event.pointerId,
-      start: point,
-      origin: { ...target },
-      last: point,
-      at: event.timeStamp,
-      velocity: { x: 0, y: 0 },
-      moved: false,
-    };
+    drag = { id: event.pointerId, start: point, last: point, at: event.timeStamp, velocity: { x: 0, y: 0 }, moved: false };
   }
 
   function onPointerMove(event: PointerEvent) {
     if (!drag || event.pointerId !== drag.id) return;
-    const dx = event.clientX - drag.start.x;
-    const dy = event.clientY - drag.start.y;
     if (!drag.moved) {
-      if (Math.hypot(dx, dy) < 6) return;
+      if (Math.hypot(event.clientX - drag.start.x, event.clientY - drag.start.y) < 6) return;
       drag.moved = true;
-      drag.origin = { ...camera };
+      drag.last = { x: event.clientX, y: event.clientY };
+      drag.at = event.timeStamp;
+      goal = null;
+      spin = { x: 0, y: 0 };
+      clear();
+      viewport.dataset.dragging = "true";
       // Keeps the drag going if the pointer leaves the window. Some pointers
       // cannot be captured; the drag still works without it.
       try {
         viewport.setPointerCapture(drag.id);
       } catch {}
-      viewport.dataset.dragging = "true";
     }
+    const dx = event.clientX - drag.last.x;
+    const dy = event.clientY - drag.last.y;
     const elapsed = Math.max(8, event.timeStamp - drag.at);
     // px per ms, smoothed so one jumpy sample does not decide the flick
     drag.velocity = {
-      x: drag.velocity.x * 0.4 + ((event.clientX - drag.last.x) / elapsed) * 0.6,
-      y: drag.velocity.y * 0.4 + ((event.clientY - drag.last.y) / elapsed) * 0.6,
+      x: drag.velocity.x * 0.4 + (dx / elapsed) * 0.6,
+      y: drag.velocity.y * 0.4 + (dy / elapsed) * 0.6,
     };
     drag.last = { x: event.clientX, y: event.clientY };
     drag.at = event.timeStamp;
-    target = { x: drag.origin.x - dx, y: drag.origin.y - dy };
+    const axis = dragAxis(dx, dy);
+    facingNow = tidy(combine(turn(axis.x, axis.y, 0, Math.hypot(dx, dy) * pull), facingNow));
     schedule();
   }
 
@@ -301,12 +373,9 @@ export function mountAboutGallery(
     if (!gesture.moved) return;
     suppressClick = true;
     if (viewport.hasPointerCapture(gesture.id)) viewport.releasePointerCapture(gesture.id);
-    // a flick carries on; a drag that stopped first does not
+    // a flick keeps the ball spinning; a drag that stopped first does not
     if (event.type === "pointerup" && event.timeStamp - gesture.at < 90) {
-      target = {
-        x: target.x - clamp(-FLICK_LIMIT, gesture.velocity.x * FLICK_MS, FLICK_LIMIT),
-        y: target.y - clamp(-FLICK_LIMIT, gesture.velocity.y * FLICK_MS, FLICK_LIMIT),
-      };
+      push(dragAxis(gesture.velocity.x, gesture.velocity.y), pull);
     }
     schedule();
   }
@@ -342,8 +411,7 @@ export function mountAboutGallery(
     delete viewport.dataset.dragging;
     suppressClick = false;
     viewport.dataset.still = String(still());
-    camera = { x: 0, y: 0 };
-    target = { x: 0, y: 0 };
+    spin = { x: 0, y: 0 };
     for (const tile of tiles) {
       tile.lift = 0;
       if (still()) tile.el.removeAttribute("style");
@@ -351,6 +419,10 @@ export function mountAboutGallery(
     setSelected(null);
     if (!dialog.open) return;
     viewport.scrollTop = 0;
+    // it opens a little twisted and unrolls to its starting pose
+    facingNow = tidy(combine(turn(0.25, 1, 0, -OPEN_TWIST), home));
+    goal = home;
+    goalMs = OPEN_TURN_MS;
     openedAt = performance.now();
     measure();
     schedule();

@@ -31,18 +31,19 @@ export type AboutPhoto = {
   focus?: string;
 };
 
-// Shown at the bottom until a picture is picked.
+// Shown at the bottom until a picture is picked: a big bold title, one
+// sentence in white (lead), and the rest in grey (text).
 export const ABOUT_INTRO = {
-  title: "A little about me.",
-  text: "I study Data Science and Cognitive Science at UC Berkeley. I like learning something new and finding a way to teach it to someone else.",
+  title: "Hi, I’m Nabiha.",
+  lead: "I’m a Data Science & Cognitive Science major at UC Berkeley.",
+  text: "I like learning something new and finding a way to teach it to someone else.",
 };
 
 export const PHOTOS: readonly AboutPhoto[] = [
   {
     src: "/images/nabiha-portrait.jpg",
     alt: "Nabiha in a black suit, smiling, sitting on a stone ledge outside a campus building",
-    title: "Hi, I'm Nabiha",
-    text: ABOUT_INTRO.text,
+    title: "That’s me",
     shape: "wide",
     focus: "49% 40%",
   },

@@ -1,7 +1,7 @@
 "use client";
 
 /*
-  About Me: a full black screen with a wall of pictures to drag around.
+  About Me: a full black screen with a ball of pictures that spins in place.
   It is a <dialog>, opened from the "About me" link on the home page.
 
   The pictures and their captions live in aboutPhotos.ts, which also says how
@@ -50,7 +50,7 @@ export default function AboutGallery({ ref }: { ref: RefObject<HTMLDialogElement
         ref={viewport}
         className="nb-gallery"
         role="group"
-        aria-label="Pictures. Drag, scroll or use the arrow keys to move the wall."
+        aria-label="Pictures. Drag, scroll or use the arrow keys to spin them."
       >
         {PHOTOS.map((photo, index) => (
           <button
@@ -70,7 +70,7 @@ export default function AboutGallery({ ref }: { ref: RefObject<HTMLDialogElement
                 src={photo.src}
                 alt={photo.alt}
                 fill
-                sizes="(max-width: 640px) 45vw, 300px"
+                sizes="(max-width: 640px) 50vw, 320px"
                 draggable={false}
                 style={photo.focus ? { objectPosition: photo.focus } : undefined}
               />
@@ -82,10 +82,16 @@ export default function AboutGallery({ ref }: { ref: RefObject<HTMLDialogElement
       <footer className="nb-about-footer">
         <div className="nb-about-caption" aria-live="polite" aria-atomic="true">
           <h3>{picked ? (picked.title ?? picked.alt) : ABOUT_INTRO.title}</h3>
-          {picked ? picked.text && <p>{picked.text}</p> : <p>{ABOUT_INTRO.text}</p>}
+          {picked ? (
+            picked.text && <p>{picked.text}</p>
+          ) : (
+            <p>
+              <strong>{ABOUT_INTRO.lead}</strong> {ABOUT_INTRO.text}
+            </p>
+          )}
         </div>
         <div className="nb-about-controls">
-          <span className="nb-about-hint">Drag or scroll</span>
+          <span className="nb-about-hint">Drag to spin</span>
           <div className="nb-about-arrows" role="group" aria-label="Go through the pictures">
             <button type="button" aria-label="Previous picture" onClick={() => engine.current?.step(-1)}>
               ←
