@@ -51,6 +51,13 @@ export const PHOTOS: readonly AboutPhoto[] = [
     shape: "wide",
   },
   {
+    // cut from her own About Me slide, on its white background
+    src: "/images/about/roots-sylhet-la.png",
+    alt: "A watercolour of the Bangladesh flag labelled Sylhet, Bangladesh, a cross, and a beach umbrella on sand labelled Los Angeles, CA",
+    title: "Sylhet × Los Angeles",
+    text: "Where I’m from: Sylhet, Bangladesh and Los Angeles, CA.",
+  },
+  {
     src: "/images/about/team-suits.jpg",
     alt: "Nine students in black suits standing together outside a stone building with tall columns",
     title: "The team",
@@ -80,6 +87,13 @@ export const PHOTOS: readonly AboutPhoto[] = [
     title: "On the bay",
     text: "Kayaking with the hills behind us.",
     shape: "wide",
+  },
+  {
+    // cut from her own About Me slide, on its white background
+    src: "/images/about/cal-majors.png",
+    alt: "The Cal script logo labelled Student at UC Berkeley, with a brain labelled Cognitive Science and hands on a laptop labelled Data Science",
+    title: "Cal",
+    text: "Cognitive Science and Data Science at UC Berkeley.",
   },
   {
     src: "/images/about/works-out-sign.jpg",
