@@ -54,7 +54,8 @@ const LETTERS = [
 // the same order as LETTERS. Positions are in hundredths of the letter's own
 // box, so 0,0 is its top left corner and 100,100 its bottom right (the "i" is
 // only 56 wide). Each cut-out has clear space around its paper, so the shapes
-// are placed on the corners of the paper itself, not of the box. `size`
+// are placed off the corners of the paper itself, not of the box, with a
+// small gap so they float beside the letter without touching it. `size`
 // is a radius for the round shapes, a side for the square, an arm for the plus,
 // half the width for the zigzag and the spacing for the dots.
 type DoodleKind = "half" | "circle" | "ring" | "triangle" | "square" | "plus" | "zigzag" | "dots";
@@ -71,28 +72,28 @@ const POP = {
 
 const DOODLES: Doodle[][] = [
   [
-    { kind: "half", x: 86, y: 15, size: 7, turn: 40, color: POP.pink },
-    { kind: "zigzag", x: 32, y: 95, size: 10, color: POP.cyan },
+    { kind: "half", x: 89, y: 12, size: 7, turn: 40, color: POP.pink },
+    { kind: "zigzag", x: 32, y: 99, size: 10, color: POP.cyan },
   ],
   [
-    { kind: "triangle", x: 25, y: 11, size: 6.5, turn: -18, color: POP.yellow },
-    { kind: "ring", x: 78, y: 86, size: 4.5, color: POP.pink },
+    { kind: "triangle", x: 22, y: 8, size: 6.5, turn: -18, color: POP.yellow },
+    { kind: "ring", x: 81, y: 89, size: 4.5, color: POP.pink },
   ],
   [
-    { kind: "circle", x: 81, y: 15, size: 5.5, color: POP.orange },
-    { kind: "dots", x: 18, y: 89, size: 4.5, color: POP.lime },
+    { kind: "circle", x: 84, y: 12, size: 5.5, color: POP.orange },
+    { kind: "dots", x: 15, y: 92, size: 4.5, color: POP.lime },
   ],
   [
-    { kind: "half", x: 11, y: 8, size: 5.5, turn: -50, color: POP.cyan },
-    { kind: "plus", x: 45, y: 87, size: 4, color: POP.yellow },
+    { kind: "half", x: 8, y: 5, size: 5.5, turn: -50, color: POP.cyan },
+    { kind: "plus", x: 48, y: 90, size: 4, color: POP.yellow },
   ],
   [
-    { kind: "plus", x: 16, y: 9, size: 4, color: POP.lime },
-    { kind: "ring", x: 77, y: 21, size: 4.5, color: POP.violet },
+    { kind: "plus", x: 13, y: 6, size: 4, color: POP.lime },
+    { kind: "ring", x: 80, y: 18, size: 4.5, color: POP.violet },
   ],
   [
-    { kind: "square", x: 92, y: 14, size: 7, turn: -15, color: POP.pink },
-    { kind: "half", x: 94, y: 88, size: 7, turn: 140, color: POP.yellow },
+    { kind: "square", x: 95, y: 11, size: 7, turn: -15, color: POP.pink },
+    { kind: "half", x: 97, y: 91, size: 7, turn: 140, color: POP.yellow },
   ],
 ];
 
