@@ -143,6 +143,21 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
   background: #18231a;
   overflow: hidden;
   will-change: transform;
+  /* a thin orange block edge down the right and along the bottom, so the
+     photo sits a little proud of the page. Slim on purpose. */
+  --edge: 6px;
+  box-shadow: var(--edge) var(--edge) 0 color-mix(in srgb, var(--nb-apricot) 82%, var(--nb-bg));
+  transition:
+    box-shadow 260ms ease,
+    translate 260ms ease;
+}
+
+/* `translate` rather than `transform`: the entrance animation owns transform */
+@media (hover: hover) {
+  .nb-frame:hover {
+    --edge: 8px;
+    translate: -2px -2px;
+  }
 }
 
 /* The photo is taller than its window: this picks the part that shows. */
@@ -424,6 +439,7 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
   /* a little taller, so the photo keeps some presence on a narrow screen */
   .nb-frame {
     aspect-ratio: 1.85;
+    --edge: 4px;
   }
 
   /* both halves stay on one line under the photo, left and right as on a
@@ -500,9 +516,14 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
 
   .nb-name,
   .nb-portrait,
+  .nb-frame,
   .nb-sitter img,
   .nb-sitter::before {
     transition: none;
+  }
+
+  .nb-frame:hover {
+    translate: none;
   }
 }
 
