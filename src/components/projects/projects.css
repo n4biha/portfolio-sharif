@@ -477,16 +477,17 @@ html:has(#xp-root.pj-root) {
     min-height: 1lh;
   }
 }
-/* the two arrows, round like About me's, a size down */
+/* the two arrows, round like About me's, but small */
 #xp-root .pj-arrows {
   display: flex;
   gap: 6px;
 }
 #xp-root .pj-arrow {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border: 1px solid #3b3a43;
   border-radius: 50%;
@@ -507,8 +508,14 @@ html:has(#xp-root.pj-root) {
   stroke-width: 1.3;
 }
 #xp-root .pj-arrow svg {
-  width: 15px;
-  height: 15px;
+  width: 13px;
+  height: 13px;
+}
+/* the button looks small but is as easy to hit as before */
+#xp-root .pj-arrow::after {
+  content: "";
+  position: absolute;
+  inset: -7px -3px;
 }
 #xp-root .pj-arrow:disabled {
   opacity: 0.3;
