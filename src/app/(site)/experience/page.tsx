@@ -35,12 +35,10 @@ export default function ExperiencePage() {
 
       <main className="xp-main" aria-labelledby="xp-title">
         <div className="xp-hero">
-          <header className="xp-title">
-            <h1 id="xp-title">
-              Experience<span>.</span>
-            </h1>
-            <p className="xp-mono">AI / ML · Product</p>
-          </header>
+          {/* The page's name is in the slim bar; this one is for screen readers. */}
+          <h1 id="xp-title" className="sr-only">
+            Experience
+          </h1>
 
           <ExperienceStack />
         </div>

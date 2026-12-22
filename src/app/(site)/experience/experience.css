@@ -166,29 +166,14 @@ html:has(#xp-root) .site-load-screen {
   outline-offset: 2px;
 }
 
-/* ---------- title ---------- */
-#xp-root .xp-title {
-  padding: 12px 0 clamp(24px, min(3.5vw, 4.4svh), 40px);
-  border-bottom: 1px solid var(--xp-line);
-}
-#xp-root .xp-title h1 {
-  font-size: clamp(39px, min(8.5vw, 11svh), 90px);
-  font-weight: 600;
-  line-height: 0.96;
-  letter-spacing: -0.08em;
-}
-#xp-root .xp-title :is(h1 span, p) {
-  color: var(--xp-lime);
-}
-#xp-root .xp-title p {
-  margin-top: 13px;
-}
-
 /* ---------- role tabs + card stack ---------- */
 #xp-root .xp-layout {
   flex: 1 0 auto;
   display: flex;
   flex-direction: column;
+  /* when the cards stop growing (see .xp-preview), the role line, the cards
+     and the hint sit in the middle of the screen, not up against the bar */
+  justify-content: center;
   margin-top: clamp(4px, min(1vw, 1.4svh), 12px);
 }
 /* one quiet line above the cards: the three roles on the left, the way down
@@ -244,19 +229,19 @@ html:has(#xp-root) .site-load-screen {
   margin-left: 0.6em;
   color: var(--xp-accent);
 }
-/* the cards take whatever height the window has left */
+/* the cards take whatever height the window has left; on a tall, narrow
+   window they stop growing before they turn into towers */
 #xp-root .xp-preview {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   min-width: 0;
+  max-height: calc(64vw + 106px);
 }
 
 #xp-root .xp-stage {
   flex: 1 1 auto;
   display: grid;
-  /* on a tall, narrow window the cards stop growing before they turn into towers */
-  max-height: calc(64vw + 69px);
   padding: 38px clamp(5px, 1.1vw, 13px) 31px;
   overflow: clip;
   border-bottom: 1px solid var(--xp-line);
@@ -687,7 +672,7 @@ html:has(#xp-root) .site-load-screen {
   #xp-root .xp-rail-long {
     display: none;
   }
-  #xp-root .xp-stage {
+  #xp-root .xp-preview {
     max-height: none;
   }
   #xp-root .xp-face {
