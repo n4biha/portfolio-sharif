@@ -146,57 +146,6 @@ export const PROJECTS: ProjectCase[] = [
     links: [{ label: "Watch the demo", href: "https://youtu.be/SNgsF-U1hW4" }],
   },
   {
-    id: "mindclear",
-    group: "product",
-    title: "MindClear Dashboard",
-    description: "Turns interview transcripts into research insights.",
-    topic: "Product Analytics",
-    year: "2026",
-    status: "Internship project",
-    color: "#F7D89A",
-    cover: MINDCLEAR_SCREEN,
-    summary:
-      "A redesign of the product development coordinator dashboard from my internship, with a new Interview Analytics section that turns AI-parsed interview transcripts into structured insights.",
-    chapters: [
-      {
-        label: "Product choices",
-        heading: "Find the pattern, keep the quote.",
-        body: [
-          "Pilot interviews gave the team detail about what participants struggled with. I redesigned the dashboard so the team could find recurring concerns, see how they related to research hypotheses and go back to the original quotes.",
-          "I also reworked the charts so trends and drop-offs read at a glance, and restructured the layout so the most important numbers are easy to scan.",
-        ],
-        side: { kind: "fact", value: "2 hrs", label: "to analyze one interview before the new section" },
-      },
-      {
-        label: "How it works",
-        heading: "Transcripts in, themes out.",
-        body: [
-          "Gemini parses each interview transcript. The dashboard gathers the results across participants into concerns, sentiment and hypothesis alignment, and charts them next to a searchable quote bank.",
-        ],
-        flow: ["Interview transcripts", "Gemini extracts themes", "Dashboard aggregates findings"],
-        side: { kind: "figure", art: MINDCLEAR_SCREEN, note: "Sample data, not real participants" },
-      },
-      {
-        label: "Tech stack and trade-offs",
-        heading: "A summary you can check.",
-        body: [
-          "I rebuilt the interface as a reusable component system. Next.js API routes aggregate the parsed transcripts.",
-          "The trade-off with AI-parsed interviews is trust. A small stats library (Wilson score intervals and chi-square) puts a confidence level on hypothesis alignment, and the quote bank lets a researcher check the source behind a summary.",
-        ],
-        side: {
-          kind: "stack",
-          items: ["React", "TypeScript", "Next.js", "Tailwind CSS", "Firestore", "Google Gemini API", "Recharts"],
-        },
-      },
-    ],
-    outcomes: [
-      { value: "87%", label: "Less time to analyze an interview" },
-      { value: "15 min", label: "Per interview, down from about 2 hours" },
-    ],
-    note: "An internal tool, so there is no public demo. The pictures use sample data.",
-    links: [],
-  },
-  {
     id: "finetune",
     group: "product",
     title: "FineTune",
@@ -306,6 +255,57 @@ export const PROJECTS: ProjectCase[] = [
       { value: "50–75", label: "Parents using it daily" },
     ],
     note: "No public demo or code, since the kiosk holds student data.",
+    links: [],
+  },
+  {
+    id: "mindclear",
+    group: "technical",
+    title: "MindClear Dashboard",
+    description: "Turns interview transcripts into research insights.",
+    topic: "Product Analytics",
+    year: "2026",
+    status: "Internship project",
+    color: "#F7D89A",
+    cover: MINDCLEAR_SCREEN,
+    summary:
+      "A redesign of the product development coordinator dashboard from my internship, with a new Interview Analytics section that turns AI-parsed interview transcripts into structured insights.",
+    chapters: [
+      {
+        label: "Product choices",
+        heading: "Find the pattern, keep the quote.",
+        body: [
+          "Pilot interviews gave the team detail about what participants struggled with. I redesigned the dashboard so the team could find recurring concerns, see how they related to research hypotheses and go back to the original quotes.",
+          "I also reworked the charts so trends and drop-offs read at a glance, and restructured the layout so the most important numbers are easy to scan.",
+        ],
+        side: { kind: "fact", value: "2 hrs", label: "to analyze one interview before the new section" },
+      },
+      {
+        label: "How it works",
+        heading: "Transcripts in, themes out.",
+        body: [
+          "Gemini parses each interview transcript. The dashboard gathers the results across participants into concerns, sentiment and hypothesis alignment, and charts them next to a searchable quote bank.",
+        ],
+        flow: ["Interview transcripts", "Gemini extracts themes", "Dashboard aggregates findings"],
+        side: { kind: "figure", art: MINDCLEAR_SCREEN, note: "Sample data, not real participants" },
+      },
+      {
+        label: "Tech stack and trade-offs",
+        heading: "A summary you can check.",
+        body: [
+          "I rebuilt the interface as a reusable component system. Next.js API routes aggregate the parsed transcripts.",
+          "The trade-off with AI-parsed interviews is trust. A small stats library (Wilson score intervals and chi-square) puts a confidence level on hypothesis alignment, and the quote bank lets a researcher check the source behind a summary.",
+        ],
+        side: {
+          kind: "stack",
+          items: ["React", "TypeScript", "Next.js", "Tailwind CSS", "Firestore", "Google Gemini API", "Recharts"],
+        },
+      },
+    ],
+    outcomes: [
+      { value: "87%", label: "Less time to analyze an interview" },
+      { value: "15 min", label: "Per interview, down from about 2 hours" },
+    ],
+    note: "An internal tool, so there is no public demo. The pictures use sample data.",
     links: [],
   },
   {
