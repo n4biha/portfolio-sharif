@@ -62,8 +62,23 @@ const LETTERS = [
 // small gap so they float beside the letter without touching it. `size`
 // is a radius for the round shapes, a side for the square, an arm for the plus,
 // half the width for the zigzag and the spacing for the dots.
+//
+// The "b" and the "h" get fine lines instead, which draw themselves: a
+// constellation round the "b", and a design tool's selection box on the "h".
 type DoodleKind = "half" | "circle" | "ring" | "triangle" | "square" | "plus" | "zigzag" | "dots";
-type Doodle = { kind: DoodleKind; x: number; y: number; size: number; turn?: number; color: string };
+type ShapeDoodle = { kind: DoodleKind; x: number; y: number; size: number; turn?: number; color: string };
+// the points are joined in order; "ring" picks the one with a dashed ring round it
+type StarsDoodle = {
+  kind: "stars";
+  points: [number, number][];
+  ring: number;
+  color: string;
+  nodes: string;
+  ringColor: string;
+};
+// a thin frame from x,y to x2,y2 with a small square handle on each corner
+type FrameDoodle = { kind: "frame"; x: number; y: number; x2: number; y2: number; color: string };
+type Doodle = ShapeDoodle | StarsDoodle | FrameDoodle;
 
 const POP = {
   pink: "var(--nb-pop-pink)",
@@ -84,17 +99,25 @@ const DOODLES: Doodle[][] = [
     { kind: "ring", x: 81, y: 89, size: 4.5, color: POP.pink },
   ],
   [
-    { kind: "circle", x: 84, y: 12, size: 5.5, color: POP.orange },
-    { kind: "dots", x: 15, y: 92, size: 4.5, color: POP.lime },
+    {
+      kind: "stars",
+      points: [
+        [4, 85],
+        [37, -7],
+        [96, 12],
+        [92, 65],
+      ],
+      ring: 2,
+      color: POP.lime,
+      nodes: POP.yellow,
+      ringColor: POP.pink,
+    },
   ],
   [
     { kind: "half", x: 8, y: 5, size: 5.5, turn: -50, color: POP.cyan },
     { kind: "plus", x: 48, y: 90, size: 4, color: POP.yellow },
   ],
-  [
-    { kind: "plus", x: 13, y: 6, size: 4, color: POP.lime },
-    { kind: "ring", x: 80, y: 18, size: 4.5, color: POP.violet },
-  ],
+  [{ kind: "frame", x: 12, y: 5, x2: 90, y2: 96, color: POP.violet }],
   [
     { kind: "square", x: 95, y: 11, size: 7, turn: -15, color: POP.pink },
     { kind: "half", x: 97, y: 91, size: 7, turn: 140, color: POP.yellow },
@@ -246,6 +269,65 @@ function DoodleShape({ kind, size: s }: { kind: DoodleKind; size: number }) {
         </>
       );
   }
+}
+
+// A constellation: a thin line through the points, a dot on each, and a
+// slowly turning dashed ring round one of them.
+function StarLines({ stars: s }: { stars: StarsDoodle }) {
+  const [ringX, ringY] = s.points[s.ring];
+  return (
+    <>
+      <path
+        className="nb-line"
+        pathLength={1}
+        d={`M${s.points.map((p) => p.join(" ")).join("L")}`}
+        style={{ color: s.color }}
+      />
+      {s.points.map(([x, y], n) => (
+        <g key={n} className="nb-doodle" style={{ color: s.nodes, "--n": n + 1 } as CSSProperties}>
+          <circle cx={x} cy={y} r={2.8} fill="currentColor" />
+        </g>
+      ))}
+      <g className="nb-doodle" style={{ color: s.ringColor, "--n": s.points.length + 1 } as CSSProperties}>
+        <circle className="nb-spin nb-dashed" cx={ringX} cy={ringY} r={7.5} />
+      </g>
+    </>
+  );
+}
+
+// A selection box: the frame draws itself round the letter, then a handle
+// pops onto each corner, going round from the top left.
+function SelectionFrame({ frame: f }: { frame: FrameDoodle }) {
+  const corners = [
+    [f.x, f.y],
+    [f.x2, f.y],
+    [f.x2, f.y2],
+    [f.x, f.y2],
+  ];
+  const handle = 6;
+  return (
+    <g style={{ color: f.color }}>
+      <path className="nb-line" pathLength={1} d={`M${f.x} ${f.y}H${f.x2}V${f.y2}H${f.x}Z`} />
+      {corners.map(([x, y], n) => (
+        <g key={n} className="nb-doodle" style={{ "--n": n + 3 } as CSSProperties}>
+          <rect className="nb-handle" x={x - handle / 2} y={y - handle / 2} width={handle} height={handle} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+// One entry of DOODLES.
+function DoodleMark({ doodle: d, n }: { doodle: Doodle; n: number }) {
+  if (d.kind === "stars") return <StarLines stars={d} />;
+  if (d.kind === "frame") return <SelectionFrame frame={d} />;
+  return (
+    <g className="nb-doodle" style={{ color: d.color, "--n": n } as CSSProperties}>
+      <g transform={`translate(${d.x} ${d.y}) rotate(${d.turn ?? 0})`}>
+        <DoodleShape kind={d.kind} size={d.size} />
+      </g>
+    </g>
+  );
 }
 
 function Arrow() {
@@ -440,11 +522,7 @@ export default function HomeIntro() {
                 />
                 <svg className="nb-doodles" viewBox={`0 0 ${l.char === "i" ? 56 : 100} 100`} focusable="false">
                   {DOODLES[i].map((d, n) => (
-                    <g key={n} className="nb-doodle" style={{ color: d.color, "--n": n } as CSSProperties}>
-                      <g transform={`translate(${d.x} ${d.y}) rotate(${d.turn ?? 0})`}>
-                        <DoodleShape kind={d.kind} size={d.size} />
-                      </g>
-                    </g>
+                    <DoodleMark key={n} doodle={d} n={n} />
                   ))}
                 </svg>
               </motion.span>
