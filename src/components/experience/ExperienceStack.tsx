@@ -22,8 +22,12 @@ import { glideTo } from "./glideTo";
    - the grid behind drifts with it.
 
   The wheel only moves the cards while there is a card left in that direction.
-  On the first card scrolling up, and on the last scrolling down, the event is
-  left alone and the page scrolls as usual, so the stack never traps the page.
+  On the first card scrolling up, and on the last scrolling down, a new scroll
+  is left alone and the page scrolls as usual, so the stack never traps the
+  page. The scroll that brought that card in is different: a trackpad flick
+  keeps sending wheel events long after the last card has arrived, and those
+  are held back until the wheel goes quiet, so flicking through the cards
+  never carries on into the page.
 
   A finger does the same on a phone: the card follows a swipe up, down or
   sideways, one card per swipe. A swipe up only takes the cards once the front
@@ -35,6 +39,10 @@ import { glideTo } from "./glideTo";
 
 const ROLES = FEATURED_EXPERIENCES;
 const LAST = ROLES.length - 1;
+// How long the wheel must be quiet before the next event counts as a new scroll,
+// and the longest the end of the stack holds one scroll back from the page.
+const WHEEL_QUIET_MS = 180;
+const WHEEL_HOLD_MS = 1500;
 const COLORS = ROLES.map((role) => role.color);
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
@@ -171,6 +179,11 @@ export default function ExperienceStack() {
     // swallowed until the wheel has been quiet for a moment.
     let gestureTimer: number | undefined;
     let inGesture = false;
+    // Full motion: whether the scroll in progress has moved the cards, when the
+    // wheel last spoke, and when it last moved a card.
+    let wheelMovedCards = false;
+    let lastWheelAt = -Infinity;
+    let lastCardMoveAt = -Infinity;
 
     const paint = () => {
       const step = playhead.step;
@@ -240,9 +253,22 @@ export default function ExperienceStack() {
         return;
       }
 
-      // Past either end: let the page scroll.
-      if ((target <= 0.001 && delta < 0) || (target >= LAST - 0.001 && delta > 0)) return;
+      // A gap in the wheel events is where one scroll ends and the next begins.
+      const sameScroll = event.timeStamp - lastWheelAt < WHEEL_QUIET_MS;
+      lastWheelAt = event.timeStamp;
+      if (!sameScroll) wheelMovedCards = false;
+
+      if ((target <= 0.001 && delta < 0) || (target >= LAST - 0.001 && delta > 0)) {
+        // Past either end. The tail of the scroll that brought this card in is
+        // held back, for a while at least, so a mouse wheel turned without a
+        // pause still gets through to the page.
+        if (wheelMovedCards && event.timeStamp - lastCardMoveAt < WHEEL_HOLD_MS) event.preventDefault();
+        // Otherwise it is a new scroll: let the page have it.
+        return;
+      }
       event.preventDefault();
+      wheelMovedCards = true;
+      lastCardMoveAt = event.timeStamp;
       window.clearTimeout(settleTimer);
       seek(target + clamp(delta / 170, -0.84, 0.84), 0.38);
       // Once the wheel goes quiet, come to rest on the nearest whole card.
