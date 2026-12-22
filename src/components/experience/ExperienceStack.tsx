@@ -25,6 +25,11 @@ import { glideTo } from "./glideTo";
   On the first card scrolling up, and on the last scrolling down, the event is
   left alone and the page scrolls as usual, so the stack never traps the page.
 
+  A finger does the same on a phone: the card follows a swipe up, down or
+  sideways, one card per swipe. A swipe up only takes the cards once the front
+  card's bottom edge is on screen, and a swipe down once its top edge is, so on
+  a small phone the page scrolls first and the whole card can be read.
+
   With reduced motion nothing slides: the cards swap at once, one per gesture.
 */
 
@@ -246,9 +251,96 @@ export default function ExperienceStack() {
       settleTimer = window.setTimeout(() => seek(Math.round(target), 0.52), 135);
     };
 
+    // ---- swiping ----
+    let swipe: {
+      id: number;
+      x: number;
+      y: number;
+      from: number; // the card in front when the finger landed
+      axis: "x" | "y" | null; // null until the finger has picked a direction
+      last: number; // where the finger was, along the axis, and when
+      at: number;
+      speed: number; // px per ms, positive toward the next card
+      moved: number; // px travelled toward the next card
+    } | null = null;
+
+    const onTouchStart = (event: TouchEvent) => {
+      if (event.touches.length !== 1) {
+        endSwipe(); // a second finger: a pinch, not a swipe
+        return;
+      }
+      const { identifier, clientX, clientY } = event.touches[0];
+      const from = clamp(Math.round(target), 0, LAST);
+      swipe = { id: identifier, x: clientX, y: clientY, from, axis: null, last: 0, at: event.timeStamp, speed: 0, moved: 0 };
+    };
+
+    const onTouchMove = (event: TouchEvent) => {
+      if (!swipe) return;
+      const touch = Array.from(event.touches).find((t) => t.identifier === swipe?.id);
+      if (!touch) return;
+      const dx = swipe.x - touch.clientX;
+      const dy = swipe.y - touch.clientY;
+
+      if (!swipe.axis) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 3) return;
+        const axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+        const forward = (axis === "x" ? dx : dy) > 0;
+        const card = deck.getBoundingClientRect();
+        const inReach =
+          axis === "x"
+            ? swipe.x > 24 // the screen's edge belongs to the phone's own Back swipe
+            : forward
+              ? card.bottom <= window.innerHeight + 24
+              : card.top >= 56; // clear of the bar across the top
+        // No card that way, or more of this one to read: the page scrolls.
+        if (!event.cancelable || !inReach || (forward ? swipe.from >= LAST : swipe.from <= 0)) {
+          swipe = null;
+          return;
+        }
+        swipe.axis = axis;
+        window.clearTimeout(settleTimer);
+        gsap.killTweensOf(playhead);
+      }
+
+      if (event.cancelable) event.preventDefault();
+      const moved = swipe.axis === "x" ? dx : dy;
+      const elapsed = Math.max(1, event.timeStamp - swipe.at);
+      swipe.speed = swipe.speed * 0.4 + ((moved - swipe.last) / elapsed) * 0.6;
+      swipe.last = moved;
+      swipe.at = event.timeStamp;
+      swipe.moved = moved;
+      if (reduce.matches) return; // the card swaps when the finger lifts
+      const travel = swipe.axis === "x" ? deck.clientWidth * 0.8 : deck.clientHeight * 0.6;
+      target = clamp(swipe.from + clamp(moved / travel, -1, 1), 0, LAST);
+      playhead.step = target;
+      update();
+    };
+
+    // The finger lifts: a flick, or a pull past a fifth of the way, takes the
+    // next card; anything less puts this one back.
+    function endSwipe(event?: TouchEvent) {
+      const done = swipe;
+      swipe = null;
+      if (!done?.axis) return;
+      const resting = !event || event.timeStamp - done.at > 90;
+      const speed = resting ? 0 : done.speed;
+      const travel = done.axis === "x" ? deck!.clientWidth * 0.8 : deck!.clientHeight * 0.6;
+      const pull = done.moved / travel;
+      let step = 0;
+      if (event && event.type !== "touchcancel") {
+        if (Math.abs(speed) > 0.3) step = Math.sign(speed) === Math.sign(pull) ? Math.sign(pull) : 0;
+        else if (Math.abs(pull) > 0.2) step = Math.sign(pull);
+      }
+      seek(done.from + step, 0.5);
+    }
+
     const onReduceChange = () => choose(Math.round(target));
 
     stage.addEventListener("wheel", onWheel, { passive: false });
+    stage.addEventListener("touchstart", onTouchStart, { passive: true });
+    stage.addEventListener("touchmove", onTouchMove, { passive: false });
+    stage.addEventListener("touchend", endSwipe);
+    stage.addEventListener("touchcancel", endSwipe);
     reduce.addEventListener("change", onReduceChange);
     // The slide distance follows the card's height, so repaint when it changes.
     const resize = new ResizeObserver(paint);
@@ -257,6 +349,10 @@ export default function ExperienceStack() {
 
     return () => {
       stage.removeEventListener("wheel", onWheel);
+      stage.removeEventListener("touchstart", onTouchStart);
+      stage.removeEventListener("touchmove", onTouchMove);
+      stage.removeEventListener("touchend", endSwipe);
+      stage.removeEventListener("touchcancel", endSwipe);
       reduce.removeEventListener("change", onReduceChange);
       resize.disconnect();
       window.clearTimeout(settleTimer);
@@ -363,7 +459,7 @@ export default function ExperienceStack() {
         <p className="xp-hint xp-mono">
           <span aria-hidden="true">↕</span>{" "}
           <span className="xp-hint-desktop">Scroll over the cards or choose a role</span>
-          <span className="xp-hint-touch">Choose a role</span>
+          <span className="xp-hint-touch">Swipe the cards or choose a role</span>
         </p>
       </div>
     </section>
