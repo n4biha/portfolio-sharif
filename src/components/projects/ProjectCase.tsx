@@ -7,10 +7,12 @@ import type { Chapter, ProjectCase as Project } from "@/lib/projectCases";
 import ProjectArt, { ratioOf } from "./ProjectArt";
 
 /*
-  An open project: a black page of its own that lies over the reel and scrolls.
+  An open project: a page of its own, in the project's colour with near-black
+  words, that lies over the reel and scrolls.
 
    1. The cover, fitted whole into the screen, with "Projects" (back) in the
-      margin above it and the chapter names along the bottom.
+      margin above it and the chapter names along the bottom. The picture sits
+      straight on the page: the page is the card's colour.
    2. A few lines on what the project is.
    3. The chapters. On a wide screen they sit side by side and the section
       holds still while a normal scroll moves them sideways, then lets go and
@@ -19,13 +21,13 @@ import ProjectArt, { ratioOf } from "./ProjectArt";
    4. Outcomes, anything to watch or open, and the next project.
 
   ARRIVING. When it was opened from the reel it is given the spot the cover
-  had there (`origin`), and the big cover starts at exactly that spot and size
-  and grows into place while the black comes up behind it. Opened any other
-  way it fades in.
+  had there (`origin`). The big cover starts at exactly that spot and size and
+  grows into place, and the card's colour spreads out from the same spot until
+  it fills the screen. Opened any other way it fades in.
 
-  LEAVING (`close`, called by ProjectsReel). At the top of the page the cover
-  shrinks back to its spot in the reel. Further down, the page fades away and
-  the reel is there underneath.
+  LEAVING (`close`, called by ProjectsReel). At the top of the page the colour
+  draws back in to the cover's spot in the reel and the cover shrinks with it.
+  Further down, the page fades away and the reel is there underneath.
 */
 
 export type ProjectCaseHandle = { close: () => void };
@@ -44,6 +46,10 @@ type Props = {
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 const two = (n: number) => String(n).padStart(2, "0");
+// the colour, cut down to a card-shaped window: where the cover sits in the reel
+const windowAt = (spot: DOMRect) =>
+  `inset(${spot.top}px ${window.innerWidth - spot.right}px ${window.innerHeight - spot.bottom}px ${spot.left}px round ${spot.width * 0.022}px)`;
+const WHOLE_SCREEN = "inset(0px 0px 0px 0px round 0px)";
 
 function ChapterSideView({ chapter }: { chapter: Chapter }) {
   const side = chapter.side;
@@ -88,6 +94,7 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
   const rootRef = useRef<HTMLElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
+  const faceRef = useRef<HTMLSpanElement>(null);
   const chaptersRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -124,7 +131,12 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
       { x: origin.left - final.left, y: origin.top - final.top, scale: origin.width / final.width, transformOrigin: "0 0" },
       { x: 0, y: 0, scale: 1, duration: 0.95, ease: "power3.inOut", clearProps: "transform" },
     );
-    gsap.fromTo(bg, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power1.out" });
+    // The card's colour spreads from the card to the whole screen. The card's
+    // lit face melts into it at the very start, while the two still match, so
+    // there is only ever one edge on the screen.
+    gsap.fromTo(bg, { clipPath: windowAt(origin) }, { clipPath: WHOLE_SCREEN, duration: 0.95, ease: "power3.inOut", clearProps: "clipPath" });
+    const face = faceRef.current;
+    if (face) gsap.fromTo(face, { opacity: 1 }, { opacity: 0, duration: 0.24, ease: "power1.out", clearProps: "opacity" });
     gsap.fromTo(
       rest,
       { opacity: 0, y: 12 },
@@ -132,9 +144,11 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
     );
     // put everything back where it rests, so a second run measures a still page
     return () => {
-      gsap.killTweensOf([hero, bg, ...rest]);
+      gsap.killTweensOf([hero, bg, face, ...rest]);
       gsap.set(hero, { clearProps: "transform" });
-      gsap.set([bg, ...rest], { clearProps: "opacity,transform" });
+      gsap.set(bg, { clearProps: "clipPath" });
+      if (face) gsap.set(face, { clearProps: "opacity" });
+      gsap.set([...rest], { clearProps: "opacity,transform" });
     };
     // only as it opens: `origin` is where the cover was at that moment
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -164,7 +178,10 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
       root.scrollTop = 0;
       const from = hero.getBoundingClientRect();
       gsap.to(root.querySelectorAll("[data-rest]"), { opacity: 0, duration: 0.2, overwrite: true });
-      gsap.to(bg, { opacity: 0, duration: 0.5, delay: 0.22, ease: "power1.inOut", overwrite: true });
+      // the colour draws back in to the card's spot, and the card's face
+      // returns at the very end, once the two match again
+      gsap.fromTo(bg, { clipPath: WHOLE_SCREEN }, { clipPath: windowAt(spot), duration: 0.8, ease: "power3.inOut", overwrite: true });
+      if (faceRef.current) gsap.to(faceRef.current, { opacity: 1, duration: 0.24, delay: 0.56, ease: "power1.in", overwrite: true });
       gsap.to(hero, {
         x: spot.left - from.left,
         y: spot.top - from.top,
@@ -264,7 +281,7 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
       className="pj-case"
       tabIndex={-1}
       aria-labelledby="pj-case-title"
-      style={{ "--pj-color": project.color } as CSSProperties}
+      style={{ "--pj-paper": project.color } as CSSProperties}
     >
       <div ref={bgRef} className="pj-case-bg" aria-hidden="true" />
 
@@ -284,6 +301,7 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
       <section className="pj-hero">
         <div className="pj-hero-stage">
           <div ref={heroRef} className="pj-hero-cover">
+            <span ref={faceRef} className="pj-hero-face" />
             <span className="pj-card-art">
               <ProjectArt art={project.cover} sizes="100vw" eager />
             </span>
@@ -417,7 +435,7 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
         )}
 
         <div className="pj-onward">
-          <button type="button" className="pj-next" onClick={() => onNext(next.id)} style={{ "--pj-color": next.color } as CSSProperties}>
+          <button type="button" className="pj-next" onClick={() => onNext(next.id)}>
             <span className="xp-mono">Next project</span>
             <strong>
               {next.title}

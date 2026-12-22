@@ -189,9 +189,9 @@ html:has(#xp-root.pj-root) {
   transform: translateZ(calc(var(--pj-w) * -0.014));
 }
 /* The face: the project's colour, lit from the top left, with a bright top
-   edge. The big cover of an open project wears the same face, so nothing
-   changes at the moment one takes the other's place. */
-#xp-root :is(.pj-card-face, .pj-hero-cover) {
+   edge. The big cover of an open project starts out wearing the same face,
+   so nothing changes at the moment one takes the other's place. */
+#xp-root :is(.pj-card-face, .pj-hero-face) {
   overflow: hidden;
   background:
     linear-gradient(152deg, #ffffff3d 0%, #ffffff00 36%, #00000000 60%, #00000024 100%),
@@ -567,15 +567,25 @@ html:has(#xp-root.pj-root) {
   z-index: 60;
   overflow: hidden auto;
   overscroll-behavior: contain;
+  /* The project's own colour (--pj-paper, from ProjectCase.tsx) is the whole
+     page, and everything on it is near-black: the words, the lines, and the
+     accents that are the project's colour in the reel. */
+  --pj-color: #1d1d1f;
+  --xp-accent: #1d1d1f;
+  --xp-light: #1d1d1f;
+  --pj-soft: #1d1d1fde;
+  --xp-muted: #1d1d1fbf;
+  --xp-line: #1d1d1f26;
   color: var(--xp-light);
   outline: none;
 }
-/* the black behind it; it comes up while the cover grows */
+/* the project's colour behind it all; it spreads out from the cover as the
+   case study opens (ProjectCase.tsx) */
 #xp-root .pj-case-bg {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: #000;
+  background: var(--pj-paper, #f1f0f5);
 }
 
 /* the margin above: Projects (back) on the left */
@@ -590,7 +600,7 @@ html:has(#xp-root.pj-root) {
   height: var(--pj-case-bar);
   padding-top: env(safe-area-inset-top, 0px);
   padding-inline: var(--xp-pad);
-  background: linear-gradient(to bottom, #000 68%, transparent);
+  background: linear-gradient(to bottom, var(--pj-paper, #f1f0f5) 68%, transparent);
 }
 #xp-root .pj-back {
   display: inline-flex;
@@ -600,7 +610,7 @@ html:has(#xp-root.pj-root) {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #e9e6e1;
+  color: var(--xp-light);
   font: 400 11px/1.3 var(--xp-mono-face);
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -644,6 +654,16 @@ html:has(#xp-root.pj-root) {
   aspect-ratio: 1.709;
   border-radius: calc(var(--pj-hero-w) * 0.022);
   will-change: transform;
+}
+/* The card's lit face. At rest it is not there: the page is the card's colour
+   and the picture sits straight on it. It shows only while the cover is
+   leaving or returning to the reel, where it is a card again. */
+#xp-root .pj-hero-face {
+  --pj-color: var(--pj-paper);
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
 }
 #xp-root .pj-hero-strip {
   display: flex;
