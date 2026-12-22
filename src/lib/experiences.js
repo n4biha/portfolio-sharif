@@ -285,11 +285,9 @@ export const FEATURED_EXPERIENCES = [
     railDate: "May 2026",
     period: "May – Aug 2026",
     heading: "Data & Product",
-    subtitle: "AI-powered interview analytics",
+    subtitle: "Early product validation",
     description: [
-      "Built a MindClear dashboard that surfaced recurring themes from user interviews and cut analysis time by ",
-      { strong: "87%" },
-      ".",
+      "Recruited pilot testers for early app validation, and worked on data analysis and feature development for an iOS app for women experiencing cognitive challenges due to menopause.",
     ],
     color: "#dff884",
     art: { kind: "dabble", caption: "MindClear dashboard preview" },
