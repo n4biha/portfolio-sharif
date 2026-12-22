@@ -3,8 +3,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MotionConfig, motion, useReducedMotion, type Variants } from "framer-motion";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import {
+  MotionConfig,
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  type Variants,
+} from "framer-motion";
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import portrait from "../../../public/images/nabiha-main.jpg";
 import sitter from "../../../public/images/smiski-footer/smiski-title-sitter.png";
 import AboutGallery from "./AboutGallery";
@@ -96,6 +104,15 @@ const photoPop: Variants = {
         },
 };
 
+// The photo's lean: with a mouse over it, it tips a few degrees toward the
+// pointer, as if it stood a little off the page. Kept small on purpose, and
+// the light that crosses it is faint enough to miss if you aren't looking.
+const LEAN_SIDE = 4; // degrees, pointer at the left or right edge
+const LEAN_TALL = 5; // degrees, pointer at the top or bottom edge
+const LEAN_DEPTH = 1400; // px; a longer view flattens the effect
+const LEAN_SPRING = { stiffness: 140, damping: 18, mass: 0.6 };
+const SHEEN = 0.1; // the light's strength at its centre, 0 to 1
+
 // Caption and links: a short rise as they fade in.
 const rise: Variants = {
   hidden: { opacity: 0, y: 10 },
@@ -158,6 +175,34 @@ export default function HomeIntro() {
   // true while the page fades out on its way to Projects or Experience
   const [leaving, setLeaving] = useState(false);
   const router = useRouter();
+
+  const leanX = useSpring(0, LEAN_SPRING);
+  const leanY = useSpring(0, LEAN_SPRING);
+  const sheenOn = useSpring(0, LEAN_SPRING);
+  const sheenX = useMotionValue(50);
+  const sheenY = useMotionValue(50);
+  const sheen = useMotionTemplate`radial-gradient(circle at ${sheenX}% ${sheenY}%, rgba(255, 255, 255, ${SHEEN}), rgba(255, 255, 255, 0) 60%)`;
+
+  // Mouse only: a finger has no hover, and the page stays flat for anyone who
+  // asked for less motion.
+  const onLean = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (still || stage < 2 || event.pointerType !== "mouse") return;
+    const box = event.currentTarget.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    const x = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
+    const y = Math.min(1, Math.max(0, (event.clientY - box.top) / box.height));
+    leanY.set((x - 0.5) * 2 * LEAN_SIDE);
+    leanX.set((0.5 - y) * 2 * LEAN_TALL);
+    sheenX.set(x * 100);
+    sheenY.set(y * 100);
+    sheenOn.set(1);
+  };
+
+  const onLeanEnd = () => {
+    leanX.set(0);
+    leanY.set(0);
+    sheenOn.set(0);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -283,6 +328,9 @@ export default function HomeIntro() {
               custom={still}
               initial="hidden"
               animate={stage >= 2 ? "show" : "hidden"}
+              style={{ rotateX: leanX, rotateY: leanY, transformPerspective: LEAN_DEPTH }}
+              onPointerMove={onLean}
+              onPointerLeave={onLeanEnd}
             >
               <Image
                 data-intro
@@ -294,6 +342,7 @@ export default function HomeIntro() {
                 fetchPriority="high"
                 sizes="(max-width: 640px) 100vw, (max-width: 1190px) 84vw, 1000px"
               />
+              <motion.span aria-hidden="true" className="nb-sheen" style={{ background: sheen, opacity: sheenOn }} />
             </motion.div>
             <motion.figcaption
               className="nb-caption nb-anim"
