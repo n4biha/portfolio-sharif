@@ -289,7 +289,8 @@ export const FEATURED_EXPERIENCES = [
     description: [
       "Recruited pilot testers for early app validation, and worked on data analysis and feature development for an iOS app for women experiencing cognitive challenges due to menopause.",
     ],
-    color: "#dff884",
+    // lavender: the card’s face, its edge in the stack and its line under the role
+    color: "#c4a8f6",
     art: { kind: "dabble", caption: "MindClear dashboard preview" },
   },
 ];

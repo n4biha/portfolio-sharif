@@ -531,9 +531,9 @@ html:has(#xp-root) .site-load-screen {
   border-left: 1px solid #99b6e1;
 }
 
-/* Dabble: the tilted dashboard */
+/* Dabble: the tilted dashboard, on plum to sit with the card’s lavender face */
 #xp-root .xp-art-dabble {
-  background: radial-gradient(ellipse at 50% 5%, #a97ae2, #3d235b 90%);
+  background: radial-gradient(ellipse at 57% 0%, #7c5ab0, #3d295e 88%);
 }
 #xp-root .xp-dashboard {
   width: 88%;
