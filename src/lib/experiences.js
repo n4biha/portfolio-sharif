@@ -196,3 +196,165 @@ export const SIDE_EXPERIENCES = pick((exp) => exp.side);
 // One wording for the side tier everywhere it's named: the logbook heading, the
 // card eyebrow, and the mobile group label (each cases it in CSS).
 export const SIDE_HEADING = "Where it started";
+
+/* ---------------------------------------------------------------
+   The redesigned /experience page (approved mockup, December 2026).
+
+   Everything above feeds the older climbing-wall components, which no route
+   shows any more. The page itself reads only the three exports below. The
+   words, dates and numbers are Nabiha's, copied from the approved mockup:
+   change them here, not in the components.
+
+   A description is a list of pieces: plain strings, and `{ strong: "…" }` for
+   the words set in bold.
+--------------------------------------------------------------- */
+
+/**
+ * @typedef {string | { strong: string }} TextPiece
+ *
+ * @typedef {{ kind: "eko", caption: string }
+ *   | { kind: "ibm", label: string, savingsRange: [number, number], resultLabel: string, workstreams: string[] }
+ *   | { kind: "dabble", caption: string }} FeaturedArt
+ *
+ * @typedef {object} FeaturedExperience
+ * @property {string} id
+ * @property {string} company
+ * @property {string} tag          the kind of role, in the card’s small top line
+ * @property {string} railDate     the short date in the side index
+ * @property {string} period       the dates on the card
+ * @property {string} heading
+ * @property {string} subtitle
+ * @property {TextPiece[]} description
+ * @property {string} color        the card colour
+ * @property {FeaturedArt} art     what the right half of the card shows
+ *
+ * @typedef {object} MoreExperience
+ * @property {string} id
+ * @property {string} company
+ * @property {string} role
+ * @property {string} date
+ * @property {string} dateTime     machine-readable start date
+ * @property {string} accent       tint for hover and the open panel
+ * @property {TextPiece[]} description
+ */
+
+// The card stack, in the order shown: newest first, Eko selected on arrival.
+/** @type {FeaturedExperience[]} */
+export const FEATURED_EXPERIENCES = [
+  {
+    id: "eko",
+    company: "Eko Health",
+    tag: "Intern",
+    railDate: "Sept 2026",
+    period: "Sept 2026 – Present",
+    heading: "Product",
+    subtitle: "Strategy and development for clinical AI",
+    description: [
+      "Reviewed interviews with clinicians, tested clinical documentation workflows, and recruited participants for product feedback sessions.",
+    ],
+    color: "#fafaf7",
+    art: { kind: "eko", caption: "CORE 500 · Digital stethoscope" },
+  },
+  {
+    id: "ibm",
+    company: "IBM",
+    tag: "Contract",
+    railDate: "Aug 2026",
+    period: "Aug – Dec 2026",
+    heading: "AI Engineer",
+    subtitle: "Evaluating AI agents",
+    // Team scope first, then Nabiha's own part (the semantic cache).
+    description: [
+      "Our DataStory Consulting team built a model-agnostic tool for testing AI agents for IBM. I co-built the semantic cache that cut the cost of rerunning evaluations.",
+    ],
+    color: "#a9caff",
+    art: {
+      kind: "ibm",
+      label: "Agent evaluation",
+      // A benchmark result for the caching work (Fall 2026 showcase, slides 15 and 18).
+      savingsRange: [69, 77],
+      resultLabel: "lower model cost on τ²-bench reruns",
+      // The team's three workstreams.
+      workstreams: ["Model benchmarking", "Persona testing", "Semantic caching"],
+    },
+  },
+  {
+    id: "dabble",
+    company: "Dabble Health",
+    tag: "Intern",
+    railDate: "May 2026",
+    period: "May – Aug 2026",
+    heading: "Data & Product",
+    subtitle: "AI-powered interview analytics",
+    description: [
+      "Built a MindClear dashboard that surfaced recurring themes from user interviews and cut analysis time by ",
+      { strong: "87%" },
+      ".",
+    ],
+    color: "#dff884",
+    art: { kind: "dabble", caption: "MindClear dashboard preview" },
+  },
+];
+
+// The "More experience" rows, in the order shown.
+/** @type {MoreExperience[]} */
+export const MORE_EXPERIENCES = [
+  {
+    id: "morton",
+    company: "Morton Lab @ USC",
+    role: "Computational Neuroscience Researcher",
+    date: "May – Aug 2024",
+    dateTime: "2024-05",
+    accent: "#c7d7ff",
+    description: [
+      "Used R to analyze RNA sequencing data and identify biological processes that could explain how changes in neurons affect movement.",
+    ],
+  },
+  {
+    id: "frontier",
+    company: "Frontier Technology Institute",
+    role: "Project Manager",
+    date: "Jun – Aug 2026",
+    dateTime: "2026-06",
+    accent: "#ffb89f",
+    description: [
+      "Managed ",
+      { strong: "20 concurrent data science research projects" },
+      " across health, economics, and sports. Set milestones and tracked progress so every team finished on time.",
+    ],
+  },
+  {
+    id: "berkeley",
+    company: "UC Berkeley · DS Ed Podcast",
+    role: "Co-Host & Operations Manager",
+    date: "Feb 2026 – Present",
+    dateTime: "2026-02",
+    accent: "#d6c5ff",
+    description: [
+      "Co-hosted interviews and ran production from guest outreach to release. Published ",
+      { strong: "20 episodes" },
+      " and helped grow the podcast to ",
+      { strong: "3,100+ subscribers" },
+      ".",
+    ],
+  },
+  {
+    id: "code-ninjas",
+    company: "Code Ninjas",
+    role: "Code Sensei",
+    date: "2023 – 2026",
+    dateTime: "2023",
+    accent: "#e4f8a0",
+    description: [
+      "Mentored ",
+      { strong: "300+ students" },
+      " in coding and built a sign-in kiosk used by ",
+      { strong: "50–75 parents a day" },
+      ".",
+    ],
+  },
+];
+
+// The closing paragraph under the list.
+export const EXPERIENCE_CLOSING =
+  "I want to build AI tools around how people actually make decisions. My experience across engineering, research, marketing, and operations has taught me to listen to users, test ideas, and use what I learn to decide what to build next.";

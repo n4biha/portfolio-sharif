@@ -1,0 +1,370 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { CSSProperties, KeyboardEvent, MouseEvent } from "react";
+import Image from "next/image";
+import gsap from "gsap";
+import { FEATURED_EXPERIENCES } from "@/lib/experiences";
+import type { FeaturedExperience } from "@/lib/experiences";
+import RichText from "./RichText";
+import { glideTo } from "./glideTo";
+
+/*
+  The three-card stack at the top of the Experience page, with its slim index.
+
+  One number drives everything: `playhead.step`, from 0 (the first card) to 2
+  (the last). `paint` reads it and places every card, so a click, an arrow key
+  and the scroll wheel all just move that number:
+
+   - the card being left shrinks back a little, tips away and fades;
+   - the next card slides up from below the stage and settles on top;
+   - the grid behind and the marker in the index drift with it.
+
+  The wheel only moves the cards while there is a card left in that direction.
+  On the first card scrolling up, and on the last scrolling down, the event is
+  left alone and the page scrolls as usual, so the stack never traps the page.
+
+  With reduced motion nothing slides: the cards swap at once, one per gesture.
+*/
+
+const ROLES = FEATURED_EXPERIENCES;
+const LAST = ROLES.length - 1;
+const COLORS = ROLES.map((role) => role.color);
+
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
+
+// A CSS custom property as a typed inline style.
+const cssVar = (name: string, value: string) => ({ [name]: value }) as CSSProperties;
+
+function CardArt({ role }: { role: FeaturedExperience }) {
+  const { art } = role;
+
+  if (art.kind === "eko") {
+    return (
+      <figure className="xp-art xp-art-eko">
+        <Image
+          className="xp-eko-product"
+          src="/images/experience/eko-core-500.png"
+          width={500}
+          height={647}
+          sizes="(max-width: 470px) 75vw, 40vw"
+          loading="eager"
+          alt="Eko CORE 500 digital stethoscope"
+        />
+        <Image
+          className="xp-eko-logo"
+          src="/images/experience/eko-logo.png"
+          width={936}
+          height={448}
+          sizes="96px"
+          loading="eager"
+          alt="Eko Health"
+        />
+        <figcaption className="xp-mono">{art.caption}</figcaption>
+      </figure>
+    );
+  }
+
+  if (art.kind === "ibm") {
+    const [minSavings, maxSavings] = art.savingsRange;
+    const minCachedCost = 100 - maxSavings;
+    const maxCachedCost = 100 - minSavings;
+
+    return (
+      <figure className="xp-art xp-art-ibm">
+        <div className="xp-ibm-workflow">
+          <div className="xp-ibm-feature">
+            <Image
+              className="xp-ibm-wordmark"
+              src="/images/experience/ibm-logo.svg"
+              width={1075}
+              height={401}
+              loading="eager"
+              alt="IBM"
+            />
+            <p className="xp-mono">{art.label}</p>
+          </div>
+          <div className="xp-ibm-result">
+            <strong>
+              <span className="sr-only">{minSavings} to {maxSavings} percent</span>
+              <span className="xp-ibm-range" aria-hidden="true">
+                {minSavings}<span className="xp-ibm-dash">–</span>{maxSavings}<span className="xp-ibm-percent">%</span>
+              </span>
+            </strong>
+            <p>{art.resultLabel}</p>
+          </div>
+          <dl className="xp-ibm-cost" aria-label="Model cost relative to a full rerun">
+            <div>
+              <dt>Full rerun</dt>
+              <dd>
+                <span className="xp-ibm-track" aria-hidden="true"><i /></span>
+                <span>100%</span>
+              </dd>
+            </div>
+            <div className="xp-ibm-cost-cached">
+              <dt>With caching</dt>
+              <dd>
+                <span className="xp-ibm-track" aria-hidden="true">
+                  <i style={cssVar("--xp-cost-width", `${maxCachedCost}%`)} />
+                  <b style={cssVar("--xp-cost-width", `${minCachedCost}%`)} />
+                </span>
+                <span>{minCachedCost}–{maxCachedCost}%</span>
+              </dd>
+            </div>
+          </dl>
+          <ul className="xp-ibm-flow xp-mono" aria-label="IBM project workstreams">
+            {art.workstreams.map((name) => (
+              <li key={name}>{name}</li>
+            ))}
+          </ul>
+        </div>
+      </figure>
+    );
+  }
+
+  return (
+    <figure className="xp-art xp-art-dabble">
+      <div className="xp-dashboard">
+        <Image
+          src="/images/mindclear-preview.jpg"
+          width={900}
+          height={584}
+          sizes="(max-width: 470px) 65vw, 40vw"
+          loading="eager"
+          alt="MindClear dashboard preview showing onboarding and engagement charts"
+        />
+      </div>
+      <figcaption className="xp-mono">{art.caption}</figcaption>
+    </figure>
+  );
+}
+
+export default function ExperienceStack() {
+  // Which card is in front. Everything in between two cards is drawn straight
+  // onto the elements by `paint`, without a React render per frame.
+  const [active, setActive] = useState(0);
+
+  const layoutRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const deckRef = useRef<HTMLDivElement>(null);
+  const faceRefs = useRef<(HTMLElement | null)[]>([]);
+  const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // Filled in by the effect below: "bring this card to the front".
+  const chooseRef = useRef<(index: number) => void>(() => {});
+
+  useEffect(() => {
+    const layout = layoutRef.current;
+    const stage = stageRef.current;
+    const deck = deckRef.current;
+    if (!layout || !stage || !deck) return;
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const playhead = { step: 0 };
+    let target = 0;
+    let shown = 0;
+    let settleTimer: number | undefined;
+    // Reduced motion: one card per wheel gesture. The rest of the gesture is
+    // swallowed until the wheel has been quiet for a moment.
+    let gestureTimer: number | undefined;
+    let inGesture = false;
+
+    const paint = () => {
+      const step = playhead.step;
+      const slideDistance = deck.clientHeight + 12;
+      const rowHeight = rowRefs.current[0]?.offsetHeight ?? 0;
+      layout.style.setProperty("--xp-grid-offset", `${-step * 19}px`);
+      layout.style.setProperty("--xp-timeline-offset", `${step * rowHeight}px`);
+
+      faceRefs.current.forEach((face, index) => {
+        if (!face) return;
+        const ahead = index - step;
+        const behind = clamp(-ahead, 0, 1);
+        const incoming = clamp(ahead, 0, 1);
+        const y = ahead < 0 ? -23 * behind : incoming * slideDistance;
+        face.style.zIndex = String(index + 1);
+        face.style.visibility = Math.abs(ahead) >= 1 ? "hidden" : "visible";
+        face.style.opacity = String(1 - behind);
+        face.style.transform = `translateY(${y}px) scale(${1 - behind * 0.06}) rotateX(${incoming * 4 - behind * 7}deg)`;
+        face.style.setProperty("--xp-art-shift", `${behind * 9 - incoming * 9}px`);
+      });
+    };
+
+    // Paint, and tell React when a different card has come to the front.
+    const update = () => {
+      paint();
+      const nearest = Math.round(playhead.step);
+      if (nearest !== shown) {
+        shown = nearest;
+        setActive(nearest);
+      }
+    };
+
+    const seek = (step: number, duration: number) => {
+      target = clamp(step, 0, LAST);
+      if (reduce.matches || duration === 0) {
+        gsap.killTweensOf(playhead);
+        playhead.step = target;
+        update();
+        return;
+      }
+      gsap.to(playhead, { step: target, duration, ease: "power3.out", overwrite: true, onUpdate: update });
+    };
+
+    const choose = (index: number) => {
+      window.clearTimeout(settleTimer);
+      seek(index, 0.72);
+    };
+    chooseRef.current = choose;
+
+    const onWheel = (event: WheelEvent) => {
+      // Leave pinch-zoom and sideways scrolling alone.
+      if (!event.cancelable || event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1;
+      const delta = event.deltaY * unit;
+
+      if (reduce.matches) {
+        if (inGesture) {
+          // Still the same gesture: keep swallowing it so the page stays put.
+          event.preventDefault();
+          window.clearTimeout(gestureTimer);
+          gestureTimer = window.setTimeout(() => (inGesture = false), 160);
+          return;
+        }
+        if ((target <= 0 && delta < 0) || (target >= LAST && delta > 0)) return;
+        event.preventDefault();
+        inGesture = true;
+        gestureTimer = window.setTimeout(() => (inGesture = false), 160);
+        seek(Math.round(target) + Math.sign(delta), 0);
+        return;
+      }
+
+      // Past either end: let the page scroll.
+      if ((target <= 0.001 && delta < 0) || (target >= LAST - 0.001 && delta > 0)) return;
+      event.preventDefault();
+      window.clearTimeout(settleTimer);
+      seek(target + clamp(delta / 170, -0.84, 0.84), 0.38);
+      // Once the wheel goes quiet, come to rest on the nearest whole card.
+      settleTimer = window.setTimeout(() => seek(Math.round(target), 0.52), 135);
+    };
+
+    const onReduceChange = () => choose(Math.round(target));
+
+    stage.addEventListener("wheel", onWheel, { passive: false });
+    reduce.addEventListener("change", onReduceChange);
+    // The slide distance follows the card's height, so repaint when it changes.
+    const resize = new ResizeObserver(paint);
+    resize.observe(deck);
+    paint();
+
+    return () => {
+      stage.removeEventListener("wheel", onWheel);
+      reduce.removeEventListener("change", onReduceChange);
+      resize.disconnect();
+      window.clearTimeout(settleTimer);
+      window.clearTimeout(gestureTimer);
+      gsap.killTweensOf(playhead);
+      chooseRef.current = () => {};
+    };
+  }, []);
+
+  // Arrow keys walk the index: focus follows, and the card comes with it.
+  const onRowKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const direction = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[event.key];
+    if (!direction) return;
+    event.preventDefault();
+    const next = clamp(index + direction, 0, LAST);
+    rowRefs.current[next]?.focus();
+    chooseRef.current(next);
+  };
+
+  // "More experience": glide down to the list below instead of jumping.
+  const onMoreClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const heading = document.getElementById("xp-more-title");
+    const section = document.getElementById("xp-more");
+    if (!heading || !section) return;
+    event.preventDefault();
+    glideTo(section, heading);
+  };
+
+  // The two card edges peeking out behind take the colours of the other two cards.
+  const backColors = COLORS.filter((_, index) => index !== active);
+
+  return (
+    <section
+      ref={layoutRef}
+      className="xp-layout"
+      aria-label="Featured experience"
+      style={cssVar("--xp-accent", COLORS[active])}
+    >
+      <nav className="xp-timeline" aria-label="Choose an experience">
+        <p className="xp-rail-label xp-mono">Recent experience</p>
+        <div className="xp-timeline-items">
+          {ROLES.map((role, index) => (
+            <button
+              key={role.id}
+              ref={(el) => {
+                rowRefs.current[index] = el;
+              }}
+              type="button"
+              aria-current={index === active ? "step" : undefined}
+              aria-controls={`xp-card-${role.id}`}
+              onClick={() => chooseRef.current(index)}
+              onKeyDown={(event) => onRowKeyDown(event, index)}
+            >
+              <span className="xp-mono">{role.railDate}</span>
+              <strong>{role.company}</strong>
+            </button>
+          ))}
+        </div>
+        <a className="xp-rail-link xp-mono" href="#xp-more-title" onClick={onMoreClick}>
+          More experience <span aria-hidden="true">↓</span>
+        </a>
+      </nav>
+
+      <div className="xp-preview">
+        <div ref={stageRef} className="xp-stage">
+          <div ref={deckRef} className="xp-deck">
+            <div className="xp-backs" aria-hidden="true">
+              {backColors.map((color, index) => (
+                <i key={index} style={cssVar("--xp-back", color)} />
+              ))}
+            </div>
+            {ROLES.map((role, index) => (
+              <article
+                key={role.id}
+                ref={(el) => {
+                  faceRefs.current[index] = el;
+                }}
+                id={`xp-card-${role.id}`}
+                className="xp-face"
+                style={cssVar("--xp-face", role.color)}
+                aria-labelledby={`xp-card-${role.id}-title`}
+                aria-hidden={index !== active}
+              >
+                <div className="xp-copy">
+                  <p className="xp-mono">
+                    {role.company} · {role.tag} · <span className="xp-nowrap">{role.period}</span>
+                  </p>
+                  <div>
+                    <h2 id={`xp-card-${role.id}-title`}>{role.heading}</h2>
+                    <p className="xp-role">{role.subtitle}</p>
+                  </div>
+                  <p className="xp-description">
+                    <RichText pieces={role.description} />
+                  </p>
+                </div>
+                <CardArt role={role} />
+              </article>
+            ))}
+          </div>
+        </div>
+        <p className="xp-hint xp-mono">
+          <span aria-hidden="true">↕</span>{" "}
+          <span className="xp-hint-desktop">Scroll over the cards or choose a role</span>
+          <span className="xp-hint-touch">Choose a role</span>
+        </p>
+      </div>
+    </section>
+  );
+}
