@@ -102,7 +102,7 @@ export const PROJECTS: ProjectCase[] = [
     topic: "AI · Accessibility",
     year: "2026",
     status: "Hackathon prototype",
-    color: "#EF7193",
+    color: "#D8D0F7",
     cover: ACCESSLENS_SCREEN,
     summary:
       "An AI accessibility auditor that helps educators find the hidden barriers in an assignment before students run into them.",
@@ -152,7 +152,7 @@ export const PROJECTS: ProjectCase[] = [
     description: "Lets people tune their Pinterest recommendations.",
     topic: "Product Prototyping",
     status: "Concept prototype",
-    color: "#E0457A",
+    color: "#F1F0F5",
     cover: FINETUNE_PHONES,
     summary:
       "A concept for Pinterest: a more transparent, customizable way to shape your recommendations.",
@@ -216,7 +216,7 @@ export const PROJECTS: ProjectCase[] = [
     topic: "Internal Tools",
     year: "2026",
     status: "In daily use",
-    color: "#6FC3F7",
+    color: "#C2D8F4",
     cover: KIOSK_SCREEN,
     summary:
       "A sign-in kiosk I rebuilt from scratch for the Code Ninjas front desk, where 50 to 75 parents sign their kids in and out every day.",
@@ -265,7 +265,7 @@ export const PROJECTS: ProjectCase[] = [
     topic: "Product Analytics",
     year: "2026",
     status: "Internship project",
-    color: "#F7D89A",
+    color: "#F0E8DA",
     cover: MINDCLEAR_SCREEN,
     summary:
       "A redesign of the product development coordinator dashboard from my internship, with a new Interview Analytics section that turns AI-parsed interview transcripts into structured insights.",
@@ -316,7 +316,7 @@ export const PROJECTS: ProjectCase[] = [
     topic: "AI Agents",
     year: "2026",
     status: "Working demo",
-    color: "#B49BF2",
+    color: "#A7A1F2",
     cover: MARKETMAP_SCREEN,
     summary:
       "An AI market research tool that turns any app idea into a structured opportunity brief by researching competitors, user sentiment and market gaps across five live data sources.",
@@ -378,7 +378,7 @@ export const PROJECTS: ProjectCase[] = [
     topic: "ML Research",
     year: "2025",
     status: "Research prototype",
-    color: "#8FE3C0",
+    color: "#CBE6D6",
     cover: {
       kind: "image",
       src: "/images/projects/neurotrace-spiral.png",
@@ -448,7 +448,7 @@ export const PROJECTS: ProjectCase[] = [
     description: "Turns spoken teaching instructions into student steps.",
     topic: "AI · EdTech",
     status: "Four-hour prototype",
-    color: "#FFAB71",
+    color: "#F5E9B5",
     cover: {
       kind: "speech",
       alt: "An illustration: a teacher's spoken instruction on the left becomes three numbered steps for a student on the right.",

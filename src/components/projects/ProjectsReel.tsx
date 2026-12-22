@@ -160,7 +160,7 @@ export default function ProjectsReel() {
     const measure = () => {
       const room = stage.clientWidth;
       const tall = stage.clientHeight;
-      w = Math.max(150, Math.min(room * (room < 640 ? 0.84 : 0.7), tall * RATIO, 1180));
+      w = Math.max(150, Math.min(room * (room < 640 ? 0.84 : 0.74), tall * RATIO, 1180));
       reel.style.setProperty("--pj-w", `${w.toFixed(1)}px`);
       paint();
     };
@@ -575,7 +575,7 @@ export default function ProjectsReel() {
                 <span className="pj-card-tilt">
                   <span className="pj-card-face" />
                   <span className="pj-card-art">
-                    <ProjectArt art={item.cover} sizes="(max-width: 640px) 84vw, 70vw" eager decorative />
+                    <ProjectArt art={item.cover} sizes="(max-width: 640px) 84vw, 74vw" eager decorative />
                   </span>
                   <span className="pj-card-shade" />
                 </span>
@@ -584,29 +584,31 @@ export default function ProjectsReel() {
           </div>
 
           <div className="pj-under">
-            {/* every project as one stretch of a thin line, in its two groups */}
-            <div className="pj-ticks">
-              {PROJECT_GROUPS.map((group) => (
-                <div
-                  key={group.id}
-                  role="group"
-                  aria-label={group.label}
-                  style={cssVar("--pj-n", String(PROJECTS.filter((p) => p.group === group.id).length))}
-                >
-                  {PROJECTS.map((item, index) =>
-                    item.group === group.id ? (
-                      <button
-                        key={item.id}
-                        type="button"
-                        aria-label={item.title}
-                        aria-current={index === active ? "true" : undefined}
-                        style={cssVar("--pj-color", item.color)}
-                        onClick={() => apiRef.current.choose(index)}
-                      />
-                    ) : null,
-                  )}
-                </div>
-              ))}
+            <div className="pj-meta">
+              {/* every project as one short mark, in its two groups */}
+              <div className="pj-ticks">
+                {PROJECT_GROUPS.map((group) => (
+                  <div key={group.id} role="group" aria-label={group.label}>
+                    {PROJECTS.map((item, index) =>
+                      item.group === group.id ? (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-label={item.title}
+                          aria-current={index === active ? "true" : undefined}
+                          style={cssVar("--pj-color", item.color)}
+                          onClick={() => apiRef.current.choose(index)}
+                        />
+                      ) : null,
+                    )}
+                  </div>
+                ))}
+              </div>
+              {/* the cover and the name both say what they do to a screen reader; this is for the eye */}
+              <p className="xp-mono pj-hint" aria-hidden="true">
+                <span className="pj-hint-click">Click</span>
+                <span className="pj-hint-tap">Tap</span> to open
+              </p>
             </div>
 
             <div className="pj-words">
@@ -614,15 +616,9 @@ export default function ProjectsReel() {
                 <h2>
                   <button type="button" className="pj-name" onClick={() => openProject(active)} aria-label={`${project.title}: open the case study`}>
                     {project.title}
-                    <svg viewBox="0 0 14 14" aria-hidden="true">
-                      <path d="M3 11 11 3M4.5 3H11v6.5" />
-                    </svg>
                   </button>
                 </h2>
-                {/* a sentence in white that runs on in grey, as About me's captions do */}
-                <p className="pj-line">
-                  <strong>{project.description}</strong> {project.topic}.
-                </p>
+                <p className="pj-line">{project.description}</p>
               </div>
 
               <div className="pj-arrows">
