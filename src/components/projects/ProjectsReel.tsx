@@ -23,7 +23,8 @@ import type { ProjectCaseHandle } from "./ProjectCase";
      two covers and come back once the next one settles.
 
   The page is one screen tall, so scrolling up and down has nowhere else to go:
-  it moves the covers sideways, one cover per push of the wheel.
+  it moves the covers sideways, one cover per push of the wheel. On the way the
+  whole row sinks back and comes forward again, like a camera easing out and in.
 
   The middle cover is a thick card: it leans toward the mouse, a highlight
   follows the mouse across its face, and its picture lifts off it a little.
@@ -67,6 +68,12 @@ const SIDE_DEPTH = 0.3;
 const SIDE_TURN = 36;
 const STACK_SHIFT = 0.34;
 const STACK_DEPTH = 0.16;
+// PULL BACK, PUSH IN. Between two covers the whole row sinks this far back
+// (a share of the middle cover's width) and comes forward again as the next
+// cover arrives, like a camera easing out and in. Over several covers at once
+// it stays back until the last one. PULL_EASE is how quickly it follows.
+const PULL_BACK = 0.3;
+const PULL_EASE = 14;
 // how far the middle cover leans toward the mouse, in degrees
 const LEAN_SIDE = 7;
 const LEAN_TALL = 5;
@@ -123,6 +130,9 @@ export default function ProjectsReel() {
     // it is being pulled to
     const playhead = { pos: 0, speed: 0 };
     let target = 0;
+    // where the reel last stood still, and how far back the row is (0 to 1)
+    let start = 0;
+    let pull = 0;
     let shown = 0;
     let running = false;
     let settleTimer: number | undefined;
@@ -143,7 +153,7 @@ export default function ProjectsReel() {
         const turned = t * t * (3 - 2 * t);
         const beyond = Math.max(distance - 1, 0);
         const x = side * w * (t * SIDE_SHIFT + beyond * STACK_SHIFT);
-        const z = -w * (turned * SIDE_DEPTH + beyond * STACK_DEPTH);
+        const z = -w * (turned * SIDE_DEPTH + beyond * STACK_DEPTH + pull * PULL_BACK);
         card.style.transform = `translate3d(${x.toFixed(2)}px, 0, ${z.toFixed(2)}px) rotateY(${(-side * turned * SIDE_TURN).toFixed(3)}deg)`;
         card.style.setProperty("--pj-dim", Math.min(0.8, turned * 0.46 + beyond * 0.22).toFixed(3));
         card.style.zIndex = String(50 - Math.round(distance * 10));
@@ -180,13 +190,19 @@ export default function ProjectsReel() {
     const tick = (_time: number, deltaMs: number) => {
       const dt = Math.min(deltaMs, 50) / 1000;
       const from = playhead.pos - target;
-      const pull = (playhead.speed + SPRING * from) * dt;
+      const tug = (playhead.speed + SPRING * from) * dt;
       const fade = Math.exp(-SPRING * dt);
-      playhead.pos = target + (from + pull) * fade;
-      playhead.speed = (playhead.speed - SPRING * pull) * fade;
-      if (Math.abs(playhead.pos - target) < 0.0006 && Math.abs(playhead.speed) < 0.004) {
+      playhead.pos = target + (from + tug) * fade;
+      playhead.speed = (playhead.speed - SPRING * tug) * fade;
+      // The row is furthest back half a cover from both where it set off and
+      // where it is going, and level at either end.
+      const along = Math.min(1, 2 * Math.min(Math.abs(playhead.pos - start), Math.abs(playhead.pos - target)));
+      const want = Math.sin((Math.PI / 2) * along) ** 2;
+      pull += (want - pull) * (1 - Math.exp(-PULL_EASE * dt));
+      if (Math.abs(playhead.pos - target) < 0.0006 && Math.abs(playhead.speed) < 0.004 && pull < 0.002) {
         playhead.pos = target;
         playhead.speed = 0;
+        pull = 0;
         stop();
       }
       update();
@@ -204,10 +220,13 @@ export default function ProjectsReel() {
         stop();
         playhead.pos = target;
         playhead.speed = 0;
+        start = target;
+        pull = 0;
         update();
         return;
       }
       if (!running) {
+        start = playhead.pos;
         running = true;
         gsap.ticker.add(tick);
       }
@@ -303,6 +322,8 @@ export default function ProjectsReel() {
       target = clamp(swipe.from + clamp(dx / (w * 0.7), -1, 1), 0, LAST);
       playhead.pos = target;
       playhead.speed = 0;
+      // under a finger the row sinks back with the pull itself
+      pull = Math.sin(Math.PI * Math.min(0.5, Math.abs(target - swipe.from))) ** 2;
       update();
     };
 
@@ -322,6 +343,8 @@ export default function ProjectsReel() {
       }
       playhead.speed = clamp((speed * 1000) / (w * 0.7), -6, 6);
       seek(done.from + by);
+      // it set off from the cover the finger first touched
+      start = done.from;
     }
 
     // ---- the middle cover leans toward the mouse ----
