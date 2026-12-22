@@ -71,28 +71,28 @@ const POP = {
 
 const DOODLES: Doodle[][] = [
   [
-    { kind: "half", x: 87, y: 14, size: 10, turn: 40, color: POP.pink },
-    { kind: "zigzag", x: 34, y: 97, size: 14, color: POP.cyan },
+    { kind: "half", x: 86, y: 15, size: 7, turn: 40, color: POP.pink },
+    { kind: "zigzag", x: 32, y: 95, size: 10, color: POP.cyan },
   ],
   [
-    { kind: "triangle", x: 24, y: 10, size: 9, turn: -18, color: POP.yellow },
-    { kind: "ring", x: 79, y: 87, size: 6.5, color: POP.pink },
+    { kind: "triangle", x: 25, y: 11, size: 6.5, turn: -18, color: POP.yellow },
+    { kind: "ring", x: 78, y: 86, size: 4.5, color: POP.pink },
   ],
   [
-    { kind: "circle", x: 82, y: 14, size: 7.5, color: POP.orange },
-    { kind: "dots", x: 17, y: 89, size: 6, color: POP.lime },
+    { kind: "circle", x: 81, y: 15, size: 5.5, color: POP.orange },
+    { kind: "dots", x: 18, y: 89, size: 4.5, color: POP.lime },
   ],
   [
-    { kind: "half", x: 10, y: 8, size: 8, turn: -50, color: POP.cyan },
-    { kind: "plus", x: 46, y: 88, size: 5.5, color: POP.yellow },
+    { kind: "half", x: 11, y: 8, size: 5.5, turn: -50, color: POP.cyan },
+    { kind: "plus", x: 45, y: 87, size: 4, color: POP.yellow },
   ],
   [
-    { kind: "plus", x: 15, y: 8, size: 5.5, color: POP.lime },
-    { kind: "ring", x: 78, y: 20, size: 6.5, color: POP.violet },
+    { kind: "plus", x: 16, y: 9, size: 4, color: POP.lime },
+    { kind: "ring", x: 77, y: 21, size: 4.5, color: POP.violet },
   ],
   [
-    { kind: "square", x: 93, y: 13, size: 10, turn: -15, color: POP.pink },
-    { kind: "half", x: 95, y: 89, size: 10, turn: 140, color: POP.yellow },
+    { kind: "square", x: 92, y: 14, size: 7, turn: -15, color: POP.pink },
+    { kind: "half", x: 94, y: 88, size: 7, turn: 140, color: POP.yellow },
   ],
 ];
 
@@ -209,7 +209,7 @@ function Roll({ children }: { children: string }) {
 // One doodle shape, drawn around 0,0. Everything is a flat fill or a
 // square-ended stroke in the doodle's own colour.
 function DoodleShape({ kind, size: s }: { kind: DoodleKind; size: number }) {
-  const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 4 };
+  const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 3 };
   switch (kind) {
     case "half":
       return <path d={`M${-s} 0A${s} ${s} 0 0 1 ${s} 0Z`} fill="currentColor" />;
@@ -232,7 +232,7 @@ function DoodleShape({ kind, size: s }: { kind: DoodleKind; size: number }) {
         <>
           {[-1, 0, 1].flatMap((col) =>
             [-1, 0, 1].map((row) => (
-              <circle key={`${col}${row}`} cx={col * s} cy={row * s} r={2} fill="currentColor" />
+              <circle key={`${col}${row}`} cx={col * s} cy={row * s} r={1.5} fill="currentColor" />
             )),
           )}
         </>
