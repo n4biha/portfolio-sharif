@@ -348,7 +348,7 @@ export const MORE_EXPERIENCES = [
   },
   {
     id: "morton",
-    company: "Morton Lab @ USC",
+    company: "Morton Lab · University of Southern California",
     role: "Computational Neuroscience Researcher",
     date: "May – Aug 2024",
     dateTime: "2024-05",
