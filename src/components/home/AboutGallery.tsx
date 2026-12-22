@@ -107,12 +107,9 @@ export default function AboutGallery({ ref }: { ref: RefObject<HTMLDialogElement
             {picked ? (
               picked.text && <p>{picked.text}</p>
             ) : (
-              <>
-                <p>
-                  <strong>{ABOUT_INTRO.lead}</strong> {ABOUT_INTRO.text}
-                </p>
-                <p>{ABOUT_INTRO.more}</p>
-              </>
+              <p>
+                <strong>{ABOUT_INTRO.lead}</strong> {ABOUT_INTRO.text}
+              </p>
             )}
           </div>
         </div>

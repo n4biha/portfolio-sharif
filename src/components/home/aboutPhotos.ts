@@ -34,14 +34,13 @@ export type AboutPhoto = {
   focus?: string;
 };
 
-// Shown at the bottom until a picture is picked: a big bold title, one
-// sentence in white (lead), the rest of that paragraph in grey (text), and a
-// second grey paragraph (more). The words are Nabiha's own.
+// Shown at the bottom until a picture is picked: a big bold title, then one
+// paragraph: its first sentence in white (lead) and the rest in grey (text).
+// The words are Nabiha's own.
 export const ABOUT_INTRO = {
   title: "Hi, I’m Nabiha.",
   lead: "I’m studying Data Science & Cognitive Science at UC Berkeley.",
-  text: "I’m learning how to build tools, use data to make better decisions, and understand what shapes the choices people make.",
-  more: "I’ve worked across product, data, operations, and research, and I’d love to bring those perspectives together in AI/ML and product work. Explore the photos to get to know me a little better.",
+  text: "I’m learning how to build tools, use data to make better decisions, and understand what shapes the choices people make. I’ve worked across product, data, operations, and research, and I’d love to bring those perspectives together in AI/ML and product work. Explore the photos to get to know me a little better.",
 };
 
 // Nabiha's own pictures. The captions are temporary: she will rewrite them.

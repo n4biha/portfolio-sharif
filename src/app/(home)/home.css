@@ -581,10 +581,6 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
   animation: nb-rise-in 720ms cubic-bezier(0.2, 0.7, 0.2, 1) 200ms both;
 }
 
-.nb-about-words p + p {
-  animation-delay: 290ms;
-}
-
 .nb-about[open] .nb-about-controls {
   animation: nb-rise-in 720ms cubic-bezier(0.2, 0.7, 0.2, 1) 420ms both;
 }
@@ -816,16 +812,12 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
   font-weight: inherit;
 }
 
-/* The opening blurb is two paragraphs, far longer than a picture's caption,
-   so it is set a size down and wider, to leave the ball its room. */
+/* The opening blurb is far longer than a picture's caption, so it is set a
+   size down and wider, to leave the ball its room. */
 .nb-about-blurb p {
   max-width: 46em;
   font-size: clamp(14px, 1.3vw, 18px);
   line-height: 1.36;
-}
-
-.nb-about-blurb p + p {
-  margin-top: 0.7em;
 }
 
 .nb-about-controls {
