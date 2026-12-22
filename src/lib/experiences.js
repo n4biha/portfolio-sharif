@@ -357,4 +357,4 @@ export const MORE_EXPERIENCES = [
 
 // The closing paragraph under the list.
 export const EXPERIENCE_CLOSING =
-  "I build AI tools around how people actually make decisions, and I evaluate products the same way. I listen to users, test ideas, and let the evidence decide what gets built next.";
+  "I build and evaluate AI products around how people actually make decisions. I listen to users, test fast, and turn what I learn into what gets built next.";
