@@ -17,6 +17,7 @@ import sitter from "../../../public/images/smiski-footer/smiski-title-sitter.png
 import AboutGallery from "./AboutGallery";
 import ContactPanel from "./ContactPanel";
 import SlowColorCursor from "./SlowColorCursor";
+import { cameBackHome } from "@/lib/returnHome";
 
 /*
   The first screen, in the order it arrives:
@@ -34,6 +35,9 @@ import SlowColorCursor from "./SlowColorCursor";
   Nothing starts until the letters and the photo have loaded, so the entrance
   never plays over empty boxes. With reduced motion the finished page simply
   appears.
+
+  Coming back from Experience there is no entrance either: the finished page
+  settles back in, the way it does when About me closes.
 */
 
 // One entry per letter. `rotate` is its resting tilt, from the approved
@@ -110,6 +114,9 @@ const REST_AT_MS = PHOTO_AT_MS + 400;
 const GLOW_MS = 6500;
 // How long the page takes to fade out before going to another page.
 const LEAVE_MS = 240;
+// Coming back from Experience: how long the finished page waits out of sight
+// before it settles in, so every piece is in place first.
+const BACK_SETTLE_AT_MS = 80;
 
 const INSTANT = { duration: 0 };
 
@@ -259,6 +266,11 @@ export default function HomeIntro() {
   const [glowing, setGlowing] = useState(false);
   // true while the page fades out on its way to Projects or Experience
   const [leaving, setLeaving] = useState(false);
+  // Coming back from Experience (returnHome.ts): "hidden" while the finished
+  // page waits out of sight, "shown" once it settles in. "no" on a normal visit.
+  const [back, setBack] = useState<"no" | "hidden" | "shown">("no");
+  // no entrance: for reduced motion, and when coming back from Experience
+  const instant = still || back !== "no";
   const router = useRouter();
 
   const leanX = useSpring(0, LEAN_SPRING);
@@ -307,6 +319,7 @@ export default function HomeIntro() {
     let cancelled = false;
     const timers: number[] = [];
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const returning = cameBackHome();
 
     const images = Array.from(root.current?.querySelectorAll<HTMLImageElement>("img[data-intro]") ?? []);
     const loaded = Promise.all(images.map(settled));
@@ -318,6 +331,13 @@ export default function HomeIntro() {
       if (cancelled) return;
       if (reduce) {
         setStage(3);
+        return;
+      }
+      if (returning) {
+        // put everything in place while hidden, then let the page settle in
+        setBack("hidden");
+        setStage(3);
+        timers.push(window.setTimeout(() => setBack("shown"), BACK_SETTLE_AT_MS));
         return;
       }
       setStage(1);
@@ -386,12 +406,13 @@ export default function HomeIntro() {
         className="nb-home"
         data-glow={glowing ? "on" : undefined}
         data-leaving={leaving ? "on" : undefined}
+        data-back={back === "hidden" ? "on" : undefined}
       >
         <div className="nb-stage">
           <motion.h1
             className="nb-name"
             variants={nameGroup}
-            custom={still}
+            custom={instant}
             initial="hidden"
             animate={stage >= 1 ? "show" : "hidden"}
           >
@@ -402,7 +423,7 @@ export default function HomeIntro() {
                 aria-hidden="true"
                 className={`nb-letter nb-anim${l.char === "i" ? " nb-letter--i" : ""}`}
                 variants={letterMove}
-                custom={{ rot: l.rotate, from: l.from, still } satisfies LetterCustom}
+                custom={{ rot: l.rotate, from: l.from, still: instant } satisfies LetterCustom}
                 whileHover={still ? undefined : { rotate: 0, scale: 1.08 }}
                 transition={{ type: "spring", stiffness: 200 }}
                 onPointerDown={onLetterTap}
@@ -434,7 +455,7 @@ export default function HomeIntro() {
             <motion.div
               className="nb-frame nb-anim"
               variants={photoPop}
-              custom={still}
+              custom={instant}
               initial="hidden"
               animate={stage >= 2 ? "show" : "hidden"}
               style={{ rotateX: leanX, rotateY: leanY, transformPerspective: LEAN_DEPTH }}
@@ -455,7 +476,7 @@ export default function HomeIntro() {
             <motion.figcaption
               className="nb-caption nb-anim"
               variants={rise}
-              custom={{ still, delay: 0 } satisfies RiseCustom}
+              custom={{ still: instant, delay: 0 } satisfies RiseCustom}
               initial="hidden"
               animate={stage >= 3 ? "show" : "hidden"}
             >
@@ -471,7 +492,7 @@ export default function HomeIntro() {
             className="nb-nav nb-anim"
             aria-label="Portfolio"
             variants={rise}
-            custom={{ still, delay: 0.08 } satisfies RiseCustom}
+            custom={{ still: instant, delay: 0.08 } satisfies RiseCustom}
             initial="hidden"
             animate={stage >= 3 ? "show" : "hidden"}
           >
@@ -495,7 +516,7 @@ export default function HomeIntro() {
               aria-label="Make the Smiski glow"
               aria-pressed={glowing}
               variants={sitDown}
-              custom={still}
+              custom={instant}
               onClick={() => setGlowing((on) => !on)}
             >
               <Image src={sitter} alt="" sizes="44px" />

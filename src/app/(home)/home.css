@@ -97,6 +97,20 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
     opacity 240ms ease-in;
 }
 
+/* coming back from Experience (HomeIntro.tsx): the finished page waits where
+   it waits behind About me, then settles in the same way when this is lifted */
+.nb-home[data-back] {
+  transform: scale(0.94);
+  opacity: 0;
+  transition: none;
+}
+
+@media (hover: hover) {
+  .nb-home[data-back] {
+    filter: blur(10px);
+  }
+}
+
 /* One width drives everything: the name, the photo, the caption and the links
    are all sized from it. It is capped by the window's width AND its height, so
    the whole page fits on one screen. (Measured: the column is about 0.77 of

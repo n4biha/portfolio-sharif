@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef } from "react";
 import type { MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { markReturningHome } from "@/lib/returnHome";
 
 /*
   The slim bar across the top of the Experience page, set like the one on
@@ -13,6 +14,10 @@ import { useRouter } from "next/navigation";
   see data-closing in experience.css), then goes back to the home page, so the
   site reads as one page that opens and closes. Escape does the same. With
   reduced motion it goes straight home.
+
+  The home page is told it is being come back to (returnHome.ts), so it settles
+  back in finished, the way it does when About me closes, instead of playing
+  its entrance again. The browser's Back button gets the same treatment.
 
   Close is a real link to the home page, so it still works without the script,
   and a click that opens a new tab or window is left alone.
@@ -28,6 +33,7 @@ export default function ExperienceBar() {
   const close = useCallback(() => {
     const root = document.getElementById("xp-root");
     if (root?.dataset.closing) return;
+    markReturningHome();
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!root || still) {
       router.push("/");
@@ -53,9 +59,12 @@ export default function ExperienceBar() {
     const pending = timers.current;
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("pageshow", show);
+    // leaving any other way (the Back button): the home page still skips its entrance
+    window.addEventListener("pagehide", markReturningHome);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("pageshow", show);
+      window.removeEventListener("pagehide", markReturningHome);
       pending.forEach((id) => window.clearTimeout(id));
       pending.length = 0;
     };
