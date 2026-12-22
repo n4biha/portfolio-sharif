@@ -276,10 +276,27 @@ html:has(#xp-root.pj-root) {
   /* the built pictures size their type from this box */
   container-type: inline-size;
 }
-/* cover artwork: a flat panel in its border, no corners or shadow of its own */
+/* Cover artwork: a rounded panel of colour lifted off the ivory, as the screen
+   pictures are, with a little more shadow under it because it is larger and
+   brighter. A fine line of light runs round its edge, strongest along the top,
+   and the colour deepens a touch towards the bottom. */
 #xp-root .pj-art-matte {
-  border-radius: 0;
-  box-shadow: none;
+  border-radius: 2cqmin;
+  box-shadow:
+    0 0 0 1px #3b2a1f14,
+    0 0.5cqmin 1.3cqmin #3b2a1f24,
+    0 2.4cqmin 6.5cqmin -0.6cqmin #3b2a1f57;
+}
+#xp-root .pj-art-matte::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 1px 0 #ffffffb3,
+    inset 0 0 0 1px #ffffff47,
+    inset 0 -3cqw 6cqw -3cqw #3b1d1624;
 }
 #xp-root .pj-art-screen img {
   display: block;
