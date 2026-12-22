@@ -1,0 +1,485 @@
+/*
+  The Projects page: seven projects in two groups, in the order of the reel.
+
+  Each project has a cover (a solid card colour with one picture set into it),
+  a three-part caption for the reel (name, one short line, a topic), and a case
+  study that opens from the cover: a few chapters read side by side, then the
+  outcomes and anything to open or watch.
+
+  The page reads only what this file exports. The look is in
+  src/components/projects/projects.css, the motion in ProjectsReel.tsx and
+  ProjectCase.tsx.
+*/
+
+// What a cover or a chapter can show. "image" is a real screen; "phones" and
+// "speech" are small pictures built in the page (ProjectArt.tsx).
+export type Art =
+  | { kind: "image"; src: string; width: number; height: number; alt: string }
+  | { kind: "phones"; alt: string }
+  | { kind: "speech"; alt: string };
+
+// What sits beside a chapter's words.
+export type ChapterSide =
+  | { kind: "figure"; art: Art; note?: string }
+  | { kind: "fact"; value: string; label: string }
+  | { kind: "stack"; items: string[] };
+
+export type Chapter = {
+  label: string; // the chapter's name, in small capitals
+  heading: string;
+  body: string[];
+  flow?: string[]; // a short "this, then this" line under the words
+  side?: ChapterSide;
+};
+
+export type ProjectGroup = "product" | "technical";
+
+export type ProjectCase = {
+  id: string; // also the address: /projects#id
+  group: ProjectGroup;
+  title: string;
+  description: string; // the one line under the name in the reel
+  topic: string;
+  year?: string;
+  status: string; // prototype, in use, and so on: always said plainly
+  color: string; // the cover's card colour
+  cover: Art;
+  summary: string;
+  chapters: Chapter[];
+  outcomes: { value: string; label: string }[];
+  note?: string; // a plain caveat shown with the outcomes
+  links: { label: string; href: string }[];
+};
+
+export const PROJECT_GROUPS: { id: ProjectGroup; label: string; short: string }[] = [
+  { id: "product", label: "Product case studies", short: "Product" },
+  { id: "technical", label: "Technical projects", short: "Technical" },
+];
+
+const ACCESSLENS_SCREEN: Art = {
+  kind: "image",
+  src: "/images/accesslens-preview.png",
+  width: 2880,
+  height: 1626,
+  alt: "AccessLens Journey Scan: an assignment broken into eleven student steps, each marked with how much friction it carries.",
+};
+
+const MINDCLEAR_SCREEN: Art = {
+  kind: "image",
+  src: "/images/mindclear-preview.jpg",
+  width: 900,
+  height: 584,
+  alt: "MindClear dashboard with sample data: onboarding sessions, active members and an engagement chart.",
+};
+
+const MARKETMAP_SCREEN: Art = {
+  kind: "image",
+  src: "/images/marketmap-preview.jpg",
+  width: 900,
+  height: 521,
+  alt: "MarketMap's first screen: one field asking which app or product idea to research.",
+};
+
+const KIOSK_SCREEN: Art = {
+  kind: "image",
+  src: "/images/kiosk-preview.png",
+  width: 1000,
+  height: 1197,
+  alt: "The kiosk's welcome screen with two large buttons, Sign In and Sign Out.",
+};
+
+const FINETUNE_PHONES: Art = {
+  kind: "phones",
+  alt: "Three FineTune screens in order: open FineTune from Settings, review your taste profile, refine your feed.",
+};
+
+export const PROJECTS: ProjectCase[] = [
+  {
+    id: "accesslens",
+    group: "product",
+    title: "AccessLens",
+    description: "Flags hidden barriers in school assignments.",
+    topic: "AI · Accessibility",
+    year: "2026",
+    status: "Hackathon prototype",
+    color: "#EF7193",
+    cover: ACCESSLENS_SCREEN,
+    summary:
+      "An AI accessibility auditor that helps educators find the hidden barriers in an assignment before students run into them.",
+    chapters: [
+      {
+        label: "Product choices",
+        heading: "Ten student conversations came first.",
+        body: [
+          "Before building, I met one-on-one with 10 students with special needs to understand their learning challenges. What they shared about assignment clarity and workload became the product requirements.",
+          "So AccessLens looks past contrast and alt text to the demands of the task itself: cognitive load, unclear multi-step instructions, executive-function demands, rigid time limits and participation requirements.",
+        ],
+        side: { kind: "fact", value: "10", label: "one-on-one student conversations before any code" },
+      },
+      {
+        label: "How it works",
+        heading: "The task, seen as a student journey.",
+        body: [
+          "An educator uploads an assignment. AccessLens breaks it into the steps a student actually takes, then flags where friction shows up and whether each demand is essential to the task or incidental to it.",
+        ],
+        flow: ["PDF text extraction", "Schema-checked AI analysis", "Step-by-step report"],
+        side: { kind: "figure", art: ACCESSLENS_SCREEN },
+      },
+      {
+        label: "Tech stack and trade-offs",
+        heading: "Every report has the same shape.",
+        body: [
+          "Claude Opus does the analysis through the Anthropic SDK, with its output held to Zod schemas. PDF text is extracted in the browser, and a readability library scores the reading level.",
+          "The trade-off: text extraction makes written instructions easy to audit, but meaning carried by page layout or images still needs a separate check.",
+        ],
+        side: {
+          kind: "stack",
+          items: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Anthropic Claude (Opus)", "Zod", "pdfjs-dist"],
+        },
+      },
+    ],
+    outcomes: [
+      { value: "1st place", label: "Global Builders Hackathon: Code for Impact" },
+      { value: "Grand Prize", label: "Winner at the same hackathon" },
+    ],
+    note: "Built as a prototype for the hackathon.",
+    links: [{ label: "Watch the demo", href: "https://youtu.be/SNgsF-U1hW4" }],
+  },
+  {
+    id: "mindclear",
+    group: "product",
+    title: "MindClear Dashboard",
+    description: "Turns interview transcripts into research insights.",
+    topic: "Product Analytics",
+    year: "2026",
+    status: "Internship project",
+    color: "#F7D89A",
+    cover: MINDCLEAR_SCREEN,
+    summary:
+      "A redesign of the product development coordinator dashboard from my internship, with a new Interview Analytics section that turns AI-parsed interview transcripts into structured insights.",
+    chapters: [
+      {
+        label: "Product choices",
+        heading: "Find the pattern, keep the quote.",
+        body: [
+          "Pilot interviews gave the team detail about what participants struggled with. I redesigned the dashboard so the team could find recurring concerns, see how they related to research hypotheses and go back to the original quotes.",
+          "I also reworked the charts so trends and drop-offs read at a glance, and restructured the layout so the most important numbers are easy to scan.",
+        ],
+        side: { kind: "fact", value: "2 hrs", label: "to analyze one interview before the new section" },
+      },
+      {
+        label: "How it works",
+        heading: "Transcripts in, themes out.",
+        body: [
+          "Gemini parses each interview transcript. The dashboard gathers the results across participants into concerns, sentiment and hypothesis alignment, and charts them next to a searchable quote bank.",
+        ],
+        flow: ["Interview transcripts", "Gemini extracts themes", "Dashboard aggregates findings"],
+        side: { kind: "figure", art: MINDCLEAR_SCREEN, note: "Sample data, not real participants" },
+      },
+      {
+        label: "Tech stack and trade-offs",
+        heading: "A summary you can check.",
+        body: [
+          "I rebuilt the interface as a reusable component system. Next.js API routes aggregate the parsed transcripts.",
+          "The trade-off with AI-parsed interviews is trust. A small stats library (Wilson score intervals and chi-square) puts a confidence level on hypothesis alignment, and the quote bank lets a researcher check the source behind a summary.",
+        ],
+        side: {
+          kind: "stack",
+          items: ["React", "TypeScript", "Next.js", "Tailwind CSS", "Firestore", "Google Gemini API", "Recharts"],
+        },
+      },
+    ],
+    outcomes: [
+      { value: "87%", label: "Less time to analyze an interview" },
+      { value: "15 min", label: "Per interview, down from about 2 hours" },
+    ],
+    note: "An internal tool, so there is no public demo. The pictures use sample data.",
+    links: [],
+  },
+  {
+    id: "finetune",
+    group: "product",
+    title: "FineTune",
+    description: "Lets people tune their Pinterest recommendations.",
+    topic: "Product Prototyping",
+    status: "Concept prototype",
+    color: "#E0457A",
+    cover: FINETUNE_PHONES,
+    summary:
+      "A concept for Pinterest: a more transparent, customizable way to shape your recommendations.",
+    chapters: [
+      {
+        label: "Product choices",
+        heading: "Make the taste profile visible.",
+        body: [
+          "FineTune makes your taste profile visible, editable and yours. It opens with an AI-generated summary of your interests and patterns, in plain words.",
+          "From there you can review the interests it suggests, choose what to explore, and adjust what you see more or less of.",
+        ],
+        side: {
+          kind: "figure",
+          art: {
+            kind: "image",
+            src: "/images/projects/finetune-pitch.png",
+            width: 1672,
+            height: 941,
+            alt: "The FineTune pitch in four steps: see your taste, explore guesses, make it yours, see it evolve.",
+          },
+          note: "From the pitch",
+        },
+      },
+      {
+        label: "How it works",
+        heading: "Settings, then your interests, then your feed.",
+        body: [
+          "You open FineTune from Settings and review your profile. New guesses show up as suggestions to accept or turn down. Then you edit your interests: more of this, less of that, add a topic or remove one.",
+        ],
+        flow: ["Open FineTune", "Review your profile", "Refine your feed"],
+        side: { kind: "figure", art: FINETUNE_PHONES, note: "Prototype screens" },
+      },
+      {
+        label: "Trade-offs",
+        heading: "The summary can be wrong, so it says so.",
+        body: [
+          "An AI-written summary of someone's taste will sometimes miss. The prototype says that on the screen and keeps every interest editable.",
+          "New interests arrive as guesses that ask before they are added.",
+        ],
+        side: {
+          kind: "figure",
+          art: {
+            kind: "image",
+            src: "/images/projects/finetune-2-profile.png",
+            width: 512,
+            height: 1024,
+            alt: "The FineTune profile screen, with a note that the AI-generated summary can be wrong and can be edited anytime.",
+          },
+        },
+      },
+    ],
+    outcomes: [],
+    note: "A concept prototype. The screens come from the pitch.",
+    links: [],
+  },
+  {
+    id: "marketmap",
+    group: "technical",
+    title: "MarketMap",
+    description: "Turns an app idea into a market research brief.",
+    topic: "AI Agents",
+    year: "2026",
+    status: "Working demo",
+    color: "#B49BF2",
+    cover: MARKETMAP_SCREEN,
+    summary:
+      "An AI market research tool that turns any app idea into a structured opportunity brief by researching competitors, user sentiment and market gaps across five live data sources.",
+    chapters: [
+      {
+        label: "Product choices",
+        heading: "One idea in, one brief out.",
+        body: [
+          "MarketMap is for someone with an app idea who wants to know what is already out there. The first screen is a single field: type the idea, and the research starts from that sentence.",
+          "What comes back is a structured brief on competitors, what users say about them, and the gaps.",
+        ],
+        side: { kind: "figure", art: MARKETMAP_SCREEN },
+      },
+      {
+        label: "How it works",
+        heading: "Four agents hand the work along.",
+        body: [
+          "A LangGraph pipeline with conditional routing runs Scout, Analyst, Strategist and Formatter in turn, over a retrieval layer of data scraped in real time.",
+        ],
+        flow: ["Scout", "Analyst", "Strategist", "Formatter"],
+        side: {
+          kind: "fact",
+          value: "5",
+          label: "live sources: Tavily, the App Store, Google Play, Hacker News and Product Hunt",
+        },
+      },
+      {
+        label: "Tech stack and trade-offs",
+        heading: "Competitors grounded in evidence.",
+        body: [
+          "An LLM-based relevance filter checks the scraped results before any competitor is pulled from them, so the brief stays tied to what was actually found.",
+          "Typed Pydantic schemas enforce structured output at every stage, and FastAPI connects the pipeline to the Next.js interface.",
+        ],
+        side: {
+          kind: "stack",
+          items: [
+            "Python",
+            "LangChain / LangGraph",
+            "Anthropic Claude (Opus)",
+            "ChromaDB",
+            "FastAPI",
+            "Next.js / TypeScript",
+            "Pydantic",
+          ],
+        },
+      },
+    ],
+    outcomes: [
+      { value: "5", label: "Live data sources" },
+      { value: "4", label: "Agents in the pipeline" },
+    ],
+    links: [{ label: "Watch the demo", href: "https://www.youtube.com/watch?v=nNAQZ_gS6GI" }],
+  },
+  {
+    id: "neurotrace",
+    group: "technical",
+    title: "NeuroTrace",
+    description: "Explores Parkinson’s risk with questionnaires and spiral drawings.",
+    topic: "ML Research",
+    year: "2025",
+    status: "Research prototype",
+    color: "#8FE3C0",
+    cover: {
+      kind: "image",
+      src: "/images/projects/neurotrace-spiral.png",
+      width: 1900,
+      height: 1320,
+      alt: "NeuroTrace: a hand-drawn spiral uploaded for analysis, with the result below it.",
+    },
+    summary:
+      "An explainable machine learning web app that screens for Parkinson’s-related risk patterns using clinical questionnaire data and spiral drawing analysis.",
+    chapters: [
+      {
+        label: "Product choices",
+        heading: "Two inputs, one clear reading.",
+        body: [
+          "NeuroTrace takes a clinical questionnaire and a photo of a hand-drawn spiral, and combines the two model outputs into one risk interpretation.",
+          "Explainability was the point. SHAP shows which answers moved the result, so a reader can see why the model leaned the way it did.",
+        ],
+        side: { kind: "fact", value: "2", label: "inputs: a clinical questionnaire and a spiral drawing" },
+      },
+      {
+        label: "How it works",
+        heading: "Draw a spiral, upload it, read the result.",
+        body: [
+          "You draw a spiral on paper, photograph it and upload it, or try one of the built-in examples. A MobileNetV2 network analyzes the drawing while a Random Forest model reads the questionnaire.",
+        ],
+        flow: ["Questionnaire", "Spiral drawing", "Combined risk reading"],
+        side: {
+          kind: "figure",
+          art: {
+            kind: "image",
+            src: "/images/neurotrace-preview.png",
+            width: 2922,
+            height: 1922,
+            alt: "The NeuroTrace drawing screen: an uploaded spiral and its analysis result.",
+          },
+        },
+      },
+      {
+        label: "Tech stack and trade-offs",
+        heading: "Fused late, explained separately.",
+        body: [
+          "Late fusion keeps the two models apart until the end, so each result can be read and explained on its own before they are combined.",
+        ],
+        side: {
+          kind: "stack",
+          items: [
+            "Python",
+            "Streamlit",
+            "Scikit-learn",
+            "PyTorch · MobileNetV2",
+            "OpenCV",
+            "SHAP",
+            "Pandas · Plotly",
+            "Gemini API",
+          ],
+        },
+      },
+    ],
+    outcomes: [],
+    note: "A research prototype, not a diagnostic tool.",
+    links: [{ label: "View the code on GitHub", href: "https://github.com/n4biha/parkinsons_model" }],
+  },
+  {
+    id: "kiosk",
+    group: "technical",
+    title: "Code Ninjas kiosk",
+    description: "Simplifies daily check-in for parents.",
+    topic: "Internal Tools",
+    year: "2026",
+    status: "In daily use",
+    color: "#6FC3F7",
+    cover: KIOSK_SCREEN,
+    summary:
+      "A sign-in kiosk I rebuilt from scratch for the Code Ninjas front desk, where 50 to 75 parents sign their kids in and out every day.",
+    chapters: [
+      {
+        label: "Product choices",
+        heading: "Tap a name, don’t type one.",
+        body: [
+          "The old sign-in sheet was slow and it lagged. Parents in a rush got annoyed, and during the busiest stretches staff usually ended up doing it for them.",
+          "The roster already carried every student’s details, so I built the flow around it. Parents tap their child’s name, and signing out is a signature on the screen.",
+        ],
+        side: { kind: "fact", value: "2–3 min", label: "per student on the old sign-in sheet" },
+      },
+      {
+        label: "How it works",
+        heading: "Two taps, about 15 seconds.",
+        body: [
+          "The kiosk reads a CSV with the same student information we always collected, so parents have far less to fill in. Staff get an attendance log, a roster check that shows who hasn’t shown up yet, and CSV exports.",
+        ],
+        flow: ["Roster CSV", "Tap a name", "Signed in"],
+        side: { kind: "figure", art: KIOSK_SCREEN },
+      },
+      {
+        label: "Tech stack and trade-offs",
+        heading: "A small stack, kept private.",
+        body: [
+          "Vanilla JavaScript and Tailwind CSS on the front end, with an Express server and a SQLite database.",
+          "The kiosk holds sensitive student information, so there is no public demo or code for this one.",
+        ],
+        side: { kind: "stack", items: ["JavaScript", "Tailwind CSS", "Express", "SQLite"] },
+      },
+    ],
+    outcomes: [
+      { value: "~90%", label: "Faster than the old sign-in" },
+      { value: "15 sec", label: "Per sign-in, in about two taps" },
+      { value: "50–75", label: "Parents using it daily" },
+    ],
+    note: "No public demo or code, since the kiosk holds student data.",
+    links: [],
+  },
+  {
+    id: "coteach",
+    group: "technical",
+    title: "CoTeach AI",
+    description: "Turns spoken teaching instructions into student steps.",
+    topic: "AI · EdTech",
+    status: "Four-hour prototype",
+    color: "#FFAB71",
+    cover: {
+      kind: "speech",
+      alt: "An illustration: a teacher's spoken instruction on the left becomes three numbered steps for a student on the right.",
+    },
+    summary: "Turns a teacher’s spoken instructions into steps for each student. Built with Amber in four hours.",
+    chapters: [
+      {
+        label: "Product choices",
+        heading: "From what was said to what to do.",
+        body: [
+          "CoTeach AI takes teaching instructions as they are spoken and turns them into steps each student can follow.",
+        ],
+        side: { kind: "fact", value: "4 hrs", label: "to build, with Amber" },
+      },
+      {
+        label: "How it works",
+        heading: "Speech in, steps out.",
+        body: ["Spoken directions go in. A list of steps comes out for each student."],
+        flow: ["Spoken instructions", "Steps for each student"],
+        side: {
+          kind: "figure",
+          art: {
+            kind: "speech",
+            alt: "An illustration: a spoken instruction becomes three numbered steps.",
+          },
+          note: "An illustration of the idea",
+        },
+      },
+    ],
+    outcomes: [],
+    note: "A four-hour prototype. The picture is an illustration until there is a real screen to show.",
+    links: [],
+  },
+];
