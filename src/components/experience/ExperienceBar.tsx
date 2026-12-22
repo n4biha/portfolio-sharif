@@ -26,7 +26,8 @@ import { markReturningHome } from "@/lib/returnHome";
 // How long the exit takes. Keep it the same as xp-out in experience.css.
 const LEAVE_MS = 420;
 
-export default function ExperienceBar() {
+// `label` is the page’s name; the Projects holding page uses this bar too.
+export default function ExperienceBar({ label = "Experience" }: { label?: string }) {
   const router = useRouter();
   const timers = useRef<number[]>([]);
 
@@ -79,9 +80,9 @@ export default function ExperienceBar() {
   return (
     <header className="xp-bar">
       <span className="xp-bar-name" aria-hidden="true">
-        Experience
+        {label}
       </span>
-      <Link href="/" className="xp-close" aria-label="Close Experience and go back to the home page" onClick={onClick}>
+      <Link href="/" className="xp-close" aria-label={`Close ${label} and go back to the home page`} onClick={onClick}>
         <span>Close</span>
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path d="m4 4 8 8m0-8-8 8" />

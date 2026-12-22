@@ -1,0 +1,87 @@
+/* ---------------------------------------------------------------
+   The Projects holding page ("under construction"). It borrows the Experience
+   page's shell (#xp-root, the slim bar, the colours and type in
+   experience.css) and adds only the middle of the screen.
+--------------------------------------------------------------- */
+#xp-root .xp-soon {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: calc(var(--xp-measure) + 2 * var(--xp-pad));
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: calc(var(--xp-bar-height) + 24px) var(--xp-pad) calc(var(--xp-pad) + 24px);
+}
+#xp-root .xp-soon-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--xp-lime);
+}
+/* a small light that breathes, the way a "working on it" lamp does */
+#xp-root .xp-soon-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: xp-soon-pulse 1.8s ease-in-out infinite;
+}
+@keyframes xp-soon-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+#xp-root .xp-soon h1 {
+  margin-top: clamp(14px, 2vw, 22px);
+  font-size: clamp(40px, 9vw, 104px);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+  word-spacing: 0.06em;
+  text-wrap: balance;
+}
+#xp-root .xp-soon-words {
+  max-width: 38ch;
+  margin-top: clamp(16px, 2.2vw, 26px);
+  color: #dad9e0;
+  font-size: clamp(16px, 1.6vw, 20px);
+  line-height: 1.45;
+}
+#xp-root .xp-soon-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px clamp(18px, 3vw, 34px);
+  margin-top: clamp(26px, 4vw, 44px);
+}
+#xp-root .xp-soon-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 44px;
+  color: var(--xp-light);
+  font-size: 11px;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+#xp-root .xp-soon-links a span {
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (hover: hover) {
+  #xp-root .xp-soon-links a:hover {
+    color: var(--xp-lime);
+  }
+  #xp-root .xp-soon-links a:hover span {
+    transform: translateX(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #xp-root .xp-soon-status::before {
+    animation: none;
+  }
+  #xp-root .xp-soon-links a,
+  #xp-root .xp-soon-links a span {
+    transition: none;
+  }
+}
