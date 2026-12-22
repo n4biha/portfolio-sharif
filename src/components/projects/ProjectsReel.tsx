@@ -42,6 +42,11 @@ import type { ProjectCaseHandle } from "./ProjectCase";
 const LAST = PROJECTS.length - 1;
 // width over height of every cover, in the reel and open
 const RATIO = 1.709;
+// How much of the height between the name and the row of controls the middle
+// cover takes. The rest is air above and below it; it only grows large once
+// it is opened. On a very short window it keeps a height it can be read at.
+const STAGE_FILL = 0.8;
+const COVER_MIN_TALL = 280;
 
 // THE PACE OF THE REEL. The covers do not jump to where they are sent: they
 // are pulled there by a spring with no bounce, so they pick up speed and lose
@@ -170,7 +175,8 @@ export default function ProjectsReel() {
     const measure = () => {
       const room = stage.clientWidth;
       const tall = stage.clientHeight;
-      w = Math.max(150, Math.min(room * (room < 640 ? 0.84 : 0.74), tall * RATIO, 1180));
+      const high = Math.max(tall * STAGE_FILL, Math.min(tall, COVER_MIN_TALL));
+      w = Math.max(150, Math.min(room * (room < 640 ? 0.84 : 0.74), high * RATIO, 1180));
       reel.style.setProperty("--pj-w", `${w.toFixed(1)}px`);
       paint();
     };
