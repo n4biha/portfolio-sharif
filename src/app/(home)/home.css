@@ -319,6 +319,57 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
   }
 }
 
+/* The twinkle (the "N" and the last "a"): sparkles that blink on and off
+   around the letter. Each one is always part-way through its blink, a quarter
+   of a turn behind the one before it, but the blinking only runs while the
+   letter is lit; put away, they are faded out and held still. */
+.nb-twinkles {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.nb-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nb-twinkle 1.4s ease-in-out calc(var(--n) * -350ms) infinite paused;
+}
+
+@keyframes nb-twinkle {
+  0%,
+  100% {
+    transform: scale(0) rotate(0deg);
+  }
+
+  50% {
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+.nb-letter[data-lit] .nb-twinkles {
+  opacity: 1;
+}
+
+.nb-letter[data-lit] .nb-twinkle {
+  animation-play-state: running;
+}
+
+@media (hover: hover) {
+  .nb-letter:hover .nb-twinkles {
+    opacity: 1;
+  }
+
+  .nb-letter:hover .nb-twinkle {
+    animation-play-state: running;
+  }
+}
+
+/* less motion: the sparkles fade in at full size and stay still */
+@media (prefers-reduced-motion: reduce) {
+  .nb-twinkle {
+    animation: none;
+  }
+}
+
 /* ---------------------------------------------------------------
    The portrait and its caption.
 --------------------------------------------------------------- */

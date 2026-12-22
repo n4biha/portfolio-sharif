@@ -78,7 +78,11 @@ type StarsDoodle = {
 };
 // a thin frame from x,y to x2,y2 with a small square handle on each corner
 type FrameDoodle = { kind: "frame"; x: number; y: number; x2: number; y2: number; color: string };
-type Doodle = ShapeDoodle | StarsDoodle | FrameDoodle;
+// The "N" and the last "a" twinkle instead: sharp four-point sparkles that
+// blink on and off around the letter, one after another. x,y is the middle of
+// a sparkle and "size" the length of its points.
+type TwinkleDoodle = { kind: "twinkle"; x: number; y: number; size: number; color: string };
+type Doodle = ShapeDoodle | StarsDoodle | FrameDoodle | TwinkleDoodle;
 
 const POP = {
   pink: "var(--nb-pop-pink)",
@@ -91,8 +95,10 @@ const POP = {
 
 const DOODLES: Doodle[][] = [
   [
-    { kind: "half", x: 89, y: 12, size: 7, turn: 40, color: POP.pink },
-    { kind: "zigzag", x: 32, y: 99, size: 10, color: POP.cyan },
+    { kind: "twinkle", x: 2, y: 24, size: 7, color: POP.yellow },
+    { kind: "twinkle", x: 93, y: 13, size: 5, color: POP.pink },
+    { kind: "twinkle", x: 95, y: 80, size: 6, color: POP.cyan },
+    { kind: "twinkle", x: 16, y: 97, size: 4, color: POP.lime },
   ],
   [
     { kind: "triangle", x: 22, y: 8, size: 6.5, turn: -18, color: POP.yellow },
@@ -119,8 +125,10 @@ const DOODLES: Doodle[][] = [
   ],
   [{ kind: "frame", x: 12, y: 5, x2: 90, y2: 96, color: POP.violet }],
   [
-    { kind: "square", x: 95, y: 11, size: 7, turn: -15, color: POP.pink },
-    { kind: "half", x: 97, y: 91, size: 7, turn: 140, color: POP.yellow },
+    { kind: "twinkle", x: -2, y: 22, size: 7, color: POP.pink },
+    { kind: "twinkle", x: 102, y: 11, size: 5, color: POP.lime },
+    { kind: "twinkle", x: 104, y: 77, size: 6, color: POP.yellow },
+    { kind: "twinkle", x: 12, y: 93, size: 4, color: POP.cyan },
   ],
 ];
 
@@ -317,10 +325,28 @@ function SelectionFrame({ frame: f }: { frame: FrameDoodle }) {
   );
 }
 
+// One sparkle: a four-point star with pinched-in sides. "n" is its place in
+// the letter's set, which staggers the blinking (home.css).
+function Twinkle({ twinkle: t, n }: { twinkle: TwinkleDoodle; n: number }) {
+  const r = t.size;
+  const pinch = r * 0.16;
+  return (
+    <g className="nb-twinkles" transform={`translate(${t.x} ${t.y})`} style={{ color: t.color }}>
+      <path
+        className="nb-twinkle"
+        style={{ "--n": n } as CSSProperties}
+        d={`M0 ${-r}Q${pinch} ${-pinch} ${r} 0Q${pinch} ${pinch} 0 ${r}Q${-pinch} ${pinch} ${-r} 0Q${-pinch} ${-pinch} 0 ${-r}Z`}
+        fill="currentColor"
+      />
+    </g>
+  );
+}
+
 // One entry of DOODLES.
 function DoodleMark({ doodle: d, n }: { doodle: Doodle; n: number }) {
   if (d.kind === "stars") return <StarLines stars={d} />;
   if (d.kind === "frame") return <SelectionFrame frame={d} />;
+  if (d.kind === "twinkle") return <Twinkle twinkle={d} n={n} />;
   return (
     <g className="nb-doodle" style={{ color: d.color, "--n": n } as CSSProperties}>
       <g transform={`translate(${d.x} ${d.y}) rotate(${d.turn ?? 0})`}>
