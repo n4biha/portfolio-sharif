@@ -40,6 +40,9 @@ html:has(#xp-root) .site-load-screen {
   --xp-hero-foot: clamp(16px, min(3vw, 3.4svh), 34px);
   --xp-lower-head: calc(var(--xp-bar-height) + clamp(14px, 2.4vw, 30px));
   --xp-section-gap: calc(var(--xp-hero-foot) + var(--xp-lower-head));
+  /* on a big window the page's content stops growing at this width and sits
+     in the middle, so the cards are not wall to wall */
+  --xp-measure: 1200px;
   --xp-sans: var(--font-xp-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   --xp-mono-face: var(--font-xp-mono), ui-monospace, monospace;
 
@@ -153,6 +156,12 @@ html:has(#xp-root) .site-load-screen {
   min-height: 100svh;
   padding: var(--xp-lower-head) var(--xp-pad) var(--xp-pad);
 }
+/* the second screen keeps to the same width as the cards, so the edges line up */
+#xp-root .xp-lower > * {
+  width: 100%;
+  max-width: var(--xp-measure);
+  margin-inline: auto;
+}
 #xp-root :is(h1, h2, p, figure) {
   margin: 0;
 }
@@ -174,7 +183,9 @@ html:has(#xp-root) .site-load-screen {
   /* when the cards stop growing (see .xp-preview), the role line, the cards
      and the hint sit in the middle of the screen, not up against the bar */
   justify-content: center;
-  margin-top: clamp(4px, min(1vw, 1.4svh), 12px);
+  width: 100%;
+  max-width: var(--xp-measure);
+  margin: clamp(4px, min(1vw, 1.4svh), 12px) auto 0;
 }
 /* one quiet line above the cards: the three roles on the left, the way down
    to the rest on the right. The cards are the main thing; this only steers. */
@@ -229,14 +240,15 @@ html:has(#xp-root) .site-load-screen {
   margin-left: 0.6em;
   color: var(--xp-accent);
 }
-/* the cards take whatever height the window has left; on a tall, narrow
-   window they stop growing before they turn into towers */
+/* the cards take whatever height the window has left, up to a point: on a
+   tall, narrow window they stop before they turn into towers, and on a big
+   one before they fill the whole screen */
 #xp-root .xp-preview {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  max-height: calc(64vw + 106px);
+  max-height: min(calc(64vw + 106px), 690px);
 }
 
 #xp-root .xp-stage {
@@ -311,7 +323,8 @@ html:has(#xp-root) .site-load-screen {
    the card on a tall one: each top size is the mockup’s, or a share of the
    window’s height where that is larger. */
 #xp-root .xp-copy h2 {
-  font-size: clamp(29px, 5vw, max(62px, min(5vw, 8.6svh)));
+  /* grows with the window, then stops when the card does (--xp-measure) */
+  font-size: clamp(29px, 5vw, max(62px, min(5vw, 8.6svh, 68px)));
   font-weight: 600;
   line-height: 0.97;
   letter-spacing: -0.07em;
@@ -319,13 +332,13 @@ html:has(#xp-root) .site-load-screen {
 }
 #xp-root .xp-role {
   margin-top: 8px;
-  font-size: clamp(14px, 1.8vw, max(19px, 2.6svh));
+  font-size: clamp(14px, 1.8vw, max(19px, min(2.6svh, 22px)));
   font-weight: 600;
   line-height: 1.26;
 }
 #xp-root .xp-description {
   max-width: 38ch;
-  font-size: clamp(13px, 1.52vw, max(17px, 2.3svh));
+  font-size: clamp(13px, 1.52vw, max(17px, min(2.3svh, 19.5px)));
   line-height: 1.44;
   text-wrap: pretty;
 }
@@ -360,7 +373,7 @@ html:has(#xp-root) .site-load-screen {
 }
 #xp-root .xp-art-eko > .xp-eko-logo {
   inset: 13px auto auto 14px;
-  width: clamp(57px, 8.2vw, max(96px, 12.8svh));
+  width: clamp(57px, 8.2vw, max(96px, min(12.8svh, 108px)));
   height: auto;
   object-fit: contain;
   transform: none;
