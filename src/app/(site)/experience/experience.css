@@ -531,24 +531,20 @@ html:has(#xp-root) .site-load-screen {
   border-left: 1px solid #99b6e1;
 }
 
-/* Dabble: the tilted dashboard, on plum to sit with the card’s lavender face */
+/* Dabble: a buttercream face with warm dark words, and one made picture (the
+   wordmark, two app screens and a three-step caption) shown whole on cool grey */
+#xp-root #xp-card-dabble {
+  color: #231e17;
+}
+/* the picture runs from near-white at its top to cool grey at its bottom; the
+   space around it does the same, so no edge shows where the picture ends */
 #xp-root .xp-art-dabble {
-  background: radial-gradient(ellipse at 57% 0%, #7c5ab0, #3d295e 88%);
+  background: linear-gradient(to bottom, #f9f9fb 12%, #ebecf0 88%);
 }
-#xp-root .xp-dashboard {
-  width: 88%;
-  padding: 4px;
-  border: 1px solid #fff6;
-  border-radius: 8px;
-  background: #f0e6fb;
-  box-shadow: 0 16px 35px #120c2680;
-  transform: translateY(var(--xp-art-shift, 0px)) rotate(-4deg);
-}
-#xp-root .xp-dashboard img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 4px;
+#xp-root .xp-art-dabble > .xp-validation {
+  inset: 0;
+  height: 100%;
+  object-fit: contain;
 }
 
 #xp-root .xp-art figcaption {
@@ -744,9 +740,6 @@ html:has(#xp-root) .site-load-screen {
   }
   #xp-root .xp-art {
     min-height: 152px;
-  }
-  #xp-root .xp-dashboard {
-    width: 69%;
   }
   #xp-root .xp-copy {
     gap: 11px;

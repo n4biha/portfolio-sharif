@@ -65,7 +65,15 @@ export default function ExperiencePage() {
               <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">
                 CC BY 4.0
               </a>
-              . Resized for display.
+              . Resized for display. MindClear Atlas imagery from its{" "}
+              <a
+                href="https://apps.apple.com/us/app/mindclear-atlas/id6791558525"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                App Store listing
+              </a>
+              .
             </p>
           </footer>
         </div>

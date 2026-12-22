@@ -130,17 +130,15 @@ function CardArt({ role }: { role: FeaturedExperience }) {
 
   return (
     <figure className="xp-art xp-art-dabble">
-      <div className="xp-dashboard">
-        <Image
-          src="/images/mindclear-preview.jpg"
-          width={900}
-          height={584}
-          sizes="(max-width: 470px) 65vw, 40vw"
-          loading="eager"
-          alt="MindClear dashboard preview showing onboarding and engagement charts"
-        />
-      </div>
-      <figcaption className="xp-mono">{art.caption}</figcaption>
+      <Image
+        className="xp-validation"
+        src="/images/experience/dabble-product-validation.jpg"
+        width={920}
+        height={674}
+        sizes="(max-width: 470px) 90vw, 50vw"
+        loading="eager"
+        alt={art.alt}
+      />
     </figure>
   );
 }

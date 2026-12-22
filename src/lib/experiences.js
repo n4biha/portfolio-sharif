@@ -214,7 +214,7 @@ export const SIDE_HEADING = "Where it started";
  *
  * @typedef {{ kind: "eko", caption: string }
  *   | { kind: "ibm", label: string, savingsRange: [number, number], resultLabel: string, workstreams: string[] }
- *   | { kind: "dabble", caption: string }} FeaturedArt
+ *   | { kind: "dabble", alt: string }} FeaturedArt
  *
  * @typedef {object} FeaturedExperience
  * @property {string} id
@@ -289,9 +289,14 @@ export const FEATURED_EXPERIENCES = [
     description: [
       "Recruited pilot testers for early app validation, and worked on data analysis and feature development for an iOS app for women experiencing cognitive challenges due to menopause.",
     ],
-    // lavender: the card’s face, its edge in the stack and its line under the role
-    color: "#c4a8f6",
-    art: { kind: "dabble", caption: "MindClear dashboard preview" },
+    // buttercream: the card’s face, its edge in the stack and its line under the role
+    color: "#f7d89a",
+    // the picture is public/images/experience/dabble-product-validation.jpg;
+    // `alt` describes it for people who cannot see it
+    art: {
+      kind: "dabble",
+      alt: "Dabble Health’s MindClear Atlas app screens with a three-step flow: interviews, pilot, and feature decisions.",
+    },
   },
 ];
 
