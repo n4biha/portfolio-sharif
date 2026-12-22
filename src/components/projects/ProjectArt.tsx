@@ -8,7 +8,8 @@ import type { Art } from "@/lib/projectCases";
   crops; it shrinks to fit and sits in the middle.
 
   Three kinds:
-   - "image": a real screen, with rounded corners and a soft shadow;
+   - "image": a real screen, with rounded corners and a soft shadow; a
+     "matte" one is cover artwork, a flat panel with square corners;
    - "phones": the three FineTune screens side by side, each with its step;
    - "speech": a small drawing for CoTeach AI, a spoken line turning into steps.
 
@@ -30,6 +31,9 @@ const WAVE = [34, 62, 46, 88, 58, 100, 70, 40, 82, 52, 68, 30, 56, 78, 44, 24];
 // width over height of a picture
 export const ratioOf = (art: Art) => (art.kind === "image" ? art.width / art.height : 1.78);
 
+// a matted cover: its box in the card is larger, so the border round it is thin
+export const isMatte = (art: Art) => art.kind === "image" && art.matte === true;
+
 type Props = {
   art: Art;
   sizes: string;
@@ -46,7 +50,7 @@ export default function ProjectArt({ art, sizes, eager = false, decorative = fal
   if (art.kind === "image") {
     return (
       <span className="pj-art" style={style}>
-        <span className="pj-art-box pj-art-screen">
+        <span className={art.matte ? "pj-art-box pj-art-screen pj-art-matte" : "pj-art-box pj-art-screen"}>
           <Image
             src={art.src}
             width={art.width}

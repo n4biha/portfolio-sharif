@@ -235,6 +235,11 @@ html:has(#xp-root.pj-root) {
 #xp-root .pj-card[data-lean] .pj-card-art {
   transform: translateZ(calc(var(--pj-w) * 0.03));
 }
+/* a matted cover: the artwork takes most of the card and the colour is a thin,
+   even border round it */
+#xp-root .pj-card-art[data-matte] {
+  inset: 8% 4.6%;
+}
 /* the covers to either side sit in shadow (--pj-dim, from ProjectsReel.tsx) */
 #xp-root .pj-card-shade {
   position: absolute;
@@ -270,6 +275,11 @@ html:has(#xp-root.pj-root) {
   box-shadow: 0 1.4cqmin 4.5cqmin #0000002b;
   /* the built pictures size their type from this box */
   container-type: inline-size;
+}
+/* cover artwork: a flat panel in its border, no corners or shadow of its own */
+#xp-root .pj-art-matte {
+  border-radius: 0;
+  box-shadow: none;
 }
 #xp-root .pj-art-screen img {
   display: block;
@@ -554,8 +564,8 @@ html:has(#xp-root.pj-root) {
 =============================================================== */
 #xp-root .pj-case {
   --pj-case-bar: calc(58px + env(safe-area-inset-top, 0px));
-  /* the strip under the big cover: the name and the chapter names */
-  --pj-strip: clamp(96px, 16svh, 142px);
+  /* the strip under the big cover: a word that there is more below */
+  --pj-strip: clamp(44px, 8svh, 72px);
   /* the big cover: as large as fits whole between the bar and the strip */
   --pj-hero-w: min(
     100vw - 2 * var(--xp-pad),
@@ -567,9 +577,20 @@ html:has(#xp-root.pj-root) {
   z-index: 60;
   overflow: hidden auto;
   overscroll-behavior: contain;
-  /* The project's own colour (--pj-paper, from ProjectCase.tsx) is the whole
-     page, and everything on it is near-black: the words, the lines, and the
-     accents that are the project's colour in the reel. */
+  /* TWO CHUNKS, nothing in between. The first screen is the project's own
+     colour (--pj-paper, from ProjectCase.tsx) with the picture on it. One
+     scroll lands on the rest (.pj-body), which is black with light words, as
+     the reel is. The page never comes to rest part-way between the two. */
+  scroll-snap-type: y mandatory;
+  --pj-color: var(--pj-paper, #f1f0f5);
+  color: var(--xp-light);
+  outline: none;
+}
+/* On the colour everything is near-black: the first screen, and the bar while
+   it is over it (ProjectCase.tsx marks the page data-deep once the black has
+   reached the bar). */
+#xp-root .pj-hero,
+#xp-root .pj-case:not([data-deep]) > .pj-case-bar {
   --pj-color: #1d1d1f;
   --xp-accent: #1d1d1f;
   --xp-light: #1d1d1f;
@@ -577,10 +598,16 @@ html:has(#xp-root.pj-root) {
   --xp-muted: #1d1d1fbf;
   --xp-line: #1d1d1f26;
   color: var(--xp-light);
-  outline: none;
 }
-/* the project's colour behind it all; it spreads out from the cover as the
-   case study opens (ProjectCase.tsx) */
+/* the black the rest sits on. It is one long stretch to stop at the top of;
+   inside it the page scrolls freely. */
+#xp-root .pj-body {
+  position: relative;
+  background: #000;
+  scroll-snap-align: start;
+}
+/* the project's colour behind the first screen; it spreads out from the cover
+   as the case study opens (ProjectCase.tsx) */
 #xp-root .pj-case-bg {
   position: fixed;
   inset: 0;
@@ -601,6 +628,9 @@ html:has(#xp-root.pj-root) {
   padding-top: env(safe-area-inset-top, 0px);
   padding-inline: var(--xp-pad);
   background: linear-gradient(to bottom, var(--pj-paper, #f1f0f5) 68%, transparent);
+}
+#xp-root .pj-case[data-deep] > .pj-case-bar {
+  background: linear-gradient(to bottom, #000 68%, transparent);
 }
 #xp-root .pj-back {
   display: inline-flex;
@@ -642,6 +672,7 @@ html:has(#xp-root.pj-root) {
   height: calc(100svh - var(--pj-case-bar));
   min-height: 380px;
   padding-inline: var(--xp-pad);
+  scroll-snap-align: end;
 }
 #xp-root .pj-hero-stage {
   display: grid;
@@ -666,15 +697,8 @@ html:has(#xp-root.pj-root) {
   opacity: 0;
 }
 #xp-root .pj-hero-strip {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 12px 24px;
-  width: 100%;
-  max-width: max(var(--pj-hero-w), min(100%, var(--xp-measure)));
-  margin-inline: auto;
-  padding-bottom: clamp(12px, 2.4svh, 24px);
-  border-bottom: 1px solid var(--xp-line);
+  display: grid;
+  place-items: center;
 }
 #xp-root .pj-scroll {
   color: var(--xp-muted);
@@ -684,12 +708,22 @@ html:has(#xp-root.pj-root) {
   color: var(--pj-color);
   font-family: var(--xp-mono-face);
 }
-#xp-root .pj-hero-strip h1 {
-  margin-top: clamp(6px, 1.2svh, 12px);
-  font-size: clamp(28px, min(4.4vw, 6.4svh), 54px);
+/* the project's name, at the head of the black: big, as About me sets a
+   headline, with the chapter names beside it */
+#xp-root .pj-intro-head {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px 24px;
+  padding-bottom: clamp(14px, 2.6svh, 28px);
+  border-bottom: 1px solid var(--xp-line);
+}
+#xp-root .pj-intro-head h1 {
+  font-size: clamp(40px, min(8.4vw, 15svh), 128px);
   font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.032em;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
 }
 #xp-root .pj-hero-chapters {
   display: flex;
@@ -720,9 +754,12 @@ html:has(#xp-root.pj-root) {
   display: grid;
   grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
   gap: clamp(28px, 6vw, 96px);
+  align-content: center;
+  /* a whole screen of its own */
+  min-height: 100svh;
   max-width: calc(var(--xp-measure) + 2 * var(--xp-pad));
   margin-inline: auto;
-  padding: clamp(56px, 10vw, 132px) var(--xp-pad) clamp(52px, 9vw, 120px);
+  padding: calc(var(--pj-case-bar) + clamp(20px, 4svh, 48px)) var(--xp-pad) clamp(40px, 7svh, 96px);
 }
 #xp-root .pj-summary {
   font-size: clamp(22px, 3.1vw, 40px);
@@ -1112,12 +1149,8 @@ html:has(#xp-root.pj-root) {
   #xp-root .pj-short {
     display: inline;
   }
-  #xp-root .pj-case {
-    --pj-strip: clamp(132px, 24svh, 176px);
-  }
-  #xp-root .pj-hero-strip {
+  #xp-root .pj-intro-head {
     flex-direction: column;
-    justify-content: flex-end;
     align-items: flex-start;
   }
   #xp-root .pj-hero-chapters {

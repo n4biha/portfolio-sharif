@@ -5,7 +5,7 @@ import type { CSSProperties } from "react";
 import gsap from "gsap";
 import ExperienceBar from "@/components/experience/ExperienceBar";
 import { PROJECTS, PROJECT_GROUPS } from "@/lib/projectCases";
-import ProjectArt from "./ProjectArt";
+import ProjectArt, { isMatte } from "./ProjectArt";
 import ProjectCase from "./ProjectCase";
 import type { ProjectCaseHandle } from "./ProjectCase";
 
@@ -590,7 +590,7 @@ export default function ProjectsReel() {
               >
                 <span className="pj-card-tilt">
                   <span className="pj-card-face" />
-                  <span className="pj-card-art">
+                  <span className="pj-card-art" data-matte={isMatte(item.cover) || undefined}>
                     <ProjectArt art={item.cover} sizes="(max-width: 640px) 84vw, 74vw" eager decorative />
                   </span>
                   <span className="pj-card-shade" />

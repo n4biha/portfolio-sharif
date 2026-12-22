@@ -4,16 +4,18 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffec
 import type { CSSProperties } from "react";
 import gsap from "gsap";
 import type { Chapter, ProjectCase as Project } from "@/lib/projectCases";
-import ProjectArt, { ratioOf } from "./ProjectArt";
+import ProjectArt, { isMatte, ratioOf } from "./ProjectArt";
 
 /*
-  An open project: a page of its own, in the project's colour with near-black
-  words, that lies over the reel and scrolls.
+  An open project: a page of its own that lies over the reel and scrolls. It
+  comes in two chunks with nothing in between: one screen in the project's
+  colour, then black. One scroll goes from the first to the second.
 
-   1. The cover, fitted whole into the screen, with "Projects" (back) in the
-      margin above it and the chapter names along the bottom. The picture sits
-      straight on the page: the page is the card's colour.
-   2. A few lines on what the project is.
+   1. The cover, fitted whole into a screen of the card's own colour, with
+      "Projects" (back) in the margin above it. The picture sits straight on
+      the colour.
+   2. On black: the project's name, big, with the chapter names, and a few
+      lines on what it is.
    3. The chapters. On a wide screen they sit side by side and the section
       holds still while a normal scroll moves them sideways, then lets go and
       the page scrolls on. On a phone, and with reduced motion, the same
@@ -94,6 +96,7 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
   const rootRef = useRef<HTMLElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const faceRef = useRef<HTMLSpanElement>(null);
   const chaptersRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
@@ -194,6 +197,24 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
       });
     },
   }));
+
+  // ---------- the bar over the colour, and over the black ----------
+  // The bar stays at the top of the screen. Its words are near-black over the
+  // colour and light over the black, so mark the page once the black is under it.
+  useEffect(() => {
+    const root = rootRef.current;
+    const body = bodyRef.current;
+    if (!root || !body) return;
+    const mark = () => root.toggleAttribute("data-deep", root.scrollTop > body.offsetTop - 30);
+    root.addEventListener("scroll", mark, { passive: true });
+    const resize = new ResizeObserver(mark);
+    resize.observe(body);
+    mark();
+    return () => {
+      root.removeEventListener("scroll", mark);
+      resize.disconnect();
+    };
+  }, []);
 
   // ---------- the chapters, side by side ----------
   useEffect(() => {
@@ -302,18 +323,24 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
         <div className="pj-hero-stage">
           <div ref={heroRef} className="pj-hero-cover">
             <span ref={faceRef} className="pj-hero-face" />
-            <span className="pj-card-art">
+            <span className="pj-card-art" data-matte={isMatte(project.cover) || undefined}>
               <ProjectArt art={project.cover} sizes="100vw" eager />
             </span>
           </div>
         </div>
         <div className="pj-hero-strip" data-rest>
-          <div>
-            <p className="xp-mono pj-scroll">
-              Scroll <span aria-hidden="true">↓</span>
-            </p>
-            <h1 id="pj-case-title">{project.title}</h1>
-          </div>
+          <p className="xp-mono pj-scroll">
+            Scroll <span aria-hidden="true">↓</span>
+          </p>
+        </div>
+      </section>
+
+      {/* everything after the first screen, on black */}
+      <div ref={bodyRef} className="pj-body">
+      {/* its name, and what it is */}
+      <section className="pj-intro">
+        <div className="pj-intro-head">
+          <h1 id="pj-case-title">{project.title}</h1>
           <nav className="pj-hero-chapters" aria-label={`${project.title} chapters`}>
             {project.chapters.map((item, i) => (
               <button key={item.label} type="button" className="xp-mono" onClick={() => goToChapter(i)}>
@@ -322,10 +349,6 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
             ))}
           </nav>
         </div>
-      </section>
-
-      {/* what it is */}
-      <section className="pj-intro">
         <p className="pj-summary">{project.summary}</p>
         <dl className="pj-facts">
           <div>
@@ -435,7 +458,7 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
         )}
 
         <div className="pj-onward">
-          <button type="button" className="pj-next" onClick={() => onNext(next.id)}>
+          <button type="button" className="pj-next" onClick={() => onNext(next.id)} style={{ "--pj-color": next.color } as CSSProperties}>
             <span className="xp-mono">Next project</span>
             <strong>
               {next.title}
@@ -449,6 +472,7 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
           </button>
         </div>
       </section>
+      </div>
     </article>
   );
 });

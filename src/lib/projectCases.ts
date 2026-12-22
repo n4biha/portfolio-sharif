@@ -1,7 +1,8 @@
 /*
   The Projects page: seven projects in two groups, in the order of the reel.
 
-  Each project has a cover (a solid card colour with one picture set into it),
+  Each project has a cover (a solid card colour with one picture set into it;
+  a "matte" picture is a flat panel of artwork in a thin, even border of it),
   a three-part caption for the reel (name, one short line, a topic), and a case
   study that opens from the cover: a few chapters read side by side, then the
   outcomes and anything to open or watch.
@@ -11,10 +12,11 @@
   ProjectCase.tsx.
 */
 
-// What a cover or a chapter can show. "image" is a real screen; "phones" and
-// "speech" are small pictures built in the page (ProjectArt.tsx).
+// What a cover or a chapter can show. "image" is a real screen, or with
+// `matte` a piece of cover artwork; "phones" and "speech" are small pictures
+// built in the page (ProjectArt.tsx).
 export type Art =
-  | { kind: "image"; src: string; width: number; height: number; alt: string }
+  | { kind: "image"; src: string; width: number; height: number; alt: string; matte?: boolean }
   | { kind: "phones"; alt: string }
   | { kind: "speech"; alt: string };
 
@@ -55,6 +57,38 @@ export const PROJECT_GROUPS: { id: ProjectGroup; label: string; short: string }[
   { id: "product", label: "Product case studies", short: "Product" },
   { id: "technical", label: "Technical projects", short: "Technical" },
 ];
+
+// The ivory of the border round the three matted covers.
+const IVORY = "#F0ECE3";
+
+// The covers of the first three projects: one artifact on a light gradient,
+// from the Projects direction note. The real screens stay inside the cases.
+const ACCESSLENS_COVER: Art = {
+  kind: "image",
+  src: "/images/projects/accesslens-cover.jpg",
+  width: 1432,
+  height: 764,
+  matte: true,
+  alt: "A science assignment, Diffusion lab. The step \"Use your mouse to drag each molecule into the box\" is flagged as an accessibility barrier: no keyboard alternative.",
+};
+
+const MINDCLEAR_COVER: Art = {
+  kind: "image",
+  src: "/images/projects/mindclear-cover.jpg",
+  width: 1432,
+  height: 764,
+  matte: true,
+  alt: "A pilot research dashboard with sample data: a study engagement chart, and the pilot question \"Which activities did participants stick with?\"",
+};
+
+const FINETUNE_COVER: Art = {
+  kind: "image",
+  src: "/images/projects/finetune-cover.jpg",
+  width: 1432,
+  height: 764,
+  matte: true,
+  alt: "The FineTune Edit interests screen. One interest, Fall fashion, is enlarged with its Less, Keep and More options, and More is selected.",
+};
 
 const ACCESSLENS_SCREEN: Art = {
   kind: "image",
@@ -102,8 +136,8 @@ export const PROJECTS: ProjectCase[] = [
     topic: "AI · Accessibility",
     year: "2026",
     status: "Hackathon prototype",
-    color: "#D8D0F7",
-    cover: ACCESSLENS_SCREEN,
+    color: IVORY,
+    cover: ACCESSLENS_COVER,
     summary:
       "An AI accessibility auditor that helps educators find the hidden barriers in an assignment before students run into them.",
     chapters: [
@@ -152,8 +186,8 @@ export const PROJECTS: ProjectCase[] = [
     description: "Lets people tune their Pinterest recommendations.",
     topic: "Product Prototyping",
     status: "Concept prototype",
-    color: "#F1F0F5",
-    cover: FINETUNE_PHONES,
+    color: IVORY,
+    cover: FINETUNE_COVER,
     summary:
       "A concept for Pinterest: a more transparent, customizable way to shape your recommendations.",
     chapters: [
@@ -265,8 +299,8 @@ export const PROJECTS: ProjectCase[] = [
     topic: "Product Analytics",
     year: "2026",
     status: "Internship project",
-    color: "#F0E8DA",
-    cover: MINDCLEAR_SCREEN,
+    color: IVORY,
+    cover: MINDCLEAR_COVER,
     summary:
       "A redesign of the product development coordinator dashboard from my internship, with a new Interview Analytics section that turns AI-parsed interview transcripts into structured insights.",
     chapters: [
