@@ -6,12 +6,13 @@ import { MORE_EXPERIENCES } from "@/lib/experiences";
 import RichText from "./RichText";
 
 /*
-  "More experience": four title rows, each a real button. Pressing a row slides
-  its description open in a tinted panel directly underneath; pressing it again
+  "More experience": four rows, each a real button with the place in big
+  letters. On hover the name takes the row's colour and slides a little.
+  Pressing a row slides its description open underneath; pressing it again
   closes it, and opening another row closes the one that was open.
 
-  The row itself stays black. A closed panel is `inert`, so its text is skipped
-  by the keyboard and by screen readers until it is opened.
+  A closed description is `inert`, so its text is skipped by the keyboard and
+  by screen readers until it is opened.
 */
 export default function MoreExperience() {
   const [openId, setOpenId] = useState<string | null>(null);

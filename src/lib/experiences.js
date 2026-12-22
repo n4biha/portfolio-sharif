@@ -294,33 +294,9 @@ export const FEATURED_EXPERIENCES = [
   },
 ];
 
-// The "More experience" rows, in the order shown.
+// The "More experience" rows, in the order shown: newest first.
 /** @type {MoreExperience[]} */
 export const MORE_EXPERIENCES = [
-  {
-    id: "morton",
-    company: "Morton Lab @ USC",
-    role: "Computational Neuroscience Researcher",
-    date: "May – Aug 2024",
-    dateTime: "2024-05",
-    accent: "#c7d7ff",
-    description: [
-      "Used R to analyze RNA sequencing data and identify biological processes that could explain how changes in neurons affect movement.",
-    ],
-  },
-  {
-    id: "frontier",
-    company: "Frontier Technology Institute",
-    role: "Project Manager",
-    date: "Jun – Aug 2026",
-    dateTime: "2026-06",
-    accent: "#ffb89f",
-    description: [
-      "Managed ",
-      { strong: "20 concurrent data science research projects" },
-      " across health, economics, and sports. Set milestones and tracked progress so every team finished on time.",
-    ],
-  },
   {
     id: "berkeley",
     company: "UC Berkeley · DS Ed Podcast",
@@ -337,6 +313,19 @@ export const MORE_EXPERIENCES = [
     ],
   },
   {
+    id: "frontier",
+    company: "Frontier Technology Institute",
+    role: "Project Manager",
+    date: "Jun – Aug 2026",
+    dateTime: "2026-06",
+    accent: "#ffb89f",
+    description: [
+      "Managed ",
+      { strong: "20 concurrent data science research projects" },
+      " across health, economics, and sports. Set milestones and tracked progress so every team finished on time.",
+    ],
+  },
+  {
     id: "code-ninjas",
     company: "Code Ninjas",
     role: "Code Sensei",
@@ -349,6 +338,17 @@ export const MORE_EXPERIENCES = [
       " in coding and built a sign-in kiosk used by ",
       { strong: "50–75 parents a day" },
       ".",
+    ],
+  },
+  {
+    id: "morton",
+    company: "Morton Lab @ USC",
+    role: "Computational Neuroscience Researcher",
+    date: "May – Aug 2024",
+    dateTime: "2024-05",
+    accent: "#c7d7ff",
+    description: [
+      "Used R to analyze RNA sequencing data and identify biological processes that could explain how changes in neurons affect movement.",
     ],
   },
 ];

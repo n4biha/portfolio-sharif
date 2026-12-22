@@ -39,7 +39,24 @@ html:has(#xp-root) .site-load-screen {
      closing words so the blocks are evenly spaced */
   --xp-hero-foot: clamp(16px, min(3vw, 3.4svh), 34px);
   --xp-lower-head: calc(var(--xp-bar-height) + clamp(14px, 2.4vw, 30px));
-  --xp-section-gap: calc(var(--xp-hero-foot) + var(--xp-lower-head));
+  /* the first screen's own measures, named so the space left over around the
+     centred cards can be worked out (half of it sits under the cards) */
+  --xp-hero-head: clamp(0px, min(1.8vw, 2.4svh), 26px);
+  --xp-layout-top: clamp(4px, min(1vw, 1.4svh), 12px);
+  --xp-tabs-height: 36px;
+  --xp-preview-max: min(calc(64vw + 106px), 690px);
+  --xp-hero-spare: max(
+    0px,
+    calc(
+      (
+          100svh - var(--xp-bar-height) - var(--xp-hero-head) - var(--xp-hero-foot) - var(--xp-layout-top) -
+            var(--xp-tabs-height) - var(--xp-preview-max)
+        ) / 2
+    )
+  );
+  /* the gap above "More experience", reused above the closing words so the
+     two always match */
+  --xp-section-gap: calc(var(--xp-hero-foot) + var(--xp-hero-spare) + var(--xp-lower-head));
   /* on a big window the page's content stops growing at this width and sits
      in the middle, so the cards are not wall to wall */
   --xp-measure: 1200px;
@@ -147,7 +164,7 @@ html:has(#xp-root) .site-load-screen {
   flex-direction: column;
   min-height: 100svh;
   /* the gaps tighten a little on a short window, so the cards still fit on the first screen */
-  padding: calc(var(--xp-bar-height) + clamp(0px, min(1.8vw, 2.4svh), 26px)) var(--xp-pad) var(--xp-hero-foot);
+  padding: calc(var(--xp-bar-height) + var(--xp-hero-head)) var(--xp-pad) var(--xp-hero-foot);
 }
 /* second screen: More experience and the closing words */
 #xp-root .xp-lower {
@@ -185,7 +202,7 @@ html:has(#xp-root) .site-load-screen {
   justify-content: center;
   width: 100%;
   max-width: var(--xp-measure);
-  margin: clamp(4px, min(1vw, 1.4svh), 12px) auto 0;
+  margin: var(--xp-layout-top) auto 0;
 }
 /* one quiet line above the cards: the three roles on the left, the way down
    to the rest on the right. The cards are the main thing; this only steers. */
@@ -204,7 +221,7 @@ html:has(#xp-root) .site-load-screen {
   position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: var(--xp-tabs-height);
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -248,7 +265,7 @@ html:has(#xp-root) .site-load-screen {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  max-height: min(calc(64vw + 106px), 690px);
+  max-height: var(--xp-preview-max);
 }
 
 #xp-root .xp-stage {
@@ -559,31 +576,31 @@ html:has(#xp-root) .site-load-screen {
 }
 
 /* ---------- more experience ---------- */
+/* A plain list led by its type: a small label, then each place in big
+   letters with the role underneath and the dates on the right. */
 #xp-root .xp-other h2 {
-  font-size: clamp(27px, 4vw, 42px);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.055em;
+  color: var(--xp-muted);
+  font: 500 11px/1.45 var(--xp-mono-face);
+  letter-spacing: 0.105em;
+  text-transform: uppercase;
   scroll-margin-top: calc(var(--xp-bar-height) + 20px);
   outline: none;
 }
 #xp-root .xp-other-list {
-  margin-top: 20px;
+  margin-top: 16px;
   border-top: 1px solid var(--xp-line);
 }
 #xp-root .xp-other-item {
   border-bottom: 1px solid var(--xp-line);
-  background: var(--xp-bg);
   color: var(--xp-light);
 }
 #xp-root .xp-other-trigger {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px 14px;
+  align-items: baseline;
+  gap: 6px 18px;
   width: 100%;
-  min-height: 52px;
-  padding: 12px 15px;
+  padding: clamp(15px, 2vw, 20px) 0;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -591,27 +608,30 @@ html:has(#xp-root) .site-load-screen {
   text-align: left;
   font: inherit;
   cursor: pointer;
-  transition: background-color 170ms ease;
 }
 #xp-root .xp-other-trigger:focus-visible {
   outline-color: var(--xp-detail);
-  outline-offset: -2px;
-}
-#xp-root .xp-other-trigger[aria-expanded="false"]:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--xp-detail) 10%, var(--xp-bg));
-}
-#xp-root .xp-other-trigger:is(:hover, :focus-visible) .xp-other-label strong {
-  color: var(--xp-detail);
+  outline-offset: 4px;
 }
 #xp-root .xp-other-label {
   display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
-  gap: 3px 14px;
-  align-items: center;
+  gap: 6px;
 }
 #xp-root .xp-other-label strong {
-  font-size: 15px;
+  font-size: clamp(21px, 2.5vw, 30px);
   font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  transition: color 250ms ease, transform 350ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* the one bright touch: on hover the name takes the row's own colour and
+   slides a little to the right; an open row keeps the colour */
+#xp-root .xp-other-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) .xp-other-label strong {
+  color: var(--xp-detail);
+}
+#xp-root .xp-other-trigger:is(:hover, :focus-visible) .xp-other-label strong {
+  transform: translateX(8px);
 }
 #xp-root .xp-other-label span {
   font-size: 13px;
@@ -619,19 +639,14 @@ html:has(#xp-root) .site-load-screen {
 #xp-root .xp-other-list :is(.xp-other-label span, time) {
   color: var(--xp-muted);
 }
-/* every date gets the width of the longest one ("Feb 2026 – Present", 18
-   letters and their spacing), so the roles in the middle start on one line */
 #xp-root .xp-other-list time {
-  min-width: calc(18ch + 1.9em);
-  text-align: right;
+  white-space: nowrap;
 }
-/* only the description opens: a tinted panel flush under its row */
+/* only the description opens, as plain words under the row */
 #xp-root .xp-other-panel {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  background: color-mix(in srgb, var(--xp-detail) 23%, #101014);
-  box-shadow: inset 2px 0 0 var(--xp-detail);
   transition: grid-template-rows 250ms cubic-bezier(0.2, 0.7, 0.25, 1), opacity 170ms ease;
 }
 #xp-root .xp-other-trigger[aria-expanded="true"] + .xp-other-panel {
@@ -643,11 +658,15 @@ html:has(#xp-root) .site-load-screen {
   overflow: hidden;
 }
 #xp-root .xp-other-detail p {
-  max-width: 70ch;
-  padding: 12px 15px 14px;
+  max-width: 62ch;
+  padding: 14px 0 20px;
+  color: #dad9e0;
+  font-size: 15px;
+  line-height: 1.5;
 }
 #xp-root .xp-other-detail strong {
-  font-weight: 700;
+  color: var(--xp-detail);
+  font-weight: 600;
 }
 
 /* ---------- closing words and credits ---------- */
@@ -679,14 +698,14 @@ html:has(#xp-root) .site-load-screen {
   #xp-root .xp-copy {
     padding: clamp(14px, 3vw, 23px);
   }
-  #xp-root .xp-other-label {
-    grid-template-columns: 1fr;
-  }
 }
 @media (max-width: 470px) {
   /* on a phone the link down is just "More", so the line stays one line */
   #xp-root .xp-rail-long {
     display: none;
+  }
+  #xp-root {
+    --xp-hero-spare: 0px;
   }
   #xp-root .xp-preview {
     max-height: none;
@@ -710,20 +729,16 @@ html:has(#xp-root) .site-load-screen {
   #xp-root .xp-backs i:nth-child(2) {
     inset-inline: 12px;
   }
+  /* on a phone the dates go under the role */
   #xp-root .xp-other-trigger {
     grid-template-columns: 1fr;
-    gap: 4px;
-  }
-  #xp-root .xp-other-list time {
-    grid-column: 1;
-    grid-row: 2;
-    text-align: left;
+    gap: 8px;
   }
 }
 @media (pointer: coarse) {
   /* room for a finger */
-  #xp-root .xp-timeline :is(button, .xp-rail-link) {
-    min-height: 44px;
+  #xp-root {
+    --xp-tabs-height: 44px;
   }
   #xp-root .xp-timeline button::after {
     bottom: 11px;
@@ -743,8 +758,11 @@ html:has(#xp-root) .site-load-screen {
   #xp-root .xp-close {
     transition: none;
   }
-  #xp-root :is(.xp-backs i, .xp-other-trigger, .xp-other-panel) {
+  #xp-root :is(.xp-backs i, .xp-other-panel, .xp-other-label strong) {
     transition: none;
+  }
+  #xp-root .xp-other-trigger:is(:hover, :focus-visible) .xp-other-label strong {
+    transform: none;
   }
   #xp-root .xp-timeline :is(button, .xp-rail-link),
   #xp-root .xp-timeline button::after {
