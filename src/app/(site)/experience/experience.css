@@ -531,13 +531,14 @@ html:has(#xp-root) .site-load-screen {
   border-left: 1px solid #99b6e1;
 }
 
-/* Dabble: one made picture (the wordmark, two app screens and a three-step
-   caption) shown whole. The picture runs from near-white at its top to cool
-   grey at its bottom; the card and the space around the picture do the same,
-   so the whole card reads as one colour and no edge shows around the picture. */
-#xp-root #xp-card-dabble,
+/* Dabble: a soft purple face, and a frosted white panel like IBM’s holding one
+   made picture (the wordmark, two app screens and a three-step caption). The
+   picture has no background of its own, so the panel shows through around it. */
 #xp-root .xp-art-dabble {
-  background: linear-gradient(to bottom, #f9f9fb 12%, #ebecf0 88%);
+  background:
+    radial-gradient(ellipse at 0 0, #fefdff, transparent 70%),
+    linear-gradient(150deg, #f6f1ff, #dccefb);
+  border: 1px solid #b7a0ea;
 }
 #xp-root .xp-art-dabble > .xp-validation {
   inset: 0;

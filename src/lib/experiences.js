@@ -289,10 +289,10 @@ export const FEATURED_EXPERIENCES = [
     description: [
       "Recruited pilot testers for early app validation, and worked on data analysis and feature development for an iOS app for women experiencing cognitive challenges due to menopause.",
     ],
-    // cool grey, the colour of the picture’s own background: the card’s edge in the
-    // stack and its line under the role (the face itself is set in experience.css)
-    color: "#f1f2f5",
-    // the picture is public/images/experience/dabble-product-validation.jpg;
+    // soft purple, as light and as strong as IBM’s blue: the card’s face, its edge
+    // in the stack and its line under the role
+    color: "#c9b2ff",
+    // the picture is public/images/experience/dabble-product-validation.png;
     // `alt` describes it for people who cannot see it
     art: {
       kind: "dabble",
@@ -362,4 +362,4 @@ export const MORE_EXPERIENCES = [
 
 // The closing paragraph under the list.
 export const EXPERIENCE_CLOSING =
-  "I build and evaluate AI products around how people actually make decisions. I listen to users, test fast, and turn what I learn into what gets built next.";
+  "I build and evaluate software and products around human decision-making systems. I listen to users, test/iterate fast, and turn what I learn into what gets built next.";

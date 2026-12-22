@@ -132,7 +132,7 @@ function CardArt({ role }: { role: FeaturedExperience }) {
     <figure className="xp-art xp-art-dabble">
       <Image
         className="xp-validation"
-        src="/images/experience/dabble-product-validation.jpg"
+        src="/images/experience/dabble-product-validation.png"
         width={920}
         height={674}
         sizes="(max-width: 470px) 90vw, 50vw"
