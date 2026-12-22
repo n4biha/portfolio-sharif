@@ -6,11 +6,13 @@ import { MORE_EXPERIENCES } from "@/lib/experiences";
 import RichText from "./RichText";
 
 /*
-  "More experience": four rows, each a real button with the place in big
-  letters. On hover the name takes the row's colour and slides a little, and
-  the other rows fade back.
-  Pressing a row slides its description open underneath; pressing it again
-  closes it, and opening another row closes the one that was open.
+  "More experience": four rows, each a real button with the role in big
+  letters and the place underneath. On hover the whole row fills with its own colour, like a
+  highlighter, and the words turn dark; the colour fades out slowly once the
+  pointer moves on, so a sweep down the list leaves a soft trail.
+  Pressing a row slides its description open underneath, inside the colour;
+  pressing it again closes it, and opening another row closes the one that
+  was open.
 
   A closed description is `inert`, so its text is skipped by the keyboard and
   by screen readers until it is opened.
@@ -41,8 +43,8 @@ export default function MoreExperience() {
                 onClick={() => setOpenId(open ? null : item.id)}
               >
                 <span className="xp-other-label">
-                  <strong>{item.company}</strong>
-                  <span>{item.role}</span>
+                  <strong>{item.role}</strong>
+                  <span>{item.company}</span>
                 </span>
                 <time className="xp-mono" dateTime={item.dateTime}>
                   {item.date}
