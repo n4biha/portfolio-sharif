@@ -2,9 +2,9 @@
 
 /*
   The Contact screen: opens over the home page from the "Contact" link, on the
-  same pure black as About me. A bold line, then one row for each way to reach
-  Nabiha, set like the home page's own links: small capitals between thin
-  rules, a word that rolls to its colour on hover, and an arrow.
+  same pure black as About me. One row for each way to reach Nabiha, set like
+  the home page's own links: small capitals between thin rules, a word that
+  rolls to its colour on hover, and an arrow.
 
   The rows come from contactLinks.ts. Opening and closing share About me's
   styles and timing (home.css, closeSmoothly.ts).
@@ -12,7 +12,7 @@
 
 import type { CSSProperties, RefObject, SyntheticEvent } from "react";
 import { closeSmoothly } from "./closeSmoothly";
-import { CONTACT_INTRO, CONTACT_LINKS } from "./contactLinks";
+import { CONTACT_LINKS } from "./contactLinks";
 
 // How long the words take to drop away before the black thins out.
 const LEAVE_MS = 280;
@@ -45,11 +45,6 @@ export default function ContactPanel({ ref }: { ref: RefObject<HTMLDialogElement
       </header>
 
       <div className="nb-contact-body">
-        <div className="nb-contact-words">
-          <h3>{CONTACT_INTRO.title}</h3>
-          <p>{CONTACT_INTRO.text}</p>
-        </div>
-
         <ul className="nb-contact-list">
           {CONTACT_LINKS.map((link, index) => {
             const web = link.href.startsWith("http");

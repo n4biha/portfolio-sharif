@@ -11,11 +11,6 @@
 
 export type ContactLink = { label: string; handle: string; href: string; color: string };
 
-export const CONTACT_INTRO = {
-  title: "Say hi.",
-  text: "I’d love to hear from you.",
-};
-
 export const CONTACT_LINKS: ContactLink[] = [
   { label: "Email", handle: "nabihasharif@berkeley.edu", href: "mailto:nabihasharif@berkeley.edu", color: "var(--nb-mint)" },
   { label: "LinkedIn", handle: "in/nabihasharif", href: "https://www.linkedin.com/in/nabihasharif/", color: "var(--nb-apricot)" },
