@@ -583,11 +583,13 @@ html:has(#xp-root.pj-root) {
   --pj-case-bar: calc(58px + env(safe-area-inset-top, 0px));
   /* the strip under the big cover: the name and the chapter names */
   --pj-strip: clamp(96px, 16svh, 142px);
-  /* the big cover: as large as fits whole between the bar and the strip */
+  /* The big cover: a little larger than fits between the bar and the strip.
+     Its ivory margin is the colour of the page, so that margin can run under
+     the bar, the strip and the side padding, and only the picture has to fit. */
   --pj-hero-w: min(
-    100vw - 2 * var(--xp-pad),
-    (100svh - var(--pj-case-bar) - var(--pj-strip) - 8px) * 1.709,
-    1500px
+    (100vw - 2 * var(--xp-pad)) * 1.08,
+    (100svh - var(--pj-case-bar) - var(--pj-strip) - 8px) * 1.709 * 1.1,
+    1640px
   );
   position: fixed;
   inset: 0;
@@ -669,9 +671,14 @@ html:has(#xp-root.pj-root) {
   height: calc(100svh - var(--pj-case-bar));
   min-height: 380px;
   padding-inline: var(--xp-pad);
+  /* the cover's margin may reach past the sides of a narrow screen */
+  overflow-x: clip;
 }
 #xp-root .pj-hero-stage {
   display: grid;
+  /* one cell exactly the size of the stage, so the cover, which is a little
+     larger, spills evenly over every side of it */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   min-height: 0;
 }
@@ -698,7 +705,9 @@ html:has(#xp-root.pj-root) {
   align-items: flex-end;
   gap: 12px 24px;
   width: 100%;
-  max-width: max(var(--pj-hero-w), min(100%, var(--xp-measure)));
+  /* as wide as the picture in the cover (the cover less its margin), or the
+     text below it, whichever is wider */
+  max-width: max(var(--pj-hero-w) * 0.908, min(100%, var(--xp-measure)));
   margin-inline: auto;
   padding-bottom: clamp(12px, 2.4svh, 24px);
   border-bottom: 1px solid var(--xp-line);
