@@ -7,7 +7,8 @@ import RichText from "./RichText";
 
 /*
   "More experience": four rows, each a real button with the place in big
-  letters. On hover the name takes the row's colour and slides a little.
+  letters. On hover the name takes the row's colour and slides a little, and
+  the other rows fade back.
   Pressing a row slides its description open underneath; pressing it again
   closes it, and opening another row closes the one that was open.
 

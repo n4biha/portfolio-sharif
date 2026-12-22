@@ -593,6 +593,19 @@ html:has(#xp-root) .site-load-screen {
 #xp-root .xp-other-item {
   border-bottom: 1px solid var(--xp-line);
   color: var(--xp-light);
+  transition: opacity 300ms ease;
+}
+/* while one row is pointed at (or reached with the keyboard) the others fade
+   back, so that one stands out; a row that is open stays bright to be read */
+#xp-root .xp-other-list:has(.xp-other-trigger:focus-visible)
+  .xp-other-item:not(:has(.xp-other-trigger:is(:focus-visible, [aria-expanded="true"]))) {
+  opacity: 0.32;
+}
+@media (hover: hover) {
+  #xp-root .xp-other-list:has(.xp-other-trigger:hover)
+    .xp-other-item:not(:has(.xp-other-trigger:is(:hover, :focus-visible, [aria-expanded="true"]))) {
+    opacity: 0.32;
+  }
 }
 #xp-root .xp-other-trigger {
   display: grid;
@@ -758,7 +771,7 @@ html:has(#xp-root) .site-load-screen {
   #xp-root .xp-close {
     transition: none;
   }
-  #xp-root :is(.xp-backs i, .xp-other-panel, .xp-other-label strong) {
+  #xp-root :is(.xp-backs i, .xp-other-item, .xp-other-panel, .xp-other-label strong) {
     transition: none;
   }
   #xp-root .xp-other-trigger:is(:hover, :focus-visible) .xp-other-label strong {
