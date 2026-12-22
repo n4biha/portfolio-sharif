@@ -289,8 +289,9 @@ export const FEATURED_EXPERIENCES = [
     description: [
       "Recruited pilot testers for early app validation, and worked on data analysis and feature development for an iOS app for women experiencing cognitive challenges due to menopause.",
     ],
-    // buttercream: the card’s face, its edge in the stack and its line under the role
-    color: "#f7d89a",
+    // cool grey, the colour of the picture’s own background: the card’s edge in the
+    // stack and its line under the role (the face itself is set in experience.css)
+    color: "#f1f2f5",
     // the picture is public/images/experience/dabble-product-validation.jpg;
     // `alt` describes it for people who cannot see it
     art: {
