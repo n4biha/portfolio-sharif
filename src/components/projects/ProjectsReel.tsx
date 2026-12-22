@@ -17,13 +17,16 @@ import type { ProjectCaseHandle } from "./ProjectCase";
   the last. `paint` reads it and places every cover, so the wheel, a swipe, the
   arrows, the keyboard and a click all just move that number:
 
-   - the cover in the middle is full size; its neighbours are narrow slices of
-     their own colour on either side, and the rest wait off screen;
+   - the cover in the middle faces the screen; its neighbours stand to either
+     side, turned away and further back, in shadow, and the rest wait off screen;
    - the name, line and topic under the covers fade while the reel is between
      two covers and come back once the next one settles.
 
   The page is one screen tall, so scrolling up and down has nowhere else to go:
-  it moves the covers sideways.
+  it moves the covers sideways, one cover per push of the wheel.
+
+  The middle cover is a thick card: it leans toward the mouse, a highlight
+  follows the mouse across its face, and its picture lifts off it a little.
 
   OPENING. Pressing the middle cover opens its case study (ProjectCase.tsx).
   The cover grows from exactly where it sits in the reel until it fits the
@@ -38,23 +41,41 @@ import type { ProjectCaseHandle } from "./ProjectCase";
 const LAST = PROJECTS.length - 1;
 // width over height of every cover, in the reel and open
 const RATIO = 1.709;
-// The pace of the reel, as on the Experience cards: a wheel moves the covers by
-// its distance over WHEEL_TRAVEL (never more than WHEEL_MAX_STEP of a cover per
-// event), they ease after it over FOLLOW seconds, and once it goes quiet they
-// come to rest on a whole cover over SETTLE seconds.
-const WHEEL_TRAVEL = 260;
-const WHEEL_MAX_STEP = 0.5;
-const WHEEL_COMMIT = 0.3;
-const FOLLOW_SECONDS = 0.5;
-const SETTLE_SECONDS = 0.75;
-const CHOOSE_SECONDS = 0.85;
+
+// THE PACE OF THE REEL. The covers do not jump to where they are sent: they
+// are pulled there by a spring with no bounce, so they pick up speed and lose
+// it gently however the reel is moved. SPRING is how stiff it is (higher is
+// quicker); at 6.5 a cover takes about a second to come to rest.
+const SPRING = 6.5;
+// A wheel moves the covers by its distance over WHEEL_TRAVEL, never more than
+// WHEEL_MAX_STEP of a cover per event, and one push of the wheel (with the
+// glide a trackpad adds after it) carries the reel one cover at most. A fresh
+// push can take the next cover once the last is GESTURE_HOLD ms old.
+const WHEEL_TRAVEL = 380;
+const WHEEL_MAX_STEP = 0.35;
+const WHEEL_COMMIT = 0.18;
+const WHEEL_QUIET = 140;
+const GESTURE_HOLD = 380;
+// a held arrow key moves one cover per this many ms
+const KEY_REPEAT = 300;
+
+// THE DEPTH OF THE REEL, as shares of the middle cover's width. A neighbour
+// sits SIDE_SHIFT to one side and SIDE_DEPTH further back, turned SIDE_TURN
+// degrees; each cover beyond it is STACK_SHIFT and STACK_DEPTH further again.
+const SIDE_SHIFT = 1.085;
+const SIDE_DEPTH = 0.3;
+const SIDE_TURN = 36;
+const STACK_SHIFT = 0.34;
+const STACK_DEPTH = 0.16;
+// how far the middle cover leans toward the mouse, in degrees
+const LEAN_SIDE = 7;
+const LEAN_TALL = 5;
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
-const mix = (from: number, to: number, t: number) => from + (to - from) * t;
 const cssVar = (name: string, value: string) => ({ [name]: value }) as CSSProperties;
 const indexOfId = (id: string) => PROJECTS.findIndex((project) => project.id === id);
 
-type ReelApi = { choose: (index: number, seconds?: number) => void; step: (by: number) => void };
+type ReelApi = { choose: (index: number, instant?: boolean) => void; step: (by: number) => void };
 
 function Arrow({ flip = false }: { flip?: boolean }) {
   return (
@@ -96,47 +117,51 @@ export default function ProjectsReel() {
     const stage = stageRef.current;
     if (!reel || !stage) return;
 
+    const cards = cardRefs.current;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const playhead = { pos: 0 };
+    // where the reel is, how fast it is moving (covers per second), and where
+    // it is being pulled to
+    const playhead = { pos: 0, speed: 0 };
     let target = 0;
     let shown = 0;
+    let running = false;
     let settleTimer: number | undefined;
-    let gestureTimer: number | undefined;
-    let inGesture = false;
-    // the full cover, a neighbour's slice, and the gap between covers
-    let size = { w: 0, h: 0, sideW: 0, sideH: 0, gap: 0 };
+    // the cover leaning toward the mouse, if one is
+    let leaning: HTMLElement | null = null;
+    // the middle cover's width
+    let w = 0;
 
     const paint = () => {
-      const { w, h, sideW, sideH, gap } = size;
       const pos = playhead.pos;
-      cardRefs.current.forEach((card, index) => {
+      cards.forEach((card, index) => {
         if (!card) return;
         const away = index - pos;
         const distance = Math.abs(away);
+        const side = Math.sign(away);
+        // how far this cover has turned into a neighbour, eased at both ends
         const t = Math.min(distance, 1);
-        const width = mix(w, sideW, t);
-        const height = mix(h, sideH, t);
-        const x = Math.sign(away) * (t * (w / 2 + gap + sideW / 2) + Math.max(distance - 1, 0) * (sideW + gap));
-        card.style.width = `${width}px`;
-        card.style.height = `${height}px`;
-        card.style.transform = `translate3d(${x - width / 2}px, ${-height / 2}px, 0)`;
-        card.style.visibility = distance > 3.4 ? "hidden" : "visible";
+        const turned = t * t * (3 - 2 * t);
+        const beyond = Math.max(distance - 1, 0);
+        const x = side * w * (t * SIDE_SHIFT + beyond * STACK_SHIFT);
+        const z = -w * (turned * SIDE_DEPTH + beyond * STACK_DEPTH);
+        card.style.transform = `translate3d(${x.toFixed(2)}px, 0, ${z.toFixed(2)}px) rotateY(${(-side * turned * SIDE_TURN).toFixed(3)}deg)`;
+        card.style.setProperty("--pj-dim", Math.min(0.8, turned * 0.46 + beyond * 0.22).toFixed(3));
+        card.style.zIndex = String(50 - Math.round(distance * 10));
+        card.style.visibility = distance > 3.2 ? "hidden" : "visible";
       });
       const caption = captionRef.current;
       if (caption) {
         const between = Math.abs(pos - Math.round(pos));
         caption.style.opacity = String(clamp(1 - between * 3.2, 0, 1));
-        caption.style.transform = `translate3d(0, ${between * 16}px, 0)`;
+        caption.style.transform = `translate3d(0, ${(between * 14).toFixed(2)}px, 0)`;
       }
     };
 
     const measure = () => {
       const room = stage.clientWidth;
       const tall = stage.clientHeight;
-      const w = Math.max(150, Math.min(room * (room < 640 ? 0.8 : 0.6), tall * RATIO, 1000));
-      const h = w / RATIO;
-      size = { w, h, sideW: w * 0.27, sideH: h * 0.62, gap: Math.max(10, w * 0.035) };
-      stage.style.setProperty("--pj-w", `${w}px`);
+      w = Math.max(150, Math.min(room * (room < 640 ? 0.84 : 0.7), tall * RATIO, 1180));
+      reel.style.setProperty("--pj-w", `${w.toFixed(1)}px`);
       paint();
     };
 
@@ -147,25 +172,57 @@ export default function ProjectsReel() {
       if (nearest !== shown) {
         shown = nearest;
         setActive(nearest);
+        relax();
       }
     };
 
-    const seek = (pos: number, seconds: number) => {
-      target = clamp(pos, 0, LAST);
-      if (reduce.matches || seconds === 0) {
-        gsap.killTweensOf(playhead);
+    // One frame of the spring: pull the reel toward `target`, with no bounce.
+    const tick = (_time: number, deltaMs: number) => {
+      const dt = Math.min(deltaMs, 50) / 1000;
+      const from = playhead.pos - target;
+      const pull = (playhead.speed + SPRING * from) * dt;
+      const fade = Math.exp(-SPRING * dt);
+      playhead.pos = target + (from + pull) * fade;
+      playhead.speed = (playhead.speed - SPRING * pull) * fade;
+      if (Math.abs(playhead.pos - target) < 0.0006 && Math.abs(playhead.speed) < 0.004) {
         playhead.pos = target;
+        playhead.speed = 0;
+        stop();
+      }
+      update();
+    };
+    const stop = () => {
+      if (!running) return;
+      running = false;
+      gsap.ticker.remove(tick);
+    };
+
+    // Send the reel to a place. It glides there, unless `instant`.
+    const seek = (pos: number, instant = false) => {
+      target = clamp(pos, 0, LAST);
+      if (reduce.matches || instant) {
+        stop();
+        playhead.pos = target;
+        playhead.speed = 0;
         update();
         return;
       }
-      gsap.to(playhead, { pos: target, duration: seconds, ease: "power3.out", overwrite: true, onUpdate: update });
+      if (!running) {
+        running = true;
+        gsap.ticker.add(tick);
+      }
     };
 
-    const choose = (index: number, seconds = CHOOSE_SECONDS) => {
+    const choose = (index: number, instant = false) => {
       window.clearTimeout(settleTimer);
-      seek(index, seconds);
+      relax();
+      seek(index, instant);
     };
     apiRef.current = { choose, step: (by) => choose(Math.round(target) + by) };
+
+    // ---- the wheel ----
+    // one push of the wheel, with whatever glide follows it
+    let gesture = { from: 0, began: 0, last: 0, size: 0, way: 0 };
 
     const onWheel = (event: WheelEvent) => {
       if (!event.cancelable || event.ctrlKey) return; // leave pinch-zoom alone
@@ -175,22 +232,34 @@ export default function ProjectsReel() {
       const delta = (Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX) * unit;
       if (!delta) return;
 
+      const now = event.timeStamp;
+      const size = Math.abs(delta);
+      const way = Math.sign(delta);
+      // A new push: the wheel had gone quiet, or turned round, or (once the
+      // last push is old enough) it is plainly being pushed again: stronger
+      // than the glide had faded to, or a mouse wheel's even clicks.
+      const again = size > gesture.size * 1.35 + 3 || (size >= 50 && size === gesture.size);
+      if (now - gesture.last > WHEEL_QUIET || way !== gesture.way || (now - gesture.began > GESTURE_HOLD && again)) {
+        gesture = { from: clamp(Math.round(target), 0, LAST), began: now, last: now, size, way };
+      }
+      gesture.last = now;
+      gesture.size = size;
+
+      window.clearTimeout(settleTimer);
+      relax();
+
       if (reduce.matches) {
-        // one cover per gesture; the rest of the gesture is swallowed
-        window.clearTimeout(gestureTimer);
-        gestureTimer = window.setTimeout(() => (inGesture = false), 160);
-        if (inGesture) return;
-        inGesture = true;
-        seek(Math.round(target) + Math.sign(delta), 0);
+        // one cover per push, at once
+        seek(gesture.from + way, true);
         return;
       }
 
-      window.clearTimeout(settleTimer);
-      seek(target + clamp(delta / WHEEL_TRAVEL, -WHEEL_MAX_STEP, WHEEL_MAX_STEP), FOLLOW_SECONDS);
+      const next = target + clamp(delta / WHEEL_TRAVEL, -WHEEL_MAX_STEP, WHEEL_MAX_STEP);
+      seek(clamp(next, gesture.from - 1, gesture.from + 1));
       // Once the wheel goes quiet, come to rest on a whole cover: the next one
       // the way the wheel was going, unless it had barely left the last.
-      const rest = delta > 0 ? Math.ceil(target - WHEEL_COMMIT) : Math.floor(target + WHEEL_COMMIT);
-      settleTimer = window.setTimeout(() => seek(rest, SETTLE_SECONDS), 135);
+      const rest = way > 0 ? Math.ceil(target - WHEEL_COMMIT) : Math.floor(target + WHEEL_COMMIT);
+      settleTimer = window.setTimeout(() => seek(rest), WHEEL_QUIET);
     };
 
     // ---- swiping sideways ----
@@ -221,7 +290,7 @@ export default function ProjectsReel() {
         }
         swipe.taken = true;
         window.clearTimeout(settleTimer);
-        gsap.killTweensOf(playhead);
+        stop();
       }
       if (event.cancelable) event.preventDefault();
       const elapsed = Math.max(1, event.timeStamp - swipe.at);
@@ -230,34 +299,87 @@ export default function ProjectsReel() {
       swipe.at = event.timeStamp;
       swipe.moved = dx;
       if (reduce.matches) return; // the cover swaps when the finger lifts
-      target = clamp(swipe.from + clamp(dx / (size.w * 0.7), -1, 1), 0, LAST);
+      // the cover stays under the finger
+      target = clamp(swipe.from + clamp(dx / (w * 0.7), -1, 1), 0, LAST);
       playhead.pos = target;
+      playhead.speed = 0;
       update();
     };
 
     // The finger lifts: a flick, or a pull past a fifth of the way, takes the
-    // next cover; anything less puts this one back.
+    // next cover; anything less puts this one back. The cover carries on at
+    // the finger's own speed, so the hand-over is not felt.
     function endSwipe(event?: TouchEvent) {
       const done = swipe;
       swipe = null;
       if (!done?.taken) return;
       const speed = !event || event.timeStamp - done.at > 90 ? 0 : done.speed;
-      const pull = done.moved / (size.w * 0.7);
+      const pull = done.moved / (w * 0.7);
       let by = 0;
       if (event && event.type !== "touchcancel") {
         if (Math.abs(speed) > 0.3) by = Math.sign(speed) === Math.sign(pull) ? Math.sign(pull) : 0;
         else if (Math.abs(pull) > 0.2) by = Math.sign(pull);
       }
-      seek(done.from + by, 0.5);
+      playhead.speed = clamp((speed * 1000) / (w * 0.7), -6, 6);
+      seek(done.from + by);
     }
 
-    const onReduceChange = () => choose(Math.round(target), 0);
+    // ---- the middle cover leans toward the mouse ----
+    function relax() {
+      const card = leaning;
+      if (!card) return;
+      leaning = null;
+      delete card.dataset.lean;
+      const tilt = card.querySelector<HTMLElement>(".pj-card-tilt");
+      if (tilt) gsap.to(tilt, { rotationX: 0, rotationY: 0, duration: 0.5, ease: "power3.out", overwrite: true });
+    }
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse" || reduce.matches) return;
+      const card = cards[shown];
+      // only a cover at rest in the middle leans
+      if (!card || running || event.buttons) {
+        relax();
+        return;
+      }
+      const box = card.getBoundingClientRect();
+      const x = (event.clientX - box.left) / box.width;
+      const y = (event.clientY - box.top) / box.height;
+      if (x < 0 || x > 1 || y < 0 || y > 1) {
+        relax();
+        return;
+      }
+      if (leaning !== card) {
+        relax();
+        leaning = card;
+        card.dataset.lean = "true";
+      }
+      card.style.setProperty("--pj-mx", `${(x * 100).toFixed(1)}%`);
+      card.style.setProperty("--pj-my", `${(y * 100).toFixed(1)}%`);
+      const tilt = card.querySelector<HTMLElement>(".pj-card-tilt");
+      if (tilt) {
+        gsap.to(tilt, {
+          rotationY: (x - 0.5) * 2 * LEAN_SIDE,
+          rotationX: (0.5 - y) * 2 * LEAN_TALL,
+          duration: 0.7,
+          ease: "power3.out",
+          overwrite: true,
+        });
+      }
+    };
+    // pressed, the cover sits flat again, so its case study grows from a flat card
+    const onPointerDown = () => relax();
+
+    const onReduceChange = () => choose(Math.round(target), true);
 
     reel.addEventListener("wheel", onWheel, { passive: false });
     stage.addEventListener("touchstart", onTouchStart, { passive: true });
     stage.addEventListener("touchmove", onTouchMove, { passive: false });
     stage.addEventListener("touchend", endSwipe);
     stage.addEventListener("touchcancel", endSwipe);
+    stage.addEventListener("pointermove", onPointerMove);
+    stage.addEventListener("pointerleave", relax);
+    stage.addEventListener("pointerdown", onPointerDown);
     reduce.addEventListener("change", onReduceChange);
     const resize = new ResizeObserver(measure);
     resize.observe(stage);
@@ -270,11 +392,17 @@ export default function ProjectsReel() {
       stage.removeEventListener("touchmove", onTouchMove);
       stage.removeEventListener("touchend", endSwipe);
       stage.removeEventListener("touchcancel", endSwipe);
+      stage.removeEventListener("pointermove", onPointerMove);
+      stage.removeEventListener("pointerleave", relax);
+      stage.removeEventListener("pointerdown", onPointerDown);
       reduce.removeEventListener("change", onReduceChange);
       resize.disconnect();
       window.clearTimeout(settleTimer);
-      window.clearTimeout(gestureTimer);
-      gsap.killTweensOf(playhead);
+      stop();
+      cards.forEach((card) => {
+        const tilt = card?.querySelector(".pj-card-tilt");
+        if (tilt) gsap.killTweensOf(tilt);
+      });
       apiRef.current = { choose: () => {}, step: () => {} };
     };
   }, []);
@@ -294,7 +422,7 @@ export default function ProjectsReel() {
     const project = PROJECTS[index];
     if (!project || openRef.current) return;
     // rest the reel on this cover first, so the case study grows from a still one
-    apiRef.current.choose(index, 0);
+    apiRef.current.choose(index, true);
     setCoverBack(false);
     setOpen({ id: project.id, origin: cardRefs.current[index]?.getBoundingClientRect() ?? null });
     window.history.pushState(null, "", `#${project.id}`);
@@ -318,7 +446,7 @@ export default function ProjectsReel() {
   const showProject = useCallback((id: string) => {
     const index = indexOfId(id);
     if (index < 0) return;
-    apiRef.current.choose(index, 0);
+    apiRef.current.choose(index, true);
     setCoverBack(false);
     setOpen({ id, origin: null });
     window.history.replaceState(null, "", `#${id}`);
@@ -345,7 +473,7 @@ export default function ProjectsReel() {
       }
       if (openRef.current === id) return;
       if (!arriving) pushedRef.current = false;
-      apiRef.current.choose(index, 0);
+      apiRef.current.choose(index, true);
       setCoverBack(false);
       setOpen({ id, origin: null });
     };
@@ -356,6 +484,7 @@ export default function ProjectsReel() {
   }, []);
 
   useEffect(() => {
+    let lastKey = 0;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
       if (openRef.current) {
@@ -370,6 +499,9 @@ export default function ProjectsReel() {
       const by = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
       if (by) {
         event.preventDefault();
+        // a held key moves one cover at a time, not a blur of them
+        if (event.repeat && event.timeStamp - lastKey < KEY_REPEAT) return;
+        lastKey = event.timeStamp;
         apiRef.current.step(by);
       } else if (event.key === "Home" || event.key === "End") {
         event.preventDefault();
@@ -440,54 +572,68 @@ export default function ProjectsReel() {
                 aria-label={index === active ? `Open the ${item.title} case study` : `Show ${item.title}`}
                 onClick={() => (index === active ? openProject(index) : apiRef.current.choose(index))}
               >
-                <span className="pj-card-art">
-                  <ProjectArt art={item.cover} sizes="(max-width: 640px) 80vw, 60vw" eager decorative />
+                <span className="pj-card-tilt">
+                  <span className="pj-card-face" />
+                  <span className="pj-card-art">
+                    <ProjectArt art={item.cover} sizes="(max-width: 640px) 84vw, 70vw" eager decorative />
+                  </span>
+                  <span className="pj-card-shade" />
                 </span>
               </button>
             ))}
           </div>
 
           <div className="pj-under">
-            <button type="button" className="pj-arrow" aria-label="Previous project" disabled={active === 0} onClick={() => apiRef.current.step(-1)}>
-              <Arrow flip />
-            </button>
-
-            <div ref={captionRef} className="pj-caption" aria-live="polite">
-              <h2>
-                <button type="button" className="pj-name" onClick={() => openProject(active)} aria-label={`${project.title}: open the case study`}>
-                  {project.title}
-                  <svg viewBox="0 0 14 14" aria-hidden="true">
-                    <path d="M3 11 11 3M4.5 3H11v6.5" />
-                  </svg>
-                </button>
-              </h2>
-              <p className="pj-line">{project.description}</p>
-              <p className="xp-mono pj-topic">{project.topic}</p>
+            {/* every project as one stretch of a thin line, in its two groups */}
+            <div className="pj-ticks">
+              {PROJECT_GROUPS.map((group) => (
+                <div
+                  key={group.id}
+                  role="group"
+                  aria-label={group.label}
+                  style={cssVar("--pj-n", String(PROJECTS.filter((p) => p.group === group.id).length))}
+                >
+                  {PROJECTS.map((item, index) =>
+                    item.group === group.id ? (
+                      <button
+                        key={item.id}
+                        type="button"
+                        aria-label={item.title}
+                        aria-current={index === active ? "true" : undefined}
+                        style={cssVar("--pj-color", item.color)}
+                        onClick={() => apiRef.current.choose(index)}
+                      />
+                    ) : null,
+                  )}
+                </div>
+              ))}
             </div>
 
-            <button type="button" className="pj-arrow" aria-label="Next project" disabled={active === LAST} onClick={() => apiRef.current.step(1)}>
-              <Arrow />
-            </button>
-          </div>
-
-          {/* every project as a small mark, in its two groups */}
-          <div className="pj-ticks">
-            {PROJECT_GROUPS.map((group) => (
-              <div key={group.id} role="group" aria-label={group.label}>
-                {PROJECTS.map((item, index) =>
-                  item.group === group.id ? (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-label={item.title}
-                      aria-current={index === active ? "true" : undefined}
-                      style={cssVar("--pj-color", item.color)}
-                      onClick={() => apiRef.current.choose(index)}
-                    />
-                  ) : null,
-                )}
+            <div className="pj-words">
+              <div ref={captionRef} className="pj-caption" aria-live="polite">
+                <h2>
+                  <button type="button" className="pj-name" onClick={() => openProject(active)} aria-label={`${project.title}: open the case study`}>
+                    {project.title}
+                    <svg viewBox="0 0 14 14" aria-hidden="true">
+                      <path d="M3 11 11 3M4.5 3H11v6.5" />
+                    </svg>
+                  </button>
+                </h2>
+                {/* a sentence in white that runs on in grey, as About me's captions do */}
+                <p className="pj-line">
+                  <strong>{project.description}</strong> {project.topic}.
+                </p>
               </div>
-            ))}
+
+              <div className="pj-arrows">
+                <button type="button" className="pj-arrow" aria-label="Previous project" disabled={active === 0} onClick={() => apiRef.current.step(-1)}>
+                  <Arrow flip />
+                </button>
+                <button type="button" className="pj-arrow" aria-label="Next project" disabled={active === LAST} onClick={() => apiRef.current.step(1)}>
+                  <Arrow />
+                </button>
+              </div>
+            </div>
           </div>
         </main>
       </div>
