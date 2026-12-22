@@ -576,8 +576,11 @@ html:has(#xp-root) .site-load-screen {
 }
 
 /* ---------- more experience ---------- */
-/* A plain list led by its type: a small label, then each place in big
-   letters with the role underneath and the dates on the right. */
+/* A plain list led by its type: a small label, then each role in big
+   letters with the place underneath and the dates on the right.
+   Pointing at a row fills it with the row's own colour, like a highlighter,
+   and the words turn dark. The colour comes in quickly and leaves slowly, so
+   moving down the list leaves a soft trail. An open row stays filled. */
 #xp-root .xp-other h2 {
   color: var(--xp-muted);
   font: 500 11px/1.45 var(--xp-mono-face);
@@ -587,24 +590,49 @@ html:has(#xp-root) .site-load-screen {
   outline: none;
 }
 #xp-root .xp-other-list {
+  /* how far the colour reaches past the words on each side */
+  --xp-other-bleed: min(18px, var(--xp-pad));
+  --xp-other-ink: #12131b;
   margin-top: 16px;
   border-top: 1px solid var(--xp-line);
 }
 #xp-root .xp-other-item {
+  position: relative;
+  isolation: isolate;
   border-bottom: 1px solid var(--xp-line);
   color: var(--xp-light);
-  transition: opacity 300ms ease;
+  /* leaving: the words wait a beat, then turn light as the colour fades */
+  transition: color 320ms ease 140ms;
 }
-/* while one row is pointed at (or reached with the keyboard) the others fade
-   back, so that one stands out; a row that is open stays bright to be read */
-#xp-root .xp-other-list:has(.xp-other-trigger:focus-visible)
-  .xp-other-item:not(:has(.xp-other-trigger:is(:focus-visible, [aria-expanded="true"]))) {
-  opacity: 0.32;
+/* the highlighter: the row's colour, behind the words */
+#xp-root .xp-other-item::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(-1 * var(--xp-other-bleed));
+  background: var(--xp-detail);
+  opacity: 0;
+  transition: opacity 650ms cubic-bezier(0.4, 0, 0.3, 1);
+  pointer-events: none;
 }
+/* lit: reached with the keyboard, or open */
+#xp-root .xp-other-item:has(.xp-other-trigger:is(:focus-visible, [aria-expanded="true"])) {
+  color: var(--xp-other-ink);
+  transition: color 200ms ease;
+}
+#xp-root .xp-other-item:has(.xp-other-trigger:is(:focus-visible, [aria-expanded="true"]))::before {
+  opacity: 1;
+  transition: opacity 240ms ease-out;
+}
+/* lit by pointing, only with a real pointer: a tap would leave a closed row lit */
 @media (hover: hover) {
-  #xp-root .xp-other-list:has(.xp-other-trigger:hover)
-    .xp-other-item:not(:has(.xp-other-trigger:is(:hover, :focus-visible, [aria-expanded="true"]))) {
-    opacity: 0.32;
+  #xp-root .xp-other-item:hover {
+    color: var(--xp-other-ink);
+    transition: color 200ms ease;
+  }
+  #xp-root .xp-other-item:hover::before {
+    opacity: 1;
+    transition: opacity 240ms ease-out;
   }
 }
 #xp-root .xp-other-trigger {
@@ -622,9 +650,10 @@ html:has(#xp-root) .site-load-screen {
   font: inherit;
   cursor: pointer;
 }
+/* the ring is dark and sits inside the row, where the colour is */
 #xp-root .xp-other-trigger:focus-visible {
-  outline-color: var(--xp-detail);
-  outline-offset: 4px;
+  outline-color: var(--xp-other-ink);
+  outline-offset: -5px;
 }
 #xp-root .xp-other-label {
   display: grid;
@@ -636,38 +665,25 @@ html:has(#xp-root) .site-load-screen {
   line-height: 1.05;
   letter-spacing: -0.045em;
   text-wrap: balance;
-  transition: color 250ms ease, transform 350ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-/* the one bright touch: on hover the name takes the row's own colour and
-   slides a little to the right; an open row keeps the colour */
-#xp-root .xp-other-trigger:is(:focus-visible, [aria-expanded="true"]) .xp-other-label strong {
-  color: var(--xp-detail);
-}
-#xp-root .xp-other-trigger:focus-visible .xp-other-label strong {
-  transform: translateX(8px);
-}
-/* only with a real pointer: a tap would leave a closed row coloured and shifted */
-@media (hover: hover) {
-  #xp-root .xp-other-trigger:hover .xp-other-label strong {
-    color: var(--xp-detail);
-    transform: translateX(8px);
-  }
 }
 #xp-root .xp-other-label span {
   font-size: 13px;
 }
+/* the role and the dates are a quieter shade of the row's own words, so they
+   turn dark with it */
 #xp-root .xp-other-list :is(.xp-other-label span, time) {
-  color: var(--xp-muted);
+  color: inherit;
+  opacity: 0.72;
 }
 #xp-root .xp-other-list time {
   white-space: nowrap;
 }
-/* only the description opens, as plain words under the row */
+/* only the description opens, sliding out under a thin line inside the colour */
 #xp-root .xp-other-panel {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transition: grid-template-rows 250ms cubic-bezier(0.2, 0.7, 0.25, 1), opacity 170ms ease;
+  transition: grid-template-rows 420ms cubic-bezier(0.3, 0.7, 0.2, 1), opacity 260ms ease;
 }
 #xp-root .xp-other-trigger[aria-expanded="true"] + .xp-other-panel {
   grid-template-rows: 1fr;
@@ -678,14 +694,16 @@ html:has(#xp-root) .site-load-screen {
   overflow: hidden;
 }
 #xp-root .xp-other-detail p {
-  max-width: 62ch;
-  padding: 14px 0 20px;
-  color: #dad9e0;
-  font-size: 15px;
+  /* the line runs the full row; the words keep a readable measure */
+  padding: 16px max(0px, calc(100% - 52ch)) 24px 0;
+  border-top: 1px solid rgb(18 19 27 / 0.16);
+  color: rgb(18 19 27 / 0.82);
+  font-size: 16px;
   line-height: 1.5;
+  letter-spacing: -0.01em;
 }
 #xp-root .xp-other-detail strong {
-  color: var(--xp-detail);
+  color: var(--xp-other-ink);
   font-weight: 600;
 }
 
@@ -746,7 +764,11 @@ html:has(#xp-root) .site-load-screen {
   #xp-root .xp-backs i:nth-child(2) {
     inset-inline: 12px;
   }
-  /* on a phone the dates go under the role */
+  /* on a phone the colour runs to the edges of the screen */
+  #xp-root .xp-other-list {
+    --xp-other-bleed: var(--xp-pad);
+  }
+  /* and the dates go under the place */
   #xp-root .xp-other-trigger {
     grid-template-columns: 1fr;
     gap: 8px;
@@ -775,11 +797,10 @@ html:has(#xp-root) .site-load-screen {
   #xp-root .xp-close {
     transition: none;
   }
-  #xp-root :is(.xp-backs i, .xp-other-item, .xp-other-panel, .xp-other-label strong) {
-    transition: none;
-  }
-  #xp-root .xp-other-trigger:is(:hover, :focus-visible) .xp-other-label strong {
-    transform: none;
+  #xp-root :is(.xp-backs i, .xp-other-panel),
+  #xp-root .xp-other-item,
+  #xp-root .xp-other-item::before {
+    transition: none !important;
   }
   #xp-root .xp-timeline :is(button, .xp-rail-link),
   #xp-root .xp-timeline button::after {
