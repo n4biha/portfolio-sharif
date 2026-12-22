@@ -58,7 +58,8 @@ export const PROJECT_GROUPS: { id: ProjectGroup; label: string; short: string }[
   { id: "technical", label: "Technical projects", short: "Technical" },
 ];
 
-// The ivory of the border round the three matted covers.
+// Every card is ivory, and an open project fills the screen with it. Round the
+// three matted covers it is a thin border; behind the others it is the card.
 const IVORY = "#F0ECE3";
 
 // The covers of the first three projects: one artifact on a light gradient,
@@ -250,7 +251,7 @@ export const PROJECTS: ProjectCase[] = [
     topic: "Internal Tools",
     year: "2026",
     status: "In daily use",
-    color: "#C2D8F4",
+    color: IVORY,
     cover: KIOSK_SCREEN,
     summary:
       "A sign-in kiosk I rebuilt from scratch for the Code Ninjas front desk, where 50 to 75 parents sign their kids in and out every day.",
@@ -350,7 +351,7 @@ export const PROJECTS: ProjectCase[] = [
     topic: "AI Agents",
     year: "2026",
     status: "Working demo",
-    color: "#A7A1F2",
+    color: IVORY,
     cover: MARKETMAP_SCREEN,
     summary:
       "An AI market research tool that turns any app idea into a structured opportunity brief by researching competitors, user sentiment and market gaps across five live data sources.",
@@ -412,7 +413,7 @@ export const PROJECTS: ProjectCase[] = [
     topic: "ML Research",
     year: "2025",
     status: "Research prototype",
-    color: "#CBE6D6",
+    color: IVORY,
     cover: {
       kind: "image",
       src: "/images/projects/neurotrace-spiral.png",
@@ -482,7 +483,7 @@ export const PROJECTS: ProjectCase[] = [
     description: "Turns spoken teaching instructions into student steps.",
     topic: "AI · EdTech",
     status: "Four-hour prototype",
-    color: "#F5E9B5",
+    color: IVORY,
     cover: {
       kind: "speech",
       alt: "An illustration: a teacher's spoken instruction on the left becomes three numbered steps for a student on the right.",
