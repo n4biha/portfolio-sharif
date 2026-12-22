@@ -285,7 +285,7 @@ export const FEATURED_EXPERIENCES = [
     railDate: "May 2026",
     period: "May – Aug 2026",
     heading: "Data & Product",
-    subtitle: "Early product validation",
+    subtitle: "Early iOS software user validation",
     description: [
       "Recruited pilot testers for early app validation, and worked on data analysis and feature development for an iOS app for women experiencing cognitive challenges due to menopause.",
     ],
