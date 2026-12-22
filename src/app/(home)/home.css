@@ -139,7 +139,7 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
 .nb-frame {
   position: relative;
   aspect-ratio: 2.25;
-  border: clamp(2px, 0.28cqw, 3px) solid var(--nb-frame);
+  border: 1px solid var(--nb-frame);
   background: #18231a;
   overflow: hidden;
   will-change: transform;

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MotionConfig, motion, useReducedMotion, type Variants } from "framer-motion";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import portrait from "../../../public/images/nabiha-portrait.jpg";
+import portrait from "../../../public/images/nabiha-main.jpg";
 import sitter from "../../../public/images/smiski-footer/smiski-title-sitter.png";
 import AboutGallery from "./AboutGallery";
 import ContactPanel from "./ContactPanel";
