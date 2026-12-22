@@ -581,6 +581,10 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
   animation: nb-rise-in 720ms cubic-bezier(0.2, 0.7, 0.2, 1) 200ms both;
 }
 
+.nb-about-words p + p {
+  animation-delay: 290ms;
+}
+
 .nb-about[open] .nb-about-controls {
   animation: nb-rise-in 720ms cubic-bezier(0.2, 0.7, 0.2, 1) 420ms both;
 }
@@ -812,6 +816,18 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
   font-weight: inherit;
 }
 
+/* The opening blurb is two paragraphs, far longer than a picture's caption,
+   so it is set a size down and wider, to leave the ball its room. */
+.nb-about-blurb p {
+  max-width: 46em;
+  font-size: clamp(14px, 1.3vw, 18px);
+  line-height: 1.36;
+}
+
+.nb-about-blurb p + p {
+  margin-top: 0.7em;
+}
+
 .nb-about-controls {
   display: flex;
   flex: none;
@@ -855,6 +871,14 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
 
   .nb-about-controls {
     justify-content: flex-end;
+  }
+}
+
+/* A phone with the browser's bars showing has little height left, and the
+   opening blurb is tall: the ball moves up to stay clear of it. */
+@media (max-width: 620px) and (min-height: 481px) and (max-height: 740px) {
+  .nb-gallery {
+    --ball-y: 35%;
   }
 }
 

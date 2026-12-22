@@ -102,14 +102,17 @@ export default function AboutGallery({ ref }: { ref: RefObject<HTMLDialogElement
       <footer className="nb-about-footer">
         <div className="nb-about-caption" aria-live="polite" aria-atomic="true">
           {/* keyed, so each new set of words is a new element and rises in */}
-          <div key={active ?? "intro"} className="nb-about-words">
+          <div key={active ?? "intro"} className={picked ? "nb-about-words" : "nb-about-words nb-about-blurb"}>
             <h3>{picked ? (picked.title ?? picked.alt) : ABOUT_INTRO.title}</h3>
             {picked ? (
               picked.text && <p>{picked.text}</p>
             ) : (
-              <p>
-                <strong>{ABOUT_INTRO.lead}</strong> {ABOUT_INTRO.text}
-              </p>
+              <>
+                <p>
+                  <strong>{ABOUT_INTRO.lead}</strong> {ABOUT_INTRO.text}
+                </p>
+                <p>{ABOUT_INTRO.more}</p>
+              </>
             )}
           </div>
         </div>
