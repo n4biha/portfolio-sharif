@@ -64,6 +64,13 @@ const cornersFor = (spot: DOMRect, sheet: DOMRect) => {
   return `${((corner * sheet.width) / spot.width).toFixed(2)}px / ${((corner * sheet.height) / spot.height).toFixed(2)}px`;
 };
 const FULL_SIZE = { x: 0, y: 0, scaleX: 1, scaleY: 1 };
+// Changing the corners repaints the whole sheet, so they are written only when
+// they differ: closing over the spot it opened from repaints nothing.
+const roundSheet = (sheet: HTMLElement, corners: string) => {
+  if (sheet.dataset.corners === corners) return;
+  sheet.dataset.corners = corners;
+  sheet.style.borderRadius = corners;
+};
 
 function ChapterSideView({ chapter }: { chapter: Chapter }) {
   const side = chapter.side;
@@ -140,16 +147,20 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
       };
     }
     const final = hero.getBoundingClientRect();
+    // While the cover grows, only the first screen is drawn. Everything below
+    // it (pictures to decode, a long page to paint) waits until the cover has
+    // landed, so none of that work lands in the middle of the move.
+    root.setAttribute("data-arriving", "");
     gsap.fromTo(
       hero,
       { x: origin.left - final.left, y: origin.top - final.top, scale: origin.width / final.width, transformOrigin: "0 0" },
-      { x: 0, y: 0, scale: 1, duration: 0.95, ease: "power3.inOut", clearProps: "transform" },
+      { x: 0, y: 0, scale: 1, duration: 0.95, ease: "power3.inOut", clearProps: "transform", onComplete: () => root.removeAttribute("data-arriving") },
     );
     // The card's colour spreads from the card to the whole screen. The card's
     // lit face melts into it at the very start, while the two still match, so
     // there is only ever one edge on the screen.
     const sheet = bg.getBoundingClientRect();
-    bg.style.borderRadius = cornersFor(origin, sheet);
+    roundSheet(bg, cornersFor(origin, sheet));
     gsap.fromTo(bg, squeezeTo(origin, sheet), { ...FULL_SIZE, duration: 0.95, ease: "power3.inOut", clearProps: "transform" });
     const face = faceRef.current;
     if (face) gsap.fromTo(face, { opacity: 1 }, { opacity: 0, duration: 0.24, ease: "power1.out", clearProps: "opacity" });
@@ -160,6 +171,7 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
     );
     // put everything back where it rests, so a second run measures a still page
     return () => {
+      root.removeAttribute("data-arriving");
       gsap.killTweensOf([hero, bg, face, ...rest]);
       gsap.set(hero, { clearProps: "transform" });
       gsap.set(bg, { clearProps: "transform" });
@@ -198,7 +210,7 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
       // returns at the very end, once the two match again
       gsap.set(bg, { clearProps: "transform" });
       const sheet = bg.getBoundingClientRect();
-      bg.style.borderRadius = cornersFor(spot, sheet);
+      roundSheet(bg, cornersFor(spot, sheet));
       gsap.to(bg, { ...squeezeTo(spot, sheet), duration: 0.8, ease: "power3.inOut", overwrite: true });
       if (faceRef.current) gsap.to(faceRef.current, { opacity: 1, duration: 0.24, delay: 0.56, ease: "power1.in", overwrite: true });
       gsap.to(hero, {

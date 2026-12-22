@@ -61,6 +61,14 @@ const SPRING = 6.5;
 // glide a trackpad adds after it) carries the reel one cover at most. A fresh
 // push can take the next cover once the last is GESTURE_HOLD ms old.
 const WHEEL_START = 6;
+// Fingers on a trackpad never move evenly, so one uneven push must not count as
+// two. After a push has moved the reel, the next one is taken only when the
+// wheel has been still for WHEEL_QUIET ms, or has turned round, or, once
+// GESTURE_HOLD ms have passed, is plainly being pushed again: over its last
+// WHEEL_RUN movements it is WHEEL_RISE times as fast as over the WHEEL_RUN
+// before them (a glide only ever slows), or it is a mouse wheel's even clicks.
+const WHEEL_RUN = 4;
+const WHEEL_RISE = 1.7;
 const WHEEL_QUIET = 140;
 const GESTURE_HOLD = 380;
 // a held arrow key moves one cover per this many ms
@@ -152,7 +160,6 @@ export default function ProjectsReel() {
     // never makes the browser work out styles or repaint a cover.
     const shades = cards.map((card) => card?.querySelector<HTMLElement>(".pj-card-shade") ?? null);
     const layer = cards.map(() => -1);
-    const seen = cards.map(() => true);
 
     const paint = () => {
       const pos = playhead.pos;
@@ -170,16 +177,18 @@ export default function ProjectsReel() {
         card.style.transform = `translate3d(${x.toFixed(2)}px, 0, ${z.toFixed(2)}px) rotateY(${(-side * turned * SIDE_TURN).toFixed(3)}deg)`;
         const shade = shades[index];
         if (shade) shade.style.opacity = Math.min(0.8, turned * 0.46 + beyond * 0.22).toFixed(3);
-        const over = 50 - Math.round(distance * 10);
+        // which cover lies over which: by whole covers of distance, so the order
+        // changes once in a move (as two covers pass) and not ten times, since
+        // every change makes the browser rebuild its layers
+        const over = 50 - Math.round(distance);
         if (over !== layer[index]) {
           layer[index] = over;
           card.style.zIndex = String(over);
         }
-        const show = distance <= 3.2;
-        if (show !== seen[index] || !card.style.visibility) {
-          seen[index] = show;
-          card.style.visibility = show ? "visible" : "hidden";
-        }
+        // Covers far to either side are off the screen, and are left drawn:
+        // hiding one throws its picture away, to be drawn again in the middle
+        // of the move that brings it back.
+        if (!card.style.visibility) card.style.visibility = "visible";
       });
       const caption = captionRef.current;
       if (caption) {
@@ -230,7 +239,16 @@ export default function ProjectsReel() {
       }
       update();
     };
+    // While the reel moves, covers slide under a mouse that is not moving.
+    // The reel is marked so that nothing reacts to that as if it were pointed at.
+    let moving = false;
+    const setMoving = (now: boolean) => {
+      if (now === moving) return;
+      moving = now;
+      reel.toggleAttribute("data-moving", now);
+    };
     const stop = () => {
+      setMoving(false);
       if (!running) return;
       running = false;
       gsap.ticker.remove(tick);
@@ -248,6 +266,7 @@ export default function ProjectsReel() {
         update();
         return;
       }
+      setMoving(true);
       if (!running) {
         start = playhead.pos;
         running = true;
@@ -263,7 +282,10 @@ export default function ProjectsReel() {
 
     // ---- the wheel ----
     // one push of the wheel, with whatever glide follows it
-    let gesture = { from: 0, began: 0, last: 0, size: 0, way: 0, travel: 0, taken: false };
+    let gesture = { from: 0, began: 0, last: 0, size: 0, way: 0, travel: 0, taken: false, peak: 0, slowed: false };
+    // how fast the wheel's latest movements were, newest last
+    let recent: number[] = [];
+    const mean = (list: number[]) => list.reduce((sum, n) => sum + n, 0) / list.length;
 
     const onWheel = (event: WheelEvent) => {
       if (!event.cancelable || event.ctrlKey) return; // leave pinch-zoom alone
@@ -279,9 +301,25 @@ export default function ProjectsReel() {
       // A new push: the wheel had gone quiet, or turned round, or (once the
       // last push is old enough) it is plainly being pushed again: stronger
       // than the glide had faded to, or a mouse wheel's even clicks.
-      const again = size > gesture.size * 1.35 + 3 || (size >= 50 && size === gesture.size);
-      if (now - gesture.last > WHEEL_QUIET || way !== gesture.way || (now - gesture.began > GESTURE_HOLD && again)) {
-        gesture = { from: clamp(Math.round(target), 0, LAST), began: now, last: now, size, way, travel: 0, taken: false };
+      const quiet = now - gesture.last > WHEEL_QUIET;
+      // Its speed, in pixels a millisecond, and not the size of each movement:
+      // a busy browser hands several movements over as one large one, which
+      // is no faster than they were and must not look like a harder push.
+      if (quiet || way !== gesture.way) recent = [];
+      else recent.push(size / clamp(now - gesture.last, 4, 80));
+      if (recent.length > WHEEL_RUN * 2) recent.shift();
+      // A push speeds up, then slows. Only once this one has slowed to well under
+      // half its top speed can a rise in speed be the start of another.
+      const pace = recent.length >= WHEEL_RUN ? mean(recent.slice(-WHEEL_RUN)) : 0;
+      gesture.peak = Math.max(gesture.peak, pace);
+      if (pace && pace < gesture.peak * 0.4) gesture.slowed = true;
+      const rising =
+        gesture.slowed && recent.length === WHEEL_RUN * 2 && pace > WHEEL_RISE * mean(recent.slice(0, WHEEL_RUN)) + 0.15;
+      const again = rising || (size >= 50 && size === gesture.size);
+      if (quiet || way !== gesture.way || (now - gesture.began > GESTURE_HOLD && again)) {
+        // what led up to this push is not part of it
+        recent = [];
+        gesture = { from: clamp(Math.round(target), 0, LAST), began: now, last: now, size, way, travel: 0, taken: false, peak: 0, slowed: false };
       }
       gesture.last = now;
       gesture.size = size;
@@ -329,6 +367,7 @@ export default function ProjectsReel() {
         }
         swipe.taken = true;
         stop();
+        setMoving(true);
       }
       if (event.cancelable) event.preventDefault();
       const elapsed = Math.max(1, event.timeStamp - swipe.at);
@@ -367,13 +406,13 @@ export default function ProjectsReel() {
     }
 
     // ---- the middle cover leans toward the mouse ----
-    function relax() {
+    function relax(quick = false) {
       const card = leaning;
       if (!card) return;
       leaning = null;
       delete card.dataset.lean;
       const tilt = card.querySelector<HTMLElement>(".pj-card-tilt");
-      if (tilt) gsap.to(tilt, { rotationX: 0, rotationY: 0, duration: 0.5, ease: "power3.out", overwrite: true });
+      if (tilt) gsap.to(tilt, { rotationX: 0, rotationY: 0, duration: quick ? 0.11 : 0.5, ease: quick ? "power2.out" : "power3.out", overwrite: true });
     }
 
     const onPointerMove = (event: PointerEvent) => {
@@ -396,8 +435,9 @@ export default function ProjectsReel() {
         leaning = card;
         card.dataset.lean = "true";
       }
-      card.style.setProperty("--pj-mx", `${(x * 100).toFixed(1)}%`);
-      card.style.setProperty("--pj-my", `${(y * 100).toFixed(1)}%`);
+      // the highlight is a disc that is moved under the mouse, not repainted
+      const light = card.querySelector<HTMLElement>(".pj-card-light");
+      if (light) light.style.transform = `translate3d(${(event.clientX - box.left).toFixed(1)}px, ${(event.clientY - box.top).toFixed(1)}px, 0) scale(4)`;
       const tilt = card.querySelector<HTMLElement>(".pj-card-tilt");
       if (tilt) {
         gsap.to(tilt, {
@@ -410,7 +450,9 @@ export default function ProjectsReel() {
       }
     };
     // pressed, the cover sits flat again, so its case study grows from a flat card
-    const onPointerDown = () => relax();
+    // (quickly: the press and its click are a tenth of a second apart)
+    const onPointerDown = () => relax(true);
+    const onPointerLeave = () => relax();
 
     const onReduceChange = () => choose(Math.round(target), true);
 
@@ -420,7 +462,7 @@ export default function ProjectsReel() {
     stage.addEventListener("touchend", endSwipe);
     stage.addEventListener("touchcancel", endSwipe);
     stage.addEventListener("pointermove", onPointerMove);
-    stage.addEventListener("pointerleave", relax);
+    stage.addEventListener("pointerleave", onPointerLeave);
     stage.addEventListener("pointerdown", onPointerDown);
     reduce.addEventListener("change", onReduceChange);
     const resize = new ResizeObserver(measure);
@@ -435,7 +477,7 @@ export default function ProjectsReel() {
       stage.removeEventListener("touchend", endSwipe);
       stage.removeEventListener("touchcancel", endSwipe);
       stage.removeEventListener("pointermove", onPointerMove);
-      stage.removeEventListener("pointerleave", relax);
+      stage.removeEventListener("pointerleave", onPointerLeave);
       stage.removeEventListener("pointerdown", onPointerDown);
       reduce.removeEventListener("change", onReduceChange);
       resize.disconnect();
@@ -462,6 +504,9 @@ export default function ProjectsReel() {
   const openProject = useCallback((index: number) => {
     const project = PROJECTS[index];
     if (!project || openRef.current) return;
+    // taken at once, not when React next draws: the second click of a double
+    // click must not open it again and leave two steps to come back over
+    openRef.current = project.id;
     // rest the reel on this cover first, so the case study grows from a still one
     apiRef.current.choose(index, true);
     setCoverBack(false);
@@ -607,7 +652,9 @@ export default function ProjectsReel() {
                 onClick={() => (index === active ? openProject(index) : apiRef.current.choose(index))}
               >
                 <span className="pj-card-tilt">
-                  <span className="pj-card-face" />
+                  <span className="pj-card-face">
+                    <span className="pj-card-light" />
+                  </span>
                   <span className="pj-card-art" data-matte={isMatte(item.cover) || undefined}>
                     {/* the same sizes as the cover of the open project (ProjectCase.tsx), so
                         opening one shows the very file already on screen */}

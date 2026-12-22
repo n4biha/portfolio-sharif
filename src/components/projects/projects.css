@@ -81,6 +81,8 @@ html:has(#xp-root.pj-root) {
 #xp-root .pj-head {
   container-type: inline-size;
 }
+/* the name and its line fade and sink a little as the reel moves; as a layer of
+   their own they are slid and faded, never drawn again frame by frame */
 #xp-root .pj-caption {
   will-change: opacity, transform;
 }
@@ -207,21 +209,35 @@ html:has(#xp-root.pj-root) {
   display: block;
   border-radius: inherit;
 }
-/* a highlight that follows the mouse across the face */
-#xp-root .pj-card-face::after {
-  content: "";
+/* A highlight that follows the mouse across the face: a soft disc, centred on
+   the face's top left corner, that ProjectsReel.tsx moves under the mouse. It
+   is only ever moved and faded, never repainted. It is drawn small and shown
+   four times the size (a soft glow loses nothing by it), and it is not there
+   at all on a card the mouse is not on. */
+#xp-root .pj-card-light {
   position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    circle calc(var(--pj-w) * 0.5) at var(--pj-mx, 50%) var(--pj-my, 0%),
-    #ffffff42,
-    transparent
-  );
+  top: calc(var(--pj-w) * -0.125);
+  left: calc(var(--pj-w) * -0.125);
+  width: calc(var(--pj-w) * 0.25);
+  height: calc(var(--pj-w) * 0.25);
+  background: radial-gradient(closest-side, #ffffff42, transparent);
   opacity: 0;
-  transition: opacity 0.45s ease;
+  visibility: hidden;
+  transform: translate3d(calc(var(--pj-w) * 0.5), 0, 0) scale(4);
+  transition:
+    opacity 0.45s ease,
+    visibility 0s 0.45s;
+  pointer-events: none;
 }
-#xp-root .pj-card[data-lean] .pj-card-face::after {
+#xp-root .pj-card[data-lean] .pj-card-light {
   opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+  will-change: transform;
+}
+/* pressed, the card settles flat at once: it is about to open */
+#xp-root .pj-card:active :is(.pj-card-light, .pj-card-art) {
+  transition-duration: 0.1s;
 }
 /* the picture's share of the card: the colour shows all round it. Under the
    mouse it lifts off the face a little. */
@@ -254,9 +270,10 @@ html:has(#xp-root.pj-root) {
   pointer-events: none;
   transition: filter 0.25s ease;
 }
-/* under the mouse a side cover comes a little out of its shadow */
+/* under the mouse a side cover comes a little out of its shadow; not while the
+   reel is moving, when covers only pass under a mouse that is still */
 @media (hover: hover) {
-  #xp-root .pj-card:not([data-active]):hover .pj-card-shade {
+  #xp-root .pj-reel:not([data-moving]) .pj-card:not([data-active]):hover .pj-card-shade {
     filter: opacity(0.55);
   }
 }
@@ -450,6 +467,9 @@ html:has(#xp-root.pj-root) {
 #xp-root .pj-ticks {
   display: flex;
   gap: 10px;
+  /* a layer of its own: a mark changing colour redraws these few pixels and
+     not a patch of the whole page */
+  transform: translateZ(0);
 }
 #xp-root .pj-ticks > div {
   display: flex;
@@ -590,8 +610,8 @@ html:has(#xp-root.pj-root) {
      Its ivory margin is the colour of the page, so that margin can run under
      the bar, the strip and the side padding, and only the picture has to fit. */
   --pj-hero-w: min(
-    (100vw - 2 * var(--xp-pad)) * 1.08,
-    (100svh - var(--pj-case-bar) - var(--pj-strip) - 8px) * 1.709 * 1.1,
+    (100vw - 2 * var(--xp-pad)) * 1.04,
+    (100svh - var(--pj-case-bar) - var(--pj-strip) - 8px) * 1.709 * 1.04,
     1640px
   );
   position: fixed;
@@ -610,6 +630,11 @@ html:has(#xp-root.pj-root) {
   --xp-line: #1d1d1f26;
   color: var(--xp-light);
   outline: none;
+}
+/* while the cover is still growing into place, nothing below the first screen
+   is drawn (ProjectCase.tsx) */
+#xp-root .pj-case[data-arriving] > :not(.pj-case-bg, .pj-case-bar, .pj-hero) {
+  visibility: hidden;
 }
 /* the project's colour behind it all; it spreads out from the cover as the
    case study opens (ProjectCase.tsx) */
@@ -704,6 +729,15 @@ html:has(#xp-root.pj-root) {
   inset: 0;
   border-radius: inherit;
   opacity: 0;
+  /* kept drawn while it is not showing, so it can fade back in whole when the
+     project closes and not arrive a patch at a time */
+  will-change: opacity;
+}
+/* The bar and the strip fade and rise into place as a project opens. They are
+   told apart as layers from the start, so the browser slides the picture it
+   has of them and does not draw them again on every frame of that. */
+#xp-root .pj-case [data-rest] {
+  will-change: transform, opacity;
 }
 #xp-root .pj-hero-strip {
   display: flex;

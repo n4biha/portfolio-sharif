@@ -1,3 +1,4 @@
+import { memo } from "react";
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import type { Art } from "@/lib/projectCases";
@@ -43,7 +44,12 @@ type Props = {
   decorative?: boolean;
 };
 
-export default function ProjectArt({ art, sizes, eager = false, decorative = false }: Props) {
+// Remembered: a picture is drawn again only when it is given a different one,
+// so the reel can swap its caption half-way through a move without redrawing
+// seven covers.
+export default memo(ProjectArt);
+
+function ProjectArt({ art, sizes, eager = false, decorative = false }: Props) {
   const style = { "--pj-art-ratio": String(ratioOf(art)) } as CSSProperties;
   const loading = eager ? "eager" : "lazy";
 
