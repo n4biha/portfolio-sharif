@@ -289,9 +289,8 @@ export const FEATURED_EXPERIENCES = [
     description: [
       "Recruited pilot testers for early app validation, and worked on data analysis and feature development for an iOS app for women experiencing cognitive challenges due to menopause.",
     ],
-    // soft purple, as light and as strong as IBM’s blue: the card’s face, its edge
-    // in the stack and its line under the role
-    color: "#c9b2ff",
+    // lime: the card’s face, its edge in the stack and its line under the role
+    color: "#dff884",
     // the picture is public/images/experience/dabble-product-validation.png;
     // `alt` describes it for people who cannot see it
     art: {
