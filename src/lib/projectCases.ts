@@ -260,6 +260,55 @@ export const PROJECTS: ProjectCase[] = [
     links: [],
   },
   {
+    id: "kiosk",
+    group: "product",
+    title: "Code Ninjas kiosk",
+    description: "Simplifies daily check-in for parents.",
+    topic: "Internal Tools",
+    year: "2026",
+    status: "In daily use",
+    color: "#6FC3F7",
+    cover: KIOSK_SCREEN,
+    summary:
+      "A sign-in kiosk I rebuilt from scratch for the Code Ninjas front desk, where 50 to 75 parents sign their kids in and out every day.",
+    chapters: [
+      {
+        label: "Product choices",
+        heading: "Tap a name, don’t type one.",
+        body: [
+          "The old sign-in sheet was slow and it lagged. Parents in a rush got annoyed, and during the busiest stretches staff usually ended up doing it for them.",
+          "The roster already carried every student’s details, so I built the flow around it. Parents tap their child’s name, and signing out is a signature on the screen.",
+        ],
+        side: { kind: "fact", value: "2–3 min", label: "per student on the old sign-in sheet" },
+      },
+      {
+        label: "How it works",
+        heading: "Two taps, about 15 seconds.",
+        body: [
+          "The kiosk reads a CSV with the same student information we always collected, so parents have far less to fill in. Staff get an attendance log, a roster check that shows who hasn’t shown up yet, and CSV exports.",
+        ],
+        flow: ["Roster CSV", "Tap a name", "Signed in"],
+        side: { kind: "figure", art: KIOSK_SCREEN },
+      },
+      {
+        label: "Tech stack and trade-offs",
+        heading: "A small stack, kept private.",
+        body: [
+          "Vanilla JavaScript and Tailwind CSS on the front end, with an Express server and a SQLite database.",
+          "The kiosk holds sensitive student information, so there is no public demo or code for this one.",
+        ],
+        side: { kind: "stack", items: ["JavaScript", "Tailwind CSS", "Express", "SQLite"] },
+      },
+    ],
+    outcomes: [
+      { value: "~90%", label: "Faster than the old sign-in" },
+      { value: "15 sec", label: "Per sign-in, in about two taps" },
+      { value: "50–75", label: "Parents using it daily" },
+    ],
+    note: "No public demo or code, since the kiosk holds student data.",
+    links: [],
+  },
+  {
     id: "marketmap",
     group: "technical",
     title: "MarketMap",
@@ -391,55 +440,6 @@ export const PROJECTS: ProjectCase[] = [
     outcomes: [],
     note: "A research prototype, not a diagnostic tool.",
     links: [{ label: "View the code on GitHub", href: "https://github.com/n4biha/parkinsons_model" }],
-  },
-  {
-    id: "kiosk",
-    group: "technical",
-    title: "Code Ninjas kiosk",
-    description: "Simplifies daily check-in for parents.",
-    topic: "Internal Tools",
-    year: "2026",
-    status: "In daily use",
-    color: "#6FC3F7",
-    cover: KIOSK_SCREEN,
-    summary:
-      "A sign-in kiosk I rebuilt from scratch for the Code Ninjas front desk, where 50 to 75 parents sign their kids in and out every day.",
-    chapters: [
-      {
-        label: "Product choices",
-        heading: "Tap a name, don’t type one.",
-        body: [
-          "The old sign-in sheet was slow and it lagged. Parents in a rush got annoyed, and during the busiest stretches staff usually ended up doing it for them.",
-          "The roster already carried every student’s details, so I built the flow around it. Parents tap their child’s name, and signing out is a signature on the screen.",
-        ],
-        side: { kind: "fact", value: "2–3 min", label: "per student on the old sign-in sheet" },
-      },
-      {
-        label: "How it works",
-        heading: "Two taps, about 15 seconds.",
-        body: [
-          "The kiosk reads a CSV with the same student information we always collected, so parents have far less to fill in. Staff get an attendance log, a roster check that shows who hasn’t shown up yet, and CSV exports.",
-        ],
-        flow: ["Roster CSV", "Tap a name", "Signed in"],
-        side: { kind: "figure", art: KIOSK_SCREEN },
-      },
-      {
-        label: "Tech stack and trade-offs",
-        heading: "A small stack, kept private.",
-        body: [
-          "Vanilla JavaScript and Tailwind CSS on the front end, with an Express server and a SQLite database.",
-          "The kiosk holds sensitive student information, so there is no public demo or code for this one.",
-        ],
-        side: { kind: "stack", items: ["JavaScript", "Tailwind CSS", "Express", "SQLite"] },
-      },
-    ],
-    outcomes: [
-      { value: "~90%", label: "Faster than the old sign-in" },
-      { value: "15 sec", label: "Per sign-in, in about two taps" },
-      { value: "50–75", label: "Parents using it daily" },
-    ],
-    note: "No public demo or code, since the kiosk holds student data.",
-    links: [],
   },
   {
     id: "coteach",

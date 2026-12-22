@@ -13,7 +13,7 @@ const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "Projects — Nabiha Sharif",
   description:
-    "Nabiha Sharif's projects: product case studies (AccessLens, MindClear Dashboard, FineTune) and technical projects (MarketMap, NeuroTrace, a Code Ninjas kiosk, CoTeach AI).",
+    "Nabiha Sharif's projects: product case studies (AccessLens, MindClear Dashboard, FineTune, a Code Ninjas kiosk) and technical projects (MarketMap, NeuroTrace, CoTeach AI).",
 };
 
 // keeps the phone's browser chrome black, like the page
