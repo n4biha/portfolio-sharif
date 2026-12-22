@@ -4,7 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MotionConfig, motion, useReducedMotion, useSpring, type Variants } from "framer-motion";
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import portrait from "../../../public/images/nabiha-main.jpg";
 import sitter from "../../../public/images/smiski-footer/smiski-title-sitter.png";
 import AboutGallery from "./AboutGallery";
@@ -16,6 +23,9 @@ import SlowColorCursor from "./SlowColorCursor";
     1. the six cut-out letters scatter in and spring into place
     2. the portrait pops onto the page once the letters have landed
     3. the caption and the four links rise in, and the Smiski sits down
+
+  Hovering a letter (or tapping it on a phone) pops two small bold shapes out
+  around it: see DOODLES below.
 
   One hidden extra: click the Smiski and the lights go down while he glows
   green, the way the real figures glow in the dark. He stops by himself after
@@ -38,6 +48,56 @@ const LETTERS = [
   { char: "h", src: "/images/letter-5-h.png", w: 292, h: 334, rotate: -4, from: { x: 70, y: 240, r: 65 } },
   { char: "a", src: "/images/letter-6-a.png", w: 326, h: 298, rotate: 4, from: { x: 250, y: 130, r: -45 } },
 ];
+
+// The doodles: two small bold shapes that pop out around a letter while the mouse
+// is over it (or for a moment after a finger taps it). One set per letter, in
+// the same order as LETTERS. Positions are in hundredths of the letter's own
+// box, so 0,0 is its top left corner and 100,100 its bottom right (the "i" is
+// only 56 wide). Each cut-out has clear space around its paper, so the shapes
+// are placed on the corners of the paper itself, not of the box. `size`
+// is a radius for the round shapes, a side for the square, an arm for the plus,
+// half the width for the zigzag and the spacing for the dots.
+type DoodleKind = "half" | "circle" | "ring" | "triangle" | "square" | "plus" | "zigzag" | "dots";
+type Doodle = { kind: DoodleKind; x: number; y: number; size: number; turn?: number; color: string };
+
+const POP = {
+  pink: "var(--nb-pop-pink)",
+  orange: "var(--nb-pop-orange)",
+  yellow: "var(--nb-pop-yellow)",
+  lime: "var(--nb-pop-lime)",
+  cyan: "var(--nb-pop-cyan)",
+  violet: "var(--nb-pop-violet)",
+};
+
+const DOODLES: Doodle[][] = [
+  [
+    { kind: "half", x: 87, y: 14, size: 10, turn: 40, color: POP.pink },
+    { kind: "zigzag", x: 34, y: 97, size: 14, color: POP.cyan },
+  ],
+  [
+    { kind: "triangle", x: 24, y: 10, size: 9, turn: -18, color: POP.yellow },
+    { kind: "ring", x: 79, y: 87, size: 6.5, color: POP.pink },
+  ],
+  [
+    { kind: "circle", x: 82, y: 14, size: 7.5, color: POP.orange },
+    { kind: "dots", x: 17, y: 89, size: 6, color: POP.lime },
+  ],
+  [
+    { kind: "half", x: 10, y: 8, size: 8, turn: -50, color: POP.cyan },
+    { kind: "plus", x: 46, y: 88, size: 5.5, color: POP.yellow },
+  ],
+  [
+    { kind: "plus", x: 15, y: 8, size: 5.5, color: POP.lime },
+    { kind: "ring", x: 78, y: 20, size: 6.5, color: POP.violet },
+  ],
+  [
+    { kind: "square", x: 93, y: 13, size: 10, turn: -15, color: POP.pink },
+    { kind: "half", x: 95, y: 89, size: 10, turn: 140, color: POP.yellow },
+  ],
+];
+
+// How long a tapped letter keeps its doodles out on a touch screen.
+const TAP_DOODLE_MS = 1700;
 
 // How long to wait for the images before starting anyway.
 const LOAD_FAILSAFE_MS = 2500;
@@ -146,6 +206,40 @@ function Roll({ children }: { children: string }) {
   );
 }
 
+// One doodle shape, drawn around 0,0. Everything is a flat fill or a
+// square-ended stroke in the doodle's own colour.
+function DoodleShape({ kind, size: s }: { kind: DoodleKind; size: number }) {
+  const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 4 };
+  switch (kind) {
+    case "half":
+      return <path d={`M${-s} 0A${s} ${s} 0 0 1 ${s} 0Z`} fill="currentColor" />;
+    case "circle":
+      return <circle r={s} fill="currentColor" />;
+    case "ring":
+      return <circle r={s} {...stroke} />;
+    case "triangle":
+      return <path d={`M0 ${-s}L${s * 0.87} ${s * 0.5}L${-s * 0.87} ${s * 0.5}Z`} fill="currentColor" />;
+    case "square":
+      return <rect x={-s / 2} y={-s / 2} width={s} height={s} fill="currentColor" />;
+    case "plus":
+      return <path d={`M0 ${-s}V${s}M${-s} 0H${s}`} {...stroke} />;
+    case "zigzag": {
+      const t = s / 2;
+      return <path d={`M${-s} ${t / 2}l${t} ${-t}l${t} ${t}l${t} ${-t}l${t} ${t}`} {...stroke} />;
+    }
+    case "dots":
+      return (
+        <>
+          {[-1, 0, 1].flatMap((col) =>
+            [-1, 0, 1].map((row) => (
+              <circle key={`${col}${row}`} cx={col * s} cy={row * s} r={2} fill="currentColor" />
+            )),
+          )}
+        </>
+      );
+  }
+}
+
 function Arrow() {
   return (
     <svg className="nb-arrow" viewBox="0 0 10 10" aria-hidden="true">
@@ -185,6 +279,28 @@ export default function HomeIntro() {
     leanX.set(0);
     leanY.set(0);
   };
+
+  // A mouse brings a letter's doodles out by hovering (home.css). A finger
+  // cannot hover, so a tap brings them out for a moment instead. The mark is
+  // put straight on the letter, so the page is not drawn again for it.
+  const tapped = useRef<{ letter: HTMLElement; timer: number } | null>(null);
+
+  const putDoodlesAway = () => {
+    if (!tapped.current) return;
+    window.clearTimeout(tapped.current.timer);
+    delete tapped.current.letter.dataset.lit;
+    tapped.current = null;
+  };
+
+  const onLetterTap = (event: ReactPointerEvent<HTMLElement>) => {
+    if (event.pointerType === "mouse") return;
+    const letter = event.currentTarget;
+    putDoodlesAway();
+    letter.dataset.lit = "";
+    tapped.current = { letter, timer: window.setTimeout(putDoodlesAway, TAP_DOODLE_MS) };
+  };
+
+  useEffect(() => () => window.clearTimeout(tapped.current?.timer), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -288,6 +404,7 @@ export default function HomeIntro() {
                 custom={{ rot: l.rotate, from: l.from, still } satisfies LetterCustom}
                 whileHover={still ? undefined : { rotate: 0, scale: 1.08 }}
                 transition={{ type: "spring", stiffness: 200 }}
+                onPointerDown={onLetterTap}
               >
                 {/* a plain <img>: the original cut-out, untouched, and easy to wait for */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -299,6 +416,15 @@ export default function HomeIntro() {
                   height={l.h}
                   draggable={false}
                 />
+                <svg className="nb-doodles" viewBox={`0 0 ${l.char === "i" ? 56 : 100} 100`} focusable="false">
+                  {DOODLES[i].map((d, n) => (
+                    <g key={n} className="nb-doodle" style={{ color: d.color, "--n": n } as CSSProperties}>
+                      <g transform={`translate(${d.x} ${d.y}) rotate(${d.turn ?? 0})`}>
+                        <DoodleShape kind={d.kind} size={d.size} />
+                      </g>
+                    </g>
+                  ))}
+                </svg>
               </motion.span>
             ))}
           </motion.h1>
