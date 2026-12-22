@@ -75,9 +75,9 @@ html:has(#xp-root.pj-root) {
 }
 
 /* ---------- above the covers: the project's name, big, and one sentence ----------
-   The name is set the way About me sets a headline: big, tight and bold. The
-   sentence is its subtitle: small, light and grey. They fade between two
-   covers (ProjectsReel.tsx). */
+   Set the way About me sets a caption: a big, tight, bold headline, then a
+   sentence in white that runs on in grey. They fade between two covers
+   (ProjectsReel.tsx). */
 #xp-root .pj-head {
   container-type: inline-size;
 }
@@ -97,12 +97,16 @@ html:has(#xp-root.pj-root) {
 #xp-root .pj-line {
   /* room for the longest sentence, so the covers never shift when the words change */
   min-height: 2lh;
-  margin-top: clamp(4px, 0.8svh, 8px);
-  color: #a1a1a6;
-  font: 400 clamp(14px, 1.75cqw, 17px) / 1.35 var(--xp-sans);
-  letter-spacing: -0.008em;
+  margin-top: clamp(6px, 1svh, 12px);
+  color: var(--pj-grey);
+  font: 600 clamp(15px, 2.2cqw, 21px) / 1.28 var(--xp-sans);
+  letter-spacing: -0.014em;
 }
-@container (min-width: 560px) {
+#xp-root .pj-line strong {
+  color: var(--pj-ink);
+  font-weight: inherit;
+}
+@container (min-width: 640px) {
   #xp-root .pj-line {
     min-height: 1lh;
   }

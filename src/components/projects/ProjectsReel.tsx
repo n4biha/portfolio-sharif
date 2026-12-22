@@ -534,8 +534,8 @@ export default function ProjectsReel() {
             Projects
           </h1>
 
-          {/* The project in the middle: its name, big, as About me sets a
-              headline, and one quiet sentence under it as a subtitle. */}
+          {/* The project in the middle: its name, big, and one sentence in white
+              that runs on in grey, as About me's captions do. */}
           <div className="pj-head">
             <div ref={captionRef} className="pj-caption" aria-live="polite">
               <h2>
@@ -543,7 +543,9 @@ export default function ProjectsReel() {
                   {project.title}
                 </button>
               </h2>
-              <p className="pj-line">{project.description}</p>
+              <p className="pj-line">
+                <strong>{project.description}</strong> {project.topic}.
+              </p>
             </div>
           </div>
 
