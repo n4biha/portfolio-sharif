@@ -19,7 +19,7 @@ import type { ProjectCaseHandle } from "./ProjectCase";
 
    - the cover in the middle faces the screen; its neighbours stand to either
      side, turned away and further back, in shadow, and the rest wait off screen;
-   - the name, line and topic under the covers fade while the reel is between
+   - the name and its sentence above the covers fade while the reel is between
      two covers and come back once the next one settles.
 
   The page is one screen tall, so scrolling up and down has nowhere else to go:
@@ -534,27 +534,20 @@ export default function ProjectsReel() {
             Projects
           </h1>
 
-          {/* one quiet line: the two groups on the left, the place in the reel on the right */}
-          <nav className="xp-timeline pj-index" aria-label="Project groups">
-            <div className="xp-timeline-items">
-              {PROJECT_GROUPS.map((group) => (
-                <button
-                  key={group.id}
-                  type="button"
-                  className="xp-mono"
-                  aria-current={project.group === group.id ? "true" : undefined}
-                  aria-label={group.label}
-                  onClick={() => apiRef.current.choose(PROJECTS.findIndex((p) => p.group === group.id))}
-                >
-                  <span className="pj-long">{group.label}</span>
-                  <span className="pj-short">{group.short}</span>
+          {/* The project in the middle: its name, big, and one sentence in white
+              that runs on in grey, as About me's captions do. */}
+          <div className="pj-head">
+            <div ref={captionRef} className="pj-caption" aria-live="polite">
+              <h2>
+                <button type="button" className="pj-name" onClick={() => openProject(active)} aria-label={`${project.title}: open the case study`}>
+                  {project.title}
                 </button>
-              ))}
+              </h2>
+              <p className="pj-line">
+                <strong>{project.description}</strong> {project.topic}.
+              </p>
             </div>
-            <p className="xp-mono pj-count" aria-hidden="true">
-              <b>{String(active + 1).padStart(2, "0")}</b> / {String(PROJECTS.length).padStart(2, "0")}
-            </p>
-          </nav>
+          </div>
 
           <div ref={stageRef} className="pj-stage">
             {PROJECTS.map((item, index) => (
@@ -583,8 +576,27 @@ export default function ProjectsReel() {
             ))}
           </div>
 
+          {/* one quiet row of small things under the covers */}
           <div className="pj-under">
             <div className="pj-meta">
+              <nav className="xp-timeline pj-index" aria-label="Project groups">
+                <div className="xp-timeline-items">
+                  {PROJECT_GROUPS.map((group) => (
+                    <button
+                      key={group.id}
+                      type="button"
+                      className="xp-mono"
+                      aria-current={project.group === group.id ? "true" : undefined}
+                      aria-label={group.label}
+                      onClick={() => apiRef.current.choose(PROJECTS.findIndex((p) => p.group === group.id))}
+                    >
+                      <span className="pj-long">{group.label}</span>
+                      <span className="pj-short">{group.short}</span>
+                    </button>
+                  ))}
+                </div>
+              </nav>
+
               {/* every project as one short mark, in its two groups */}
               <div className="pj-ticks">
                 {PROJECT_GROUPS.map((group) => (
@@ -604,22 +616,16 @@ export default function ProjectsReel() {
                   </div>
                 ))}
               </div>
+
+              <p className="xp-mono pj-count" aria-hidden="true">
+                <b>{String(active + 1).padStart(2, "0")}</b> / {String(PROJECTS.length).padStart(2, "0")}
+              </p>
+
               {/* the cover and the name both say what they do to a screen reader; this is for the eye */}
               <p className="xp-mono pj-hint" aria-hidden="true">
                 <span className="pj-hint-click">Click</span>
                 <span className="pj-hint-tap">Tap</span> to open
               </p>
-            </div>
-
-            <div className="pj-words">
-              <div ref={captionRef} className="pj-caption" aria-live="polite">
-                <h2>
-                  <button type="button" className="pj-name" onClick={() => openProject(active)} aria-label={`${project.title}: open the case study`}>
-                    {project.title}
-                  </button>
-                </h2>
-                <p className="pj-line">{project.description}</p>
-              </div>
 
               <div className="pj-arrows">
                 <button type="button" className="pj-arrow" aria-label="Previous project" disabled={active === 0} onClick={() => apiRef.current.step(-1)}>

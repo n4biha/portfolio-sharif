@@ -65,30 +65,51 @@ html:has(#xp-root.pj-root) {
   overflow: clip;
   transition: --pj-glow 0.7s ease;
 }
-/* the line above the covers and the words below keep to the middle cover's
-   width, so they hang off its two edges */
-#xp-root .pj-reel > :is(.pj-index, .pj-under) {
+/* the name above the covers and the row of small things below keep to the
+   middle cover's width, so they hang off its two edges */
+#xp-root .pj-reel > :is(.pj-head, .pj-under) {
   align-self: center;
   width: var(--pj-w);
   min-width: min(100%, 560px);
   max-width: 100%;
 }
 
-/* the line above the covers: two groups, and the place in the reel */
-#xp-root .pj-index {
-  flex-wrap: nowrap;
+/* ---------- above the covers: the project's name, big, and one sentence ----------
+   Set the way About me sets a caption: a big, tight, bold headline, then a
+   sentence in white that runs on in grey. They fade between two covers
+   (ProjectsReel.tsx). */
+#xp-root .pj-head {
+  container-type: inline-size;
 }
-#xp-root .pj-short {
-  display: none;
+#xp-root .pj-caption {
+  will-change: opacity, transform;
 }
-#xp-root .pj-count {
-  color: var(--pj-grey);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-#xp-root .pj-count b {
+#xp-root .pj-name {
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--pj-ink);
-  font-weight: 400;
+  font: 700 clamp(30px, min(6.4cqw, 8svh), 64px) / 1.05 var(--xp-sans);
+  letter-spacing: -0.032em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#xp-root .pj-line {
+  /* room for the longest sentence, so the covers never shift when the words change */
+  min-height: 2lh;
+  margin-top: clamp(6px, 1svh, 12px);
+  color: var(--pj-grey);
+  font: 600 clamp(15px, 2.2cqw, 21px) / 1.28 var(--xp-sans);
+  letter-spacing: -0.014em;
+}
+#xp-root .pj-line strong {
+  color: var(--pj-ink);
+  font-weight: inherit;
+}
+@container (min-width: 640px) {
+  #xp-root .pj-line {
+    min-height: 1lh;
+  }
 }
 
 /* ---------- the covers ----------
@@ -99,7 +120,7 @@ html:has(#xp-root.pj-root) {
   position: relative;
   flex: 1 1 auto;
   min-height: 110px;
-  margin-block: clamp(8px, 2svh, 22px) clamp(8px, 1.8svh, 20px);
+  margin-block: clamp(10px, 2.4svh, 26px) clamp(8px, 1.8svh, 20px);
   perspective: calc(var(--pj-w) * 2.1);
   touch-action: pan-y;
 }
@@ -376,17 +397,23 @@ html:has(#xp-root.pj-root) {
 }
 
 /* ---------- under the covers ----------
-   Kept small and quiet, so the card is the thing on the screen: a short line
-   of marks and a word on how to open it, then the project's name, one
-   sentence, and two small arrows. */
+   One quiet row of small things, so the card and its name are what the screen
+   is about: the two groups, a mark per project, the place in the reel, a word
+   on how to open the card, and two small arrows. */
 #xp-root .pj-under {
   container-type: inline-size;
 }
 #xp-root .pj-meta {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 2px clamp(14px, 2.4cqw, 26px);
+}
+#xp-root .pj-index {
+  flex-wrap: nowrap;
+}
+#xp-root .pj-short {
+  display: none;
 }
 /* every project as one short mark, in its two groups; the one in the middle
    is lit in its own colour */
@@ -424,8 +451,20 @@ html:has(#xp-root.pj-root) {
     background: #6a6975;
   }
 }
-/* how to open the card: "Click", or "Tap" where there is no mouse */
+#xp-root .pj-count {
+  color: var(--pj-grey);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#xp-root .pj-count b {
+  color: var(--pj-ink);
+  font-weight: 400;
+}
+/* how to open the card: "Click", or "Tap" where there is no mouse. It and the
+   arrows keep to the right. */
 #xp-root .pj-hint {
+  margin-left: auto;
   color: var(--pj-grey);
   font-size: 10px;
   white-space: nowrap;
@@ -439,42 +478,6 @@ html:has(#xp-root.pj-root) {
   }
   #xp-root .pj-hint-tap {
     display: inline;
-  }
-}
-#xp-root .pj-words {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 20px;
-  margin-top: clamp(4px, 1svh, 10px);
-}
-/* the name and its sentence; they fade between two covers (ProjectsReel) */
-#xp-root .pj-caption {
-  min-width: 0;
-  will-change: opacity, transform;
-}
-#xp-root .pj-name {
-  display: block;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--pj-ink);
-  font: 600 clamp(22px, min(3.3cqw, 4.6svh), 32px) / 1.1 var(--xp-sans);
-  letter-spacing: -0.028em;
-  white-space: nowrap;
-  cursor: pointer;
-}
-#xp-root .pj-line {
-  /* room for the longest sentence, so the covers never shift when the words change */
-  min-height: 2lh;
-  margin-top: 4px;
-  color: var(--pj-grey);
-  font: 500 clamp(14px, 1.75cqw, 16px) / 1.35 var(--xp-sans);
-  letter-spacing: -0.011em;
-}
-@container (min-width: 620px) {
-  #xp-root .pj-line {
-    min-height: 1lh;
   }
 }
 /* the two arrows, round like About me's, but small */
@@ -530,12 +533,18 @@ html:has(#xp-root.pj-root) {
     color: var(--xp-accent);
   }
 }
-/* a narrow reel is swiped; the arrows give their room to the name */
-@container (max-width: 520px) {
-  #xp-root .pj-words {
-    grid-template-columns: minmax(0, 1fr);
+/* less room: the groups go by their short names */
+@container (max-width: 860px) {
+  #xp-root .pj-long {
+    display: none;
   }
-  #xp-root .pj-arrows {
+  #xp-root .pj-short {
+    display: inline;
+  }
+}
+/* a narrow reel is swiped, so the arrows and the count step aside */
+@container (max-width: 520px) {
+  #xp-root :is(.pj-arrows, .pj-count) {
     display: none;
   }
 }
