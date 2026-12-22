@@ -606,7 +606,10 @@ html:has(#xp-root) .site-load-screen {
 #xp-root .xp-other-list :is(.xp-other-label span, time) {
   color: var(--xp-muted);
 }
+/* every date gets the width of the longest one ("Feb 2026 – Present", 18
+   letters and their spacing), so the roles in the middle start on one line */
 #xp-root .xp-other-list time {
+  min-width: calc(18ch + 1.9em);
   text-align: right;
 }
 /* only the description opens: a tinted panel flush under its row */
