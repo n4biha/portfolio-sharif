@@ -34,6 +34,12 @@ html:has(#xp-root) .site-load-screen {
   /* the slim bar across the top, and the page’s side margin */
   --xp-bar-height: calc(62px + env(safe-area-inset-top, 0px));
   --xp-pad: clamp(18px, 5vw, 62px);
+  /* the space under the cards and the space above "More experience"; together
+     they are the gap between two blocks of the page, used again above the
+     closing words so the blocks are evenly spaced */
+  --xp-hero-foot: clamp(16px, min(3vw, 3.4svh), 34px);
+  --xp-lower-head: calc(var(--xp-bar-height) + clamp(14px, 2.4vw, 30px));
+  --xp-section-gap: calc(var(--xp-hero-foot) + var(--xp-lower-head));
   --xp-sans: var(--font-xp-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   --xp-mono-face: var(--font-xp-mono), ui-monospace, monospace;
 
@@ -138,15 +144,14 @@ html:has(#xp-root) .site-load-screen {
   flex-direction: column;
   min-height: 100svh;
   /* the gaps tighten a little on a short window, so the cards still fit on the first screen */
-  padding: calc(var(--xp-bar-height) + clamp(0px, min(1.8vw, 2.4svh), 26px)) var(--xp-pad)
-    clamp(16px, min(3vw, 3.4svh), 34px);
+  padding: calc(var(--xp-bar-height) + clamp(0px, min(1.8vw, 2.4svh), 26px)) var(--xp-pad) var(--xp-hero-foot);
 }
 /* second screen: More experience and the closing words */
 #xp-root .xp-lower {
   display: flex;
   flex-direction: column;
   min-height: 100svh;
-  padding: calc(var(--xp-bar-height) + clamp(14px, 2.4vw, 30px)) var(--xp-pad) var(--xp-pad);
+  padding: var(--xp-lower-head) var(--xp-pad) var(--xp-pad);
 }
 #xp-root :is(h1, h2, p, figure) {
   margin: 0;
@@ -645,10 +650,10 @@ html:has(#xp-root) .site-load-screen {
 }
 
 /* ---------- closing words and credits ---------- */
+/* the closing words sit as far below the list as "More experience" sits
+   below the cards (--xp-section-gap), so the three blocks are evenly spaced */
 #xp-root .xp-footer {
-  margin-top: clamp(34px, 5vw, 62px);
-  padding-top: 20px;
-  border-top: 1px solid var(--xp-line);
+  margin-top: var(--xp-section-gap);
 }
 #xp-root .xp-closing {
   max-width: 65ch;

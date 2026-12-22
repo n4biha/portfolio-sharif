@@ -59,7 +59,7 @@ function CardArt({ role }: { role: FeaturedExperience }) {
           height={448}
           sizes="96px"
           loading="eager"
-          alt="Eko Health"
+          alt="Eko"
         />
         <figcaption className="xp-mono">{art.caption}</figcaption>
       </figure>

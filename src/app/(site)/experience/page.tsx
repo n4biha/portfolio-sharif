@@ -14,7 +14,7 @@ const plexMono = IBM_Plex_Mono({ variable: "--font-xp-mono", subsets: ["latin"],
 export const metadata: Metadata = {
   title: "Experience — Nabiha Sharif",
   description:
-    "Nabiha Sharif's experience in AI/ML and product: Eko Health, IBM, Dabble Health and more.",
+    "Nabiha Sharif's experience in AI/ML and product: Eko, IBM, Dabble Health and more.",
 };
 
 // keeps the phone's browser chrome black, like the page
@@ -22,7 +22,7 @@ export const viewport: Viewport = {
   themeColor: "#0b0b0e",
 };
 
-// The Experience page, in two screens. First: a three-card stack (Eko Health,
+// The Experience page, in two screens. First: a three-card stack (Eko,
 // IBM, Dabble Health) that fills the screen. Below it: a short "More
 // experience" list that opens one row at a time, and a closing paragraph.
 // Like About me it has a slim bar with Close, which goes back to the home page.

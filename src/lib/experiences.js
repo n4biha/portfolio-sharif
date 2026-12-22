@@ -243,7 +243,7 @@ export const SIDE_HEADING = "Where it started";
 export const FEATURED_EXPERIENCES = [
   {
     id: "eko",
-    company: "Eko Health",
+    company: "Eko",
     tag: "Intern",
     railDate: "Sept 2026",
     period: "Sept 2026 – Present",
@@ -357,4 +357,4 @@ export const MORE_EXPERIENCES = [
 
 // The closing paragraph under the list.
 export const EXPERIENCE_CLOSING =
-  "I want to build AI tools around how people actually make decisions. My experience across engineering, research, marketing, and operations has taught me to listen to users, test ideas, and use what I learn to decide what to build next.";
+  "I want to build AI tools around how people actually make decisions. My experiences have taught me to listen to users, test ideas, and use what I learn to decide what's best to build next.";
