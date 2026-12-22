@@ -10,7 +10,8 @@ import RichText from "./RichText";
 import { glideTo } from "./glideTo";
 
 /*
-  The three-card stack at the top of the Experience page, with its slim index.
+  The three-card stack at the top of the Experience page, with the line of
+  role names above it.
 
   One number drives everything: `playhead.step`, from 0 (the first card) to 2
   (the last). `paint` reads it and places every card, so a click, an arrow key
@@ -18,7 +19,7 @@ import { glideTo } from "./glideTo";
 
    - the card being left shrinks back a little, tips away and fades;
    - the next card slides up from below the stage and settles on top;
-   - the grid behind and the marker in the index drift with it.
+   - the grid behind drifts with it.
 
   The wheel only moves the cards while there is a card left in that direction.
   On the first card scrolling up, and on the last scrolling down, the event is
@@ -171,9 +172,7 @@ export default function ExperienceStack() {
     const paint = () => {
       const step = playhead.step;
       const slideDistance = deck.clientHeight + 12;
-      const rowHeight = rowRefs.current[0]?.offsetHeight ?? 0;
       layout.style.setProperty("--xp-grid-offset", `${-step * 19}px`);
-      layout.style.setProperty("--xp-timeline-offset", `${step * rowHeight}px`);
 
       faceRefs.current.forEach((face, index) => {
         if (!face) return;
@@ -267,7 +266,7 @@ export default function ExperienceStack() {
     };
   }, []);
 
-  // Arrow keys walk the index: focus follows, and the card comes with it.
+  // Arrow keys walk the role names: focus follows, and the card comes with it.
   const onRowKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const direction = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[event.key];
     if (!direction) return;
@@ -298,7 +297,6 @@ export default function ExperienceStack() {
       style={cssVar("--xp-accent", COLORS[active])}
     >
       <nav className="xp-timeline" aria-label="Choose an experience">
-        <p className="xp-rail-label xp-mono">Recent experience</p>
         <div className="xp-timeline-items">
           {ROLES.map((role, index) => (
             <button
@@ -307,18 +305,21 @@ export default function ExperienceStack() {
                 rowRefs.current[index] = el;
               }}
               type="button"
+              className="xp-mono"
               aria-current={index === active ? "step" : undefined}
               aria-controls={`xp-card-${role.id}`}
               onClick={() => chooseRef.current(index)}
               onKeyDown={(event) => onRowKeyDown(event, index)}
             >
-              <span className="xp-mono">{role.railDate}</span>
-              <strong>{role.company}</strong>
+              {role.company}
             </button>
           ))}
         </div>
-        <a className="xp-rail-link xp-mono" href="#xp-more-title" onClick={onMoreClick}>
-          More experience <span aria-hidden="true">↓</span>
+        <a className="xp-rail-link xp-mono" href="#xp-more-title" aria-label="More experience" onClick={onMoreClick}>
+          More<span className="xp-rail-long">&nbsp;experience</span>
+          <span className="xp-rail-arrow" aria-hidden="true">
+            ↓
+          </span>
         </a>
       </nav>
 

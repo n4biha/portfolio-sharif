@@ -31,7 +31,6 @@ html:has(#xp-root) .site-load-screen {
   --xp-muted: #b9b8c4;
   --xp-lime: #dff884;
   --xp-grid-offset: 0px;
-  --xp-timeline-offset: 0px;
   /* the slim bar across the top, and the page’s side margin */
   --xp-bar-height: calc(62px + env(safe-area-inset-top, 0px));
   --xp-pad: clamp(18px, 5vw, 62px);
@@ -180,91 +179,72 @@ html:has(#xp-root) .site-load-screen {
   margin-top: 13px;
 }
 
-/* ---------- index + card stack ---------- */
+/* ---------- role tabs + card stack ---------- */
 #xp-root .xp-layout {
   flex: 1 0 auto;
-  display: grid;
-  grid-template-columns: clamp(107px, 12vw, 132px) minmax(0, 1fr);
-  gap: clamp(14px, 3.2vw, 38px);
-  margin-top: clamp(18px, min(2.6vw, 3.2svh), 29px);
-}
-#xp-root .xp-timeline {
-  align-self: start;
-  margin-top: 47px;
-}
-/* the cards take whatever height the window has left */
-#xp-root .xp-preview {
   display: flex;
   flex-direction: column;
-  min-width: 0;
+  margin-top: clamp(4px, min(1vw, 1.4svh), 12px);
 }
-#xp-root .xp-rail-label {
-  margin: 0 0 9px;
-  color: var(--xp-muted);
-}
-#xp-root .xp-rail-link {
-  display: inline-block;
-  margin-top: 14px;
-  color: var(--xp-light);
-  letter-spacing: 0.045em;
-  text-decoration: underline;
-  text-decoration-color: #74737f;
-  text-underline-offset: 4px;
-  white-space: nowrap;
-}
-#xp-root .xp-rail-link:hover {
-  text-decoration-color: var(--xp-accent);
-}
-#xp-root .xp-rail-link span {
-  color: var(--xp-accent);
+/* one quiet line above the cards: the three roles on the left, the way down
+   to the rest on the right. The cards are the main thing; this only steers. */
+#xp-root .xp-timeline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 18px;
 }
 #xp-root .xp-timeline-items {
+  display: flex;
+  gap: clamp(14px, 2.2vw, 28px);
+}
+#xp-root .xp-timeline :is(button, .xp-rail-link) {
   position: relative;
-  padding-left: 9px;
-  border-left: 1px solid #3c3b47;
-}
-/* the marker that slides down the index as the cards change */
-#xp-root .xp-timeline-items::before {
-  content: "";
-  position: absolute;
-  top: 7px;
-  left: -1px;
-  width: 2px;
-  height: 38px;
-  background: var(--xp-accent);
-  transform: translateY(var(--xp-timeline-offset));
-  transition: background-color 0.23s ease;
-}
-#xp-root .xp-timeline button {
-  display: grid;
-  align-content: center;
-  gap: 4px;
-  width: 100%;
-  height: 52px;
-  padding: 2px 4px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0;
   border: 0;
-  border-bottom: 1px solid var(--xp-line);
   border-radius: 0;
   background: transparent;
   color: var(--xp-muted);
-  font: inherit;
-  font-size: 13px;
-  line-height: 1.17;
-  text-align: left;
+  font-size: 11px;
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
+  transition: color 0.2s ease;
 }
-#xp-root .xp-timeline button strong {
-  font-weight: 500;
-}
-#xp-root .xp-timeline button:hover,
+#xp-root .xp-timeline :is(button, .xp-rail-link):hover,
 #xp-root .xp-timeline button[aria-current] {
   color: var(--xp-light);
 }
-#xp-root .xp-timeline button[aria-current] strong {
-  font-weight: 700;
+/* the chosen role gets a short line in its card's colour */
+#xp-root .xp-timeline button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 8px;
+  height: 1px;
+  background: var(--xp-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition:
+    transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 0.23s ease;
 }
-#xp-root .xp-timeline button[aria-current] .xp-mono {
+#xp-root .xp-timeline button[aria-current]::after {
+  transform: scaleX(1);
+}
+#xp-root .xp-rail-arrow {
+  margin-left: 0.6em;
   color: var(--xp-accent);
+}
+/* the cards take whatever height the window has left */
+#xp-root .xp-preview {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 #xp-root .xp-stage {
@@ -576,10 +556,6 @@ html:has(#xp-root) .site-load-screen {
 }
 
 /* ---------- more experience ---------- */
-#xp-root .xp-other {
-  /* takes the spare height, so the closing words sit at the foot of the screen */
-  flex: 1 0 auto;
-}
 #xp-root .xp-other h2 {
   font-size: clamp(27px, 4vw, 42px);
   font-weight: 600;
@@ -694,26 +670,6 @@ html:has(#xp-root) .site-load-screen {
 
 /* ---------- smaller screens ---------- */
 @media (max-width: 700px) {
-  #xp-root .xp-layout {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
-  }
-  #xp-root .xp-timeline {
-    margin: 0;
-  }
-  #xp-root .xp-timeline-items {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: 10px;
-    padding: 0;
-    border: 0;
-  }
-  #xp-root .xp-timeline-items::before {
-    display: none;
-  }
-  #xp-root .xp-timeline button {
-    height: 44px;
-  }
   #xp-root .xp-copy {
     padding: clamp(14px, 3vw, 23px);
   }
@@ -722,6 +678,10 @@ html:has(#xp-root) .site-load-screen {
   }
 }
 @media (max-width: 470px) {
+  /* on a phone the link down is just "More", so the line stays one line */
+  #xp-root .xp-rail-long {
+    display: none;
+  }
   #xp-root .xp-stage {
     max-height: none;
   }
@@ -755,6 +715,13 @@ html:has(#xp-root) .site-load-screen {
   }
 }
 @media (pointer: coarse) {
+  /* room for a finger */
+  #xp-root .xp-timeline :is(button, .xp-rail-link) {
+    min-height: 44px;
+  }
+  #xp-root .xp-timeline button::after {
+    bottom: 11px;
+  }
   #xp-root .xp-hint-desktop {
     display: none;
   }
@@ -770,10 +737,11 @@ html:has(#xp-root) .site-load-screen {
   #xp-root .xp-close {
     transition: none;
   }
-  #xp-root :is(.xp-backs i, .xp-timeline-items::before, .xp-other-trigger, .xp-other-panel) {
+  #xp-root :is(.xp-backs i, .xp-other-trigger, .xp-other-panel) {
     transition: none;
   }
-  #xp-root .xp-timeline-items::before {
+  #xp-root .xp-timeline :is(button, .xp-rail-link),
+  #xp-root .xp-timeline button::after {
     transition: none;
   }
 }
