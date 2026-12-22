@@ -3469,7 +3469,8 @@ html[data-site-loading="true"] body {
   position: absolute;
   left: 12px;
   right: 12px;
-  top: calc(60px + env(safe-area-inset-top, 0px));
+  /* just under the round menu button, which ends at 64px (or 12px + 40px below a notch) */
+  top: calc(max(1.5rem, env(safe-area-inset-top, 0px) + 0.75rem) + 48px);
   border-radius: 16px;
   padding: 10px;
   box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.55);
@@ -3602,6 +3603,12 @@ html[data-site-loading="true"] body {
 
 /* =================== PROJECTS (mobile) =================== */
 .m-proj { padding-top: 8px; }
+/* a phone on its side is wider than 769px, where the site is drawn at 80%; the
+   phone list is already phone-sized, so draw it at full size */
+html:has(.m-flow--route) {
+  zoom: 1;
+  --site-unscale: 1;
+}
 /* standalone routes on phones (StandalonePage's .m-flow--route shell): the route's
    section is the FIRST thing under the fixed navbar, so it takes the About
    section's top clearance (see .m-about), and fills the screen so the footer stays
@@ -3696,7 +3703,9 @@ html[data-site-loading="true"] body {
 .m-mfooter-cta { max-width: 300px; margin: 0 auto; }
 .m-mfooter-resume {
   display: inline-block;
-  margin-top: 14px;
+  /* the padding is room for a finger; the margins take it back out of the layout */
+  margin: 2px 0 -12px;
+  padding: 12px 10px;
   font-family: var(--font-body), system-ui, sans-serif;
   font-size: 14px;
   font-weight: 600;
@@ -3705,11 +3714,6 @@ html[data-site-loading="true"] body {
   text-underline-offset: 3px;
 }
 .m-mfooter .m-about-socials { margin-top: 22px; }
-.m-mfooter-ps {
-  margin: 24px 0 0;
-  font-style: italic;
-  color: var(--m-ink-soft);
-}
 .m-mfooter-credit {
   display: flex;
   flex-direction: column;

@@ -40,8 +40,12 @@ function PhoneShell({ active, children }) {
   );
 }
 
+// Narrow screens, plus a phone on its side: wider than 768px, but far too short
+// for the desktop scene, whose nav sat on top of the scrolling content.
+const PHONE = "(max-width: 768px), (pointer: coarse) and (max-height: 500px)";
+
 export default function StandalonePage({ active, mobile, children }) {
-  const { isMobile, mounted } = useIsMobile();
+  const { isMobile, mounted } = useIsMobile(PHONE);
   if (mounted && isMobile) return <PhoneShell active={active}>{mobile}</PhoneShell>;
   return children;
 }

@@ -76,6 +76,12 @@ const LEAN_MS = 280;
 // With a picture picked the ball leans less, so the picture stays put.
 const LEAN_PICKED = 0.4;
 
+// How far the pictures reach from the ball's middle, up or down, in radii.
+const REACH = 1.3;
+// On a short phone the ball shrinks to stay clear of the words, but never
+// below this share of the screen's width.
+const MIN_RADIUS = 0.25;
+
 const clamp = (low: number, value: number, high: number) => Math.max(low, Math.min(high, value));
 const easeOut = (t: number) => 1 - (1 - t) ** 4;
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
@@ -166,6 +172,7 @@ export function mountAboutGallery(
 
   let width = 0;
   let radius = 1; // of the ball, in px
+  let wordsHeight = 0; // of the opening words and the arrows under them, on a phone
   let pull = 0.005; // radians the ball turns per px dragged
   let facingNow: Quat = home; // how the ball is turned
   let goal: Quat | null = null; // where it is being turned to, if anywhere
@@ -212,12 +219,32 @@ export function mountAboutGallery(
     }
   }
 
+  // A phone has the opening words under the ball, not beside it. Where they
+  // would meet, the ball moves up and shrinks to fit the space above them.
+  function fitAboveWords(height: number) {
+    const header = dialog.querySelector<HTMLElement>(".nb-about-header");
+    const words = dialog.querySelector<HTMLElement>(".nb-about-caption");
+    if (!header || !words || !tiles.length) return;
+    // a picked picture's words are short; keep the opening ones' measure
+    if (selected === null || !wordsHeight) {
+      wordsHeight = height - (words.getBoundingClientRect().top - viewport.getBoundingClientRect().top);
+    }
+    const top = header.offsetHeight;
+    const bottom = height - wordsHeight - 8;
+    const middle = tiles[0].el.offsetTop;
+    if (middle + radius * REACH <= bottom) return;
+    radius = Math.min(radius, Math.max((bottom - top) / (2 * REACH), width * MIN_RADIUS));
+    viewport.style.setProperty("--ball-y", `${Math.max(top + radius * REACH, Math.min(middle, bottom - radius * REACH)).toFixed(1)}px`);
+  }
+
   // Size the ball and the pictures for the current window.
   function measure() {
     width = viewport.clientWidth;
     const height = viewport.clientHeight;
     if (!width || !height || still()) return;
     radius = Math.min(width * 0.36, height * 0.27, 300);
+    viewport.style.removeProperty("--ball-y"); // back to the place home.css gives it
+    if (width <= 620 && height > 480) fitAboveWords(height);
     // so a picture at the front stays roughly under the finger that drags it
     pull = 1 / (radius * 1.4);
     const unit = radius * 0.56;

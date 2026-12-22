@@ -1003,10 +1003,6 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
   transform: scale(0.92);
 }
 
-.nb-about-arrows button:hover {
-  border-color: #6a6975;
-}
-
 .nb-about-close {
   gap: 8px;
 }
@@ -1019,9 +1015,16 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
   stroke-width: 1.25;
 }
 
-.nb-about-close:hover,
-.nb-about-arrows button:hover {
-  color: var(--nb-mint);
+/* only with a real pointer: a tap would leave the button stuck in mint */
+@media (hover: hover) {
+  .nb-about-close:hover,
+  .nb-about-arrows button:hover {
+    color: var(--nb-mint);
+  }
+
+  .nb-about-arrows button:hover {
+    border-color: #6a6975;
+  }
 }
 
 /* The words, set the way Apple sets a product page: a big, tight, bold
@@ -1100,6 +1103,18 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
 
   .nb-about-controls {
     justify-content: flex-end;
+  }
+}
+
+/* The plain grid (reduced motion) scrolls behind the words on a phone: solid
+   black under them so they stay readable, and room to scroll the last row clear. */
+@media (max-width: 620px) {
+  .nb-gallery[data-still="true"] {
+    padding-bottom: 360px;
+  }
+
+  .nb-gallery[data-still="true"] ~ .nb-about-footer {
+    background: linear-gradient(to top, #000 calc(100% - 50px), transparent);
   }
 }
 
@@ -1214,8 +1229,38 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
   transition: color 160ms ease;
 }
 
-.nb-contact-link:is(:hover, :focus-visible) .nb-contact-handle {
+.nb-contact-link:focus-visible .nb-contact-handle {
   color: #f5f5f7;
+}
+
+@media (hover: hover) {
+  .nb-contact-link:hover .nb-contact-handle {
+    color: #f5f5f7;
+  }
+}
+
+/* A phone on its side: a smaller bold line and tighter rows, so all three fit
+   under the title bar. If a screen is shorter still, this part scrolls. */
+@media (max-height: 480px) {
+  .nb-contact-body {
+    align-content: safe center;
+    gap: 16px;
+    padding-block: calc(62px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+
+  .nb-contact-words h3 {
+    font-size: 36px;
+  }
+
+  .nb-contact-words p {
+    margin-top: 6px;
+    font-size: 16px;
+  }
+
+  .nb-contact-link {
+    min-height: 48px;
+  }
 }
 
 /* arriving: the bold line, the sentence, then the rows one after another */

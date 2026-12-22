@@ -122,8 +122,12 @@ html:has(#xp-root) .site-load-screen {
   stroke: currentColor;
   stroke-width: 1.25;
 }
-#xp-root .xp-close:hover {
-  color: var(--xp-lime);
+/* hover looks only where there is a real pointer: on a phone a tap would leave
+   them stuck on */
+@media (hover: hover) {
+  #xp-root .xp-close:hover {
+    color: var(--xp-lime);
+  }
 }
 #xp-root .xp-close:active {
   transform: scale(0.92);
@@ -233,9 +237,13 @@ html:has(#xp-root) .site-load-screen {
   cursor: pointer;
   transition: color 0.2s ease;
 }
-#xp-root .xp-timeline :is(button, .xp-rail-link):hover,
 #xp-root .xp-timeline button[aria-current] {
   color: var(--xp-light);
+}
+@media (hover: hover) {
+  #xp-root .xp-timeline :is(button, .xp-rail-link):hover {
+    color: var(--xp-light);
+  }
 }
 /* the chosen role gets a short line in its card's colour */
 #xp-root .xp-timeline button::after {
@@ -640,11 +648,18 @@ html:has(#xp-root) .site-load-screen {
 }
 /* the one bright touch: on hover the name takes the row's own colour and
    slides a little to the right; an open row keeps the colour */
-#xp-root .xp-other-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) .xp-other-label strong {
+#xp-root .xp-other-trigger:is(:focus-visible, [aria-expanded="true"]) .xp-other-label strong {
   color: var(--xp-detail);
 }
-#xp-root .xp-other-trigger:is(:hover, :focus-visible) .xp-other-label strong {
+#xp-root .xp-other-trigger:focus-visible .xp-other-label strong {
   transform: translateX(8px);
+}
+/* only with a real pointer: a tap would leave a closed row coloured and shifted */
+@media (hover: hover) {
+  #xp-root .xp-other-trigger:hover .xp-other-label strong {
+    color: var(--xp-detail);
+    transform: translateX(8px);
+  }
 }
 #xp-root .xp-other-label span {
   font-size: 13px;
