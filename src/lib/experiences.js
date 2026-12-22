@@ -305,7 +305,7 @@ export const FEATURED_EXPERIENCES = [
 export const MORE_EXPERIENCES = [
   {
     id: "berkeley",
-    company: "Data Science Edu. Podcast · UC Berkeley",
+    company: "Data Science Education Podcast · UC Berkeley",
     role: "Co-Host & Operations Manager",
     date: "Feb 2026 – Present",
     dateTime: "2026-02",
