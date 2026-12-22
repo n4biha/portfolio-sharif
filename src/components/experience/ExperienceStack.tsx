@@ -43,6 +43,17 @@ const LAST = ROLES.length - 1;
 // and the longest the end of the stack holds one scroll back from the page.
 const WHEEL_QUIET_MS = 180;
 const WHEEL_HOLD_MS = 1500;
+// The pace of the stack. A wheel moves the cards by its distance over
+// WHEEL_TRAVEL (never more than WHEEL_MAX_STEP of a card per event), the cards
+// ease after it over FOLLOW seconds, and once it goes quiet they come to rest
+// on a whole card over SETTLE seconds. A card a wheel has pulled further than
+// WHEEL_COMMIT of the way goes on to the next one rather than back.
+const WHEEL_TRAVEL = 250;
+const WHEEL_MAX_STEP = 0.55;
+const WHEEL_COMMIT = 0.35;
+const FOLLOW_SECONDS = 0.55;
+const SETTLE_SECONDS = 0.8;
+const CHOOSE_SECONDS = 0.9;
 const COLORS = ROLES.map((role) => role.color);
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
@@ -227,7 +238,7 @@ export default function ExperienceStack() {
 
     const choose = (index: number) => {
       window.clearTimeout(settleTimer);
-      seek(index, 0.72);
+      seek(index, CHOOSE_SECONDS);
     };
     chooseRef.current = choose;
 
@@ -270,9 +281,11 @@ export default function ExperienceStack() {
       wheelMovedCards = true;
       lastCardMoveAt = event.timeStamp;
       window.clearTimeout(settleTimer);
-      seek(target + clamp(delta / 170, -0.84, 0.84), 0.38);
-      // Once the wheel goes quiet, come to rest on the nearest whole card.
-      settleTimer = window.setTimeout(() => seek(Math.round(target), 0.52), 135);
+      seek(target + clamp(delta / WHEEL_TRAVEL, -WHEEL_MAX_STEP, WHEEL_MAX_STEP), FOLLOW_SECONDS);
+      // Once the wheel goes quiet, come to rest on a whole card: the next one
+      // the way the wheel was going, unless it had barely left the last.
+      const rest = delta > 0 ? Math.ceil(target - WHEEL_COMMIT) : Math.floor(target + WHEEL_COMMIT);
+      settleTimer = window.setTimeout(() => seek(rest, SETTLE_SECONDS), 135);
     };
 
     // ---- swiping ----
