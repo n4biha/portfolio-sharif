@@ -151,14 +151,6 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
   object-position: 49% 65%;
 }
 
-/* the faint light that follows the pointer while the photo leans
-   (HomeIntro.tsx moves it and fades it in and out) */
-.nb-sheen {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
 .nb-caption {
   display: flex;
   flex-wrap: wrap;
