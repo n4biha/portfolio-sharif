@@ -46,10 +46,24 @@ type Props = {
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 const two = (n: number) => String(n).padStart(2, "0");
-// the colour, cut down to a card-shaped window: where the cover sits in the reel
-const windowAt = (spot: DOMRect) =>
-  `inset(${spot.top}px ${window.innerWidth - spot.right}px ${window.innerHeight - spot.bottom}px ${spot.left}px round ${spot.width * 0.022}px)`;
-const WHOLE_SCREEN = "inset(0px 0px 0px 0px round 0px)";
+// The sheet of colour behind an open project is a little larger than the
+// screen (projects.css). To start it as the card it is squeezed onto the
+// cover's spot in the reel, and its corners are rounded by as much as makes
+// them the card's own corners there. It then only ever moves and grows, which
+// the browser does without repainting anything; at full size its corners are
+// off the screen.
+const squeezeTo = (spot: DOMRect, sheet: DOMRect) => ({
+  x: spot.left - sheet.left,
+  y: spot.top - sheet.top,
+  scaleX: spot.width / sheet.width,
+  scaleY: spot.height / sheet.height,
+  transformOrigin: "0 0",
+});
+const cornersFor = (spot: DOMRect, sheet: DOMRect) => {
+  const corner = spot.width * 0.022;
+  return `${((corner * sheet.width) / spot.width).toFixed(2)}px / ${((corner * sheet.height) / spot.height).toFixed(2)}px`;
+};
+const FULL_SIZE = { x: 0, y: 0, scaleX: 1, scaleY: 1 };
 
 function ChapterSideView({ chapter }: { chapter: Chapter }) {
   const side = chapter.side;
@@ -134,7 +148,9 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
     // The card's colour spreads from the card to the whole screen. The card's
     // lit face melts into it at the very start, while the two still match, so
     // there is only ever one edge on the screen.
-    gsap.fromTo(bg, { clipPath: windowAt(origin) }, { clipPath: WHOLE_SCREEN, duration: 0.95, ease: "power3.inOut", clearProps: "clipPath" });
+    const sheet = bg.getBoundingClientRect();
+    bg.style.borderRadius = cornersFor(origin, sheet);
+    gsap.fromTo(bg, squeezeTo(origin, sheet), { ...FULL_SIZE, duration: 0.95, ease: "power3.inOut", clearProps: "transform" });
     const face = faceRef.current;
     if (face) gsap.fromTo(face, { opacity: 1 }, { opacity: 0, duration: 0.24, ease: "power1.out", clearProps: "opacity" });
     gsap.fromTo(
@@ -146,7 +162,7 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
     return () => {
       gsap.killTweensOf([hero, bg, face, ...rest]);
       gsap.set(hero, { clearProps: "transform" });
-      gsap.set(bg, { clearProps: "clipPath" });
+      gsap.set(bg, { clearProps: "transform" });
       if (face) gsap.set(face, { clearProps: "opacity" });
       gsap.set([...rest], { clearProps: "opacity,transform" });
     };
@@ -180,7 +196,10 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
       gsap.to(root.querySelectorAll("[data-rest]"), { opacity: 0, duration: 0.2, overwrite: true });
       // the colour draws back in to the card's spot, and the card's face
       // returns at the very end, once the two match again
-      gsap.fromTo(bg, { clipPath: WHOLE_SCREEN }, { clipPath: windowAt(spot), duration: 0.8, ease: "power3.inOut", overwrite: true });
+      gsap.set(bg, { clearProps: "transform" });
+      const sheet = bg.getBoundingClientRect();
+      bg.style.borderRadius = cornersFor(spot, sheet);
+      gsap.to(bg, { ...squeezeTo(spot, sheet), duration: 0.8, ease: "power3.inOut", overwrite: true });
       if (faceRef.current) gsap.to(faceRef.current, { opacity: 1, duration: 0.24, delay: 0.56, ease: "power1.in", overwrite: true });
       gsap.to(hero, {
         x: spot.left - from.left,

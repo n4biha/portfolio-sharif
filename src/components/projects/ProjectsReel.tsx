@@ -53,13 +53,14 @@ const COVER_MIN_TALL = 280;
 // it gently however the reel is moved. SPRING is how stiff it is (higher is
 // quicker); at 6.5 a cover takes about a second to come to rest.
 const SPRING = 6.5;
-// A wheel moves the covers by its distance over WHEEL_TRAVEL, never more than
-// WHEEL_MAX_STEP of a cover per event, and one push of the wheel (with the
+// THE WHEEL. One push of the wheel or the trackpad sends the reel to the next
+// cover, in one glide, exactly as an arrow key does: the covers never trail
+// after the fingers and then finish the move on their own, which reads as a
+// stutter. A push counts once it has travelled WHEEL_START pixels, so a hand
+// resting on the trackpad moves nothing. One push (with the
 // glide a trackpad adds after it) carries the reel one cover at most. A fresh
 // push can take the next cover once the last is GESTURE_HOLD ms old.
-const WHEEL_TRAVEL = 380;
-const WHEEL_MAX_STEP = 0.35;
-const WHEEL_COMMIT = 0.18;
+const WHEEL_START = 6;
 const WHEEL_QUIET = 140;
 const GESTURE_HOLD = 380;
 // a held arrow key moves one cover per this many ms
@@ -140,11 +141,18 @@ export default function ProjectsReel() {
     let pull = 0;
     let shown = 0;
     let running = false;
-    let settleTimer: number | undefined;
     // the cover leaning toward the mouse, if one is
     let leaning: HTMLElement | null = null;
     // the middle cover's width
     let w = 0;
+
+    // Each cover's shade, and what was last written to each cover. A frame
+    // writes only what the compositor can apply by itself (a transform, an
+    // opacity), and writes the rest only when it changes, so moving the reel
+    // never makes the browser work out styles or repaint a cover.
+    const shades = cards.map((card) => card?.querySelector<HTMLElement>(".pj-card-shade") ?? null);
+    const layer = cards.map(() => -1);
+    const seen = cards.map(() => true);
 
     const paint = () => {
       const pos = playhead.pos;
@@ -160,9 +168,18 @@ export default function ProjectsReel() {
         const x = side * w * (t * SIDE_SHIFT + beyond * STACK_SHIFT);
         const z = -w * (turned * SIDE_DEPTH + beyond * STACK_DEPTH + pull * PULL_BACK);
         card.style.transform = `translate3d(${x.toFixed(2)}px, 0, ${z.toFixed(2)}px) rotateY(${(-side * turned * SIDE_TURN).toFixed(3)}deg)`;
-        card.style.setProperty("--pj-dim", Math.min(0.8, turned * 0.46 + beyond * 0.22).toFixed(3));
-        card.style.zIndex = String(50 - Math.round(distance * 10));
-        card.style.visibility = distance > 3.2 ? "hidden" : "visible";
+        const shade = shades[index];
+        if (shade) shade.style.opacity = Math.min(0.8, turned * 0.46 + beyond * 0.22).toFixed(3);
+        const over = 50 - Math.round(distance * 10);
+        if (over !== layer[index]) {
+          layer[index] = over;
+          card.style.zIndex = String(over);
+        }
+        const show = distance <= 3.2;
+        if (show !== seen[index] || !card.style.visibility) {
+          seen[index] = show;
+          card.style.visibility = show ? "visible" : "hidden";
+        }
       });
       const caption = captionRef.current;
       if (caption) {
@@ -239,7 +256,6 @@ export default function ProjectsReel() {
     };
 
     const choose = (index: number, instant = false) => {
-      window.clearTimeout(settleTimer);
       relax();
       seek(index, instant);
     };
@@ -247,7 +263,7 @@ export default function ProjectsReel() {
 
     // ---- the wheel ----
     // one push of the wheel, with whatever glide follows it
-    let gesture = { from: 0, began: 0, last: 0, size: 0, way: 0 };
+    let gesture = { from: 0, began: 0, last: 0, size: 0, way: 0, travel: 0, taken: false };
 
     const onWheel = (event: WheelEvent) => {
       if (!event.cancelable || event.ctrlKey) return; // leave pinch-zoom alone
@@ -265,12 +281,15 @@ export default function ProjectsReel() {
       // than the glide had faded to, or a mouse wheel's even clicks.
       const again = size > gesture.size * 1.35 + 3 || (size >= 50 && size === gesture.size);
       if (now - gesture.last > WHEEL_QUIET || way !== gesture.way || (now - gesture.began > GESTURE_HOLD && again)) {
-        gesture = { from: clamp(Math.round(target), 0, LAST), began: now, last: now, size, way };
+        gesture = { from: clamp(Math.round(target), 0, LAST), began: now, last: now, size, way, travel: 0, taken: false };
       }
       gesture.last = now;
       gesture.size = size;
+      gesture.travel += size;
+      // this push has already moved the reel; the rest of it is its glide
+      if (gesture.taken || gesture.travel < WHEEL_START) return;
+      gesture.taken = true;
 
-      window.clearTimeout(settleTimer);
       relax();
 
       if (reduce.matches) {
@@ -279,12 +298,7 @@ export default function ProjectsReel() {
         return;
       }
 
-      const next = target + clamp(delta / WHEEL_TRAVEL, -WHEEL_MAX_STEP, WHEEL_MAX_STEP);
-      seek(clamp(next, gesture.from - 1, gesture.from + 1));
-      // Once the wheel goes quiet, come to rest on a whole cover: the next one
-      // the way the wheel was going, unless it had barely left the last.
-      const rest = way > 0 ? Math.ceil(target - WHEEL_COMMIT) : Math.floor(target + WHEEL_COMMIT);
-      settleTimer = window.setTimeout(() => seek(rest), WHEEL_QUIET);
+      seek(gesture.from + way);
     };
 
     // ---- swiping sideways ----
@@ -314,7 +328,6 @@ export default function ProjectsReel() {
           return;
         }
         swipe.taken = true;
-        window.clearTimeout(settleTimer);
         stop();
       }
       if (event.cancelable) event.preventDefault();
@@ -426,7 +439,6 @@ export default function ProjectsReel() {
       stage.removeEventListener("pointerdown", onPointerDown);
       reduce.removeEventListener("change", onReduceChange);
       resize.disconnect();
-      window.clearTimeout(settleTimer);
       stop();
       cards.forEach((card) => {
         const tilt = card?.querySelector(".pj-card-tilt");
@@ -597,7 +609,9 @@ export default function ProjectsReel() {
                 <span className="pj-card-tilt">
                   <span className="pj-card-face" />
                   <span className="pj-card-art" data-matte={isMatte(item.cover) || undefined}>
-                    <ProjectArt art={item.cover} sizes="(max-width: 640px) 84vw, 74vw" eager decorative />
+                    {/* the same sizes as the cover of the open project (ProjectCase.tsx), so
+                        opening one shows the very file already on screen */}
+                    <ProjectArt art={item.cover} sizes="100vw" eager decorative />
                   </span>
                   <span className="pj-card-shade" />
                 </span>

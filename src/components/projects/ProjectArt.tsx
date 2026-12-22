@@ -57,6 +57,9 @@ export default function ProjectArt({ art, sizes, eager = false, decorative = fal
             height={art.height}
             sizes={sizes}
             loading={loading}
+            // a cover is drawn in the same frame it appears in, so a card
+            // never opens as a blank panel that its picture pops into
+            decoding={eager ? "sync" : "async"}
             alt={decorative ? "" : art.alt}
             draggable={false}
           />

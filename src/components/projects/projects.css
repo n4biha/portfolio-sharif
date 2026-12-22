@@ -240,21 +240,24 @@ html:has(#xp-root.pj-root) {
 #xp-root .pj-card-art[data-matte] {
   inset: 8% 4.6%;
 }
-/* the covers to either side sit in shadow (--pj-dim, from ProjectsReel.tsx) */
+/* The covers to either side sit in shadow. ProjectsReel.tsx sets how deep, as
+   this layer's opacity, every frame the reel moves, so nothing here may ease
+   opacity: an easing would start afresh on every frame and trail behind. */
 #xp-root .pj-card-shade {
   position: absolute;
   inset: 0;
   display: block;
   border-radius: inherit;
   background: #000;
-  opacity: var(--pj-dim, 0);
+  opacity: 0;
   transform: translateZ(1px);
   pointer-events: none;
-  transition: opacity 0.25s ease;
+  transition: filter 0.25s ease;
 }
+/* under the mouse a side cover comes a little out of its shadow */
 @media (hover: hover) {
   #xp-root .pj-card:not([data-active]):hover .pj-card-shade {
-    opacity: calc(var(--pj-dim, 0) * 0.55);
+    filter: opacity(0.55);
   }
 }
 
@@ -612,9 +615,12 @@ html:has(#xp-root.pj-root) {
    case study opens (ProjectCase.tsx) */
 #xp-root .pj-case-bg {
   position: fixed;
-  inset: 0;
+  /* larger than the screen: it grows out of the card with rounded corners
+     (ProjectCase.tsx), and at full size they are out of sight */
+  inset: -6%;
   z-index: -1;
   background: var(--pj-paper, #f1f0f5);
+  will-change: transform;
 }
 
 /* the margin above: Projects (back) on the left */
