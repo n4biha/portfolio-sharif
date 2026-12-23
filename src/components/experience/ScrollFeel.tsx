@@ -67,8 +67,8 @@ export default function ScrollFeel() {
       "(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)",
       () => {
         const lenis = new Lenis({
-          lerp: 0.045, // the share of the way the page moves each frame: lower is slower and heavier
-          wheelMultiplier: 0.72, // each notch of the wheel asks for a little less page
+          lerp: 0.038, // the share of the way the page moves each frame: lower is slower and heavier
+          wheelMultiplier: 0.64, // each notch of the wheel asks for a little less page
           smoothWheel: true,
           syncTouch: false,
           autoRaf: false,
