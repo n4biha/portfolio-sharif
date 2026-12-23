@@ -24,9 +24,10 @@ export const viewport: Viewport = {
 };
 
 // The Experience page, in two screens. First: a three-card stack (Eko,
-// IBM, Dabble Health) that fills the screen. Below it: "Education" with the
-// two majors side by side, each a big title over its classes, then a short
-// "More experience" list that opens one row at a time, and a closing paragraph.
+// IBM, Dabble Health) that fills the screen. Below it: a short "More
+// experience" list that opens one row at a time, then "Education" with the
+// two majors side by side, each a big title over its classes, and a closing
+// paragraph.
 // Like About me it has a slim bar with Close, which goes back to the home page.
 // The words live in src/lib/experiences.js, the look in experience.css, the
 // motion in src/components/experience.
@@ -46,8 +47,8 @@ export default function ExperiencePage() {
         </div>
 
         <div id="xp-more" className="xp-lower">
-          <Education />
           <MoreExperience />
+          <Education />
 
           <footer className="xp-footer">
             <p className="xp-closing">{EXPERIENCE_CLOSING}</p>

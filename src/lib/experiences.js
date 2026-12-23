@@ -309,7 +309,7 @@ export const MORE_EXPERIENCES = [
     role: "Co-Host & Operations Manager",
     date: "Feb 2026 – Present",
     dateTime: "2026-02",
-    accent: "#d6c5ff",
+    accent: "#a5f0d6",
     description: [
       "Co-hosted interviews and ran production from guest outreach to release. Published ",
       { strong: "20 episodes" },
@@ -324,7 +324,7 @@ export const MORE_EXPERIENCES = [
     role: "Project Manager",
     date: "Jun – Aug 2026",
     dateTime: "2026-06",
-    accent: "#ffb89f",
+    accent: "#ffb5e4",
     description: [
       "Managed ",
       { strong: "20 concurrent data science research projects" },

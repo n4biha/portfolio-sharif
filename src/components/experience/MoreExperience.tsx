@@ -7,8 +7,8 @@ import RichText from "./RichText";
 
 /*
   "More experience": four rows, each a real button with the role in big
-  letters and the place underneath. On hover the whole row fills with its own colour, like a
-  highlighter, and the words turn dark; the colour fades out slowly once the
+  letters in the row's own colour and the place underneath. On hover the whole
+  row fills with that colour, like a highlighter, and the words turn dark; the colour fades out slowly once the
   pointer moves on, so a sweep down the list leaves a soft trail.
   Pressing a row slides its description open underneath, inside the colour;
   pressing it again closes it, and opening another row closes the one that
