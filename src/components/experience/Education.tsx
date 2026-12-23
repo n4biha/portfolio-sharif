@@ -14,6 +14,15 @@ import { EDUCATION } from "@/lib/experiences";
   with the keyboard, or tapping it on a phone) fills it with the major's
   colour, and the small line under the title says its course number.
 
+  Two things keep that steady. The mouse and the picked class (a tap, or the
+  keyboard) are remembered apart, so clicking from one class to the next never
+  wipes the one under the mouse. And the colour waits a moment before it
+  leaves, so crossing the gap to the next class goes straight from one to the
+  other without the small line flashing back in between.
+
+  The small line also keeps room for the longest thing it can say, so on a
+  narrow screen the classes never jump when it goes from two lines to one.
+
   Each title also has two little white signs of its own (SIGNS below) that pop
   out around it while the mouse is over the words, the way the shapes do round
   the letters on the home page. On a phone a tap brings them out for a moment.
@@ -26,6 +35,10 @@ type Program = (typeof EDUCATION.programs)[number];
 
 const SHAPES = ["star", "diamond", "dot", "pill"] as const;
 type ShapeKind = (typeof SHAPES)[number];
+
+// How long a class stays lit after the mouse leaves it: long enough to cross
+// the shape to the next class.
+const LINGER_MS = 140;
 
 // How long a tapped title keeps its signs out on a touch screen.
 const TAP_SIGNS_MS = 1700;
@@ -64,6 +77,9 @@ function TitleSigns({ id }: { id: string }) {
   );
 }
 
+// what the small line says for a class
+const courseLine = (course: Program["courses"][number]) => `${course.code} · ${course.name}`;
+
 // `--i` is each piece's place in the order they appear
 const place = (i: number) => ({ "--i": i }) as CSSProperties;
 
@@ -97,10 +113,18 @@ function layOut(program: Program, shapeOffset: number) {
 
 function ProgramBlock({ program, shapeOffset }: { program: Program; shapeOffset: number }) {
   const block = useRef<HTMLDivElement>(null);
-  // the class being pointed at, by course number
-  const [active, setActive] = useState<string | null>(null);
+  // the class under the mouse, by course number
+  const [hovered, setHovered] = useState<string | null>(null);
+  // the class picked by a tap or reached with the keyboard
+  const [picked, setPicked] = useState<string | null>(null);
+  // the mouse wins while it is over a class
+  const active = hovered ?? picked;
   // whether the last press came from a finger or pen rather than a mouse
   const byTouch = useRef(false);
+  // the wait before a class the mouse has left lets go
+  const linger = useRef(0);
+
+  useEffect(() => () => window.clearTimeout(linger.current), []);
 
   // a tap on the title brings its signs out for a moment (a mouse does it by
   // hovering: experience.css)
@@ -154,7 +178,17 @@ function ProgramBlock({ program, shapeOffset }: { program: Program; shapeOffset:
       </h3>
       {/* the small line: the major's note, or the course number of the class pointed at */}
       <p className="xp-mono xp-edu-bit xp-edu-note" style={place(1)} data-course={current ? "" : undefined} aria-hidden="true">
-        {current ? `${current.code} · ${current.name}` : program.note || " "}
+        {/* everything it can say, unseen and stacked in the same spot, so the
+            line is always as tall as the tallest of them */}
+        {[program.note, ...program.courses.map(courseLine)].filter(Boolean).map((line) => (
+          <span key={line} className="xp-edu-note-size">
+            {line}
+          </span>
+        ))}
+        {/* a new span for each change of words, so they fade in (experience.css) */}
+        <span key={current?.code ?? "note"} className="xp-edu-note-now">
+          {current ? courseLine(current) : program.note || " "}
+        </span>
       </p>
       {program.note ? <p className="sr-only">{program.note}</p> : null}
       <ul className="xp-edu-courses" role="list">
@@ -166,22 +200,35 @@ function ProgramBlock({ program, shapeOffset }: { program: Program; shapeOffset:
               tabIndex={0}
               data-active={active === course.code ? "" : undefined}
               onPointerEnter={(event) => {
-                if (event.pointerType === "mouse") setActive(course.code);
+                if (event.pointerType !== "mouse") return;
+                window.clearTimeout(linger.current);
+                setHovered(course.code);
               }}
               onPointerLeave={(event) => {
-                if (event.pointerType === "mouse") setActive(null);
+                if (event.pointerType !== "mouse") return;
+                window.clearTimeout(linger.current);
+                linger.current = window.setTimeout(
+                  () => setHovered((now) => (now === course.code ? null : now)),
+                  LINGER_MS,
+                );
               }}
               onPointerDown={(event) => {
                 byTouch.current = event.pointerType !== "mouse";
               }}
-              // a tap shows the course number, and a second tap puts it away
+              // a tap shows the course number, and a second tap puts it away;
+              // with a mouse the class under it is the one shown
               onClick={() => {
-                if (byTouch.current) setActive((now) => (now === course.code ? null : course.code));
+                setPicked((now) => (byTouch.current && now !== course.code ? course.code : null));
               }}
               onFocus={(event) => {
-                if (event.currentTarget.matches(":focus-visible")) setActive(course.code);
+                if (event.currentTarget.matches(":focus-visible")) setPicked(course.code);
               }}
-              onBlur={() => setActive(null)}
+              // moving on to another class leaves the choice to that class
+              onBlur={(event) => {
+                const next = event.relatedTarget;
+                if (next instanceof Element && next.closest(".xp-edu-course")) return;
+                setPicked(null);
+              }}
             >
               {words.map((word, index) => (
                 <span key={word.order} className="xp-edu-bit" style={place(word.order)}>
