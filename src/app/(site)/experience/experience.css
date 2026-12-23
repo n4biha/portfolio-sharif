@@ -706,11 +706,13 @@ html:has(#xp-root) .site-load-screen {
    underneath as one line of big bold words, with a small shape between one
    class and the next. Pointing at a class fills it with the major's colour
    and the small line under the title says its course number. */
-/* Education sits nearer the list than a full section gap, so its title is
-   already in sight when "More experience" is chosen, but far enough to read
-   as its own section; the closing words keep the full gap */
-#xp-root .xp-edu {
-  margin-top: clamp(48px, 6.8vw, 88px);
+/* Education opens the second screen. The blocks under it ("More experience",
+   then the closing words) each sit one --xp-block-gap below the last. */
+#xp-root .xp-lower {
+  --xp-block-gap: clamp(48px, 6.8vw, 88px);
+}
+#xp-root .xp-other {
+  margin-top: var(--xp-block-gap);
 }
 #xp-root .xp-edu-list {
   margin-top: 16px;
@@ -808,6 +810,30 @@ html:has(#xp-root) .site-load-screen {
   color: var(--xp-lime);
   font-size: 11px;
 }
+/* on a wide window the two majors stand side by side */
+@media (min-width: 1000px) {
+  #xp-root .xp-edu-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(32px, 4.4vw, 60px);
+    /* one line under both majors, instead of one under each */
+    border-bottom: 1px solid var(--xp-line);
+  }
+  #xp-root .xp-edu-program {
+    border-bottom: 0;
+  }
+  #xp-root .xp-edu-title {
+    font-size: clamp(40px, 4.6vw, 64px);
+  }
+  #xp-root .xp-edu-courses {
+    font-size: clamp(17px, 1.75vw, 23px);
+  }
+  /* two lines kept for the small line, so the classes start level in both
+     columns and nothing shifts when a long course name appears */
+  #xp-root .xp-edu-note {
+    min-height: 2.9em;
+  }
+}
 /* Coming into view (Education.tsx sets data-reveal once its script runs):
    the title, then each word and shape, fades in where it stands, first to
    last. The shapes also grow to size; nothing slides. Only the way in is
@@ -832,10 +858,10 @@ html:has(#xp-root) .site-load-screen {
 }
 
 /* ---------- closing words and credits ---------- */
-/* the closing words sit as far below the list as "More experience" sits
-   below the cards (--xp-section-gap), so the three blocks are evenly spaced */
+/* the closing words sit as far below the list as the list sits below
+   Education (--xp-block-gap), so the blocks are evenly spaced */
 #xp-root .xp-footer {
-  margin-top: var(--xp-section-gap);
+  margin-top: var(--xp-block-gap);
 }
 #xp-root .xp-closing {
   max-width: 65ch;
@@ -862,7 +888,7 @@ html:has(#xp-root) .site-load-screen {
   }
 }
 @media (max-width: 470px) {
-  /* on a phone the link down is just "More", so the line stays one line */
+  /* on a phone the link down is just "Education", so the line stays one line */
   #xp-root .xp-rail-long {
     display: none;
   }
