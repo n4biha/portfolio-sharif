@@ -44,9 +44,15 @@ html:has(#xp-root) .site-load-screen {
   --xp-hero-head: clamp(0px, min(1.8vw, 2.4svh), 26px);
   --xp-layout-top: clamp(4px, min(1vw, 1.4svh), 12px);
   --xp-tabs-height: 36px;
+  /* the page's small capitals share one size: the labels ("Work", "Education",
+     "More experience"), the role line, the link down and the hint. It eases
+     down on a narrow phone so the role line stays one line. The dates and
+     the credits are a step smaller. */
+  --xp-label: clamp(11px, 3vw, 12px);
+  --xp-small: 11px;
   /* the small "Work" label over the role line: its words, the space under
      them, its rule and the gap to the role line */
-  --xp-work-head: 35px;
+  --xp-work-head: 36px;
   --xp-preview-max: min(calc(64vw + 106px), 690px);
   --xp-hero-spare: max(
     0px,
@@ -219,7 +225,7 @@ html:has(#xp-root) .site-load-screen {
 }
 #xp-root .xp-work-title {
   color: var(--xp-muted);
-  font: 500 11px/1.45 var(--xp-mono-face);
+  font: 500 var(--xp-label) / 1.45 var(--xp-mono-face);
   letter-spacing: 0.105em;
   text-transform: uppercase;
 }
@@ -246,7 +252,7 @@ html:has(#xp-root) .site-load-screen {
   border-radius: 0;
   background: transparent;
   color: var(--xp-muted);
-  font-size: 11px;
+  font-size: var(--xp-label);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -578,6 +584,7 @@ html:has(#xp-root) .site-load-screen {
   display: flex;
   align-items: center;
   color: var(--xp-muted);
+  font-size: var(--xp-label);
   white-space: nowrap;
 }
 #xp-root .xp-hint span:first-child {
@@ -585,7 +592,7 @@ html:has(#xp-root) .site-load-screen {
   color: var(--xp-accent);
   /* the arrow is not in IBM Plex Mono, so name the system face it falls back to */
   font-family: ui-monospace, monospace;
-  font-size: 15px;
+  font-size: 1.3em;
 }
 #xp-root .xp-hint-touch {
   display: none;
@@ -597,13 +604,14 @@ html:has(#xp-root) .site-load-screen {
 
 /* ---------- more experience ---------- */
 /* A plain list led by its type: a small label, then each role in big
-   letters with the place underneath and the dates on the right.
+   letters in its own colour, like the majors in Education, with the place
+   underneath and the dates on the right, both in small capitals.
    Pointing at a row fills it with the row's own colour, like a highlighter,
    and the words turn dark. The colour comes in quickly and leaves slowly, so
    moving down the list leaves a soft trail. An open row stays filled. */
 #xp-root :is(.xp-other, .xp-edu) h2 {
   color: var(--xp-muted);
-  font: 500 11px/1.45 var(--xp-mono-face);
+  font: 500 var(--xp-label) / 1.45 var(--xp-mono-face);
   letter-spacing: 0.105em;
   text-transform: uppercase;
   scroll-margin-top: calc(var(--xp-bar-height) + 20px);
@@ -661,7 +669,7 @@ html:has(#xp-root) .site-load-screen {
   align-items: baseline;
   gap: 6px 18px;
   width: 100%;
-  padding: clamp(15px, 2vw, 20px) 0;
+  padding: clamp(18px, 2.3vw, 26px) 0;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -677,23 +685,37 @@ html:has(#xp-root) .site-load-screen {
 }
 #xp-root .xp-other-label {
   display: grid;
-  gap: 6px;
+  gap: clamp(8px, 1vw, 11px);
 }
+/* the role wears the row's colour; it turns dark when the row fills with it */
 #xp-root .xp-other-label strong {
-  font-size: clamp(21px, 2.5vw, 30px);
+  color: var(--xp-detail);
+  font-size: clamp(24px, 3vw, 36px);
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.045em;
   text-wrap: balance;
+  transition: color 320ms ease 140ms;
 }
-#xp-root .xp-other-label span {
-  font-size: 13px;
+#xp-root .xp-other-item:has(.xp-other-trigger:is(:focus-visible, [aria-expanded="true"])) .xp-other-label strong {
+  color: var(--xp-other-ink);
+  transition: color 360ms cubic-bezier(0.4, 0, 0.2, 1);
 }
-/* the role and the dates are a quieter shade of the row's own words, so they
-   turn dark with it */
+@media (hover: hover) {
+  #xp-root .xp-other-item:hover .xp-other-label strong {
+    color: var(--xp-other-ink);
+    transition: color 360ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+/* the place and the dates: small tracked capitals, the size of the line under
+   a major. They are a quieter shade of the row's own words, so they turn dark
+   with it */
 #xp-root .xp-other-list :is(.xp-other-label span, time) {
   color: inherit;
-  opacity: 0.72;
+  opacity: 0.86;
+  font: 500 clamp(12px, 1.15vw, 14px) / 1.45 var(--xp-mono-face);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 #xp-root .xp-other-list time {
   white-space: nowrap;
@@ -732,12 +754,12 @@ html:has(#xp-root) .site-load-screen {
    underneath as one line of big bold words, with a small shape between one
    class and the next. Pointing at a class fills it with the major's colour
    and the small line under the title says its course number. */
-/* Education opens the second screen. The blocks under it ("More experience",
+/* "More experience" opens the second screen. The blocks under it (Education,
    then the closing words) each sit one --xp-block-gap below the last. */
 #xp-root .xp-lower {
-  --xp-block-gap: clamp(48px, 6.8vw, 88px);
+  --xp-block-gap: clamp(56px, 7.8vw, 104px);
 }
-#xp-root .xp-other {
+#xp-root .xp-edu {
   margin-top: var(--xp-block-gap);
 }
 #xp-root .xp-edu-list {
@@ -760,7 +782,7 @@ html:has(#xp-root) .site-load-screen {
   min-height: 1.45em;
   margin-top: clamp(10px, 1.2vw, 14px);
   color: #dad9e0;
-  font-size: clamp(12px, 1.15vw, 14px);
+  font-size: clamp(12.5px, 1.2vw, 14.5px);
   letter-spacing: 0.08em;
   white-space: pre-wrap;
   transition: color 300ms ease;
@@ -834,7 +856,7 @@ html:has(#xp-root) .site-load-screen {
 #xp-root .xp-edu-extra {
   margin-top: clamp(16px, 2vw, 22px);
   color: var(--xp-lime);
-  font-size: 11px;
+  font-size: var(--xp-label);
 }
 /* on a wide window the two majors stand side by side */
 @media (min-width: 1000px) {
@@ -884,8 +906,8 @@ html:has(#xp-root) .site-load-screen {
 }
 
 /* ---------- closing words and credits ---------- */
-/* the closing words sit as far below the list as the list sits below
-   Education (--xp-block-gap), so the blocks are evenly spaced */
+/* the closing words sit as far below Education as Education sits below
+   the list (--xp-block-gap), so the blocks are evenly spaced */
 #xp-root .xp-footer {
   margin-top: var(--xp-block-gap);
 }
@@ -899,7 +921,7 @@ html:has(#xp-root) .site-load-screen {
 #xp-root .xp-credits {
   margin-top: 20px;
   color: var(--xp-muted);
-  font-size: 10px;
+  font-size: var(--xp-small);
 }
 #xp-root .xp-credits a {
   color: inherit;
@@ -913,8 +935,15 @@ html:has(#xp-root) .site-load-screen {
     padding: clamp(14px, 3vw, 23px);
   }
 }
+/* on a narrow window the hint drops "or choose a role", so it stays on one
+   line beside the label */
+@media (max-width: 620px) {
+  #xp-root .xp-hint-long {
+    display: none;
+  }
+}
 @media (max-width: 470px) {
-  /* on a phone the link down is just "Education" and the hint just "Swipe the
+  /* on a phone the link down is just "More" and the hint just "Swipe the
      cards", so each line stays one line */
   #xp-root :is(.xp-rail-long, .xp-hint-long) {
     display: none;
@@ -977,6 +1006,7 @@ html:has(#xp-root) .site-load-screen {
   #xp-root :is(.xp-backs i, .xp-other-panel),
   #xp-root .xp-other-item,
   #xp-root .xp-other-item::before,
+  #xp-root .xp-other-label strong,
   #xp-root :is(.xp-edu-bit, .xp-edu-course, .xp-edu-note) {
     transition: none !important;
   }
