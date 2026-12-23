@@ -1274,7 +1274,7 @@ html:has(#xp-root) .site-load-screen {
 }
 @media (min-width: 761px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
   #xp-root .xp-hero {
-    min-height: calc(100svh + 190svh);
+    min-height: calc(100svh + 160svh);
   }
   #xp-root .xp-layout {
     position: sticky;
@@ -1283,7 +1283,7 @@ html:has(#xp-root) .site-load-screen {
   #xp-root .xp-hero-track {
     display: block;
     flex: none;
-    height: 190svh;
+    height: 160svh;
   }
 }
 /* the next screen is a sheet that slides up over the cards: rounded corners
@@ -1378,7 +1378,7 @@ html:has(#xp-root) .site-load-screen {
   }
   #xp-root .xp-other-track {
     display: block;
-    height: 102svh;
+    height: 87svh;
   }
 }
 #xp-root .xp-edu-shape--star {

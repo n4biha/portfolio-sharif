@@ -38,7 +38,7 @@ import { scrollPull } from "./scrollPull";
   On a laptop the page's own scroll walks the cards too. The stack holds still
   at the top of the page while an empty track after it is scrolled (the
   holding still is experience.css, as for the "More experience" deck), and
-  each screen or so of scrolling brings the next card,
+  each four-fifths of a screen of scrolling brings the next card,
   which takes its time coming in; then the page moves on. The cards and the page are kept in step both ways: bring a card
   forward by hand (the wheel over the cards, a role name, an arrow key, a
   swipe) and the page is put where that card belongs, which shows nothing,
@@ -67,7 +67,7 @@ const SETTLE_SECONDS = 1.05;
 const CHOOSE_SECONDS = 0.9;
 // How long a card takes to come in when the page's scroll brings it: slower
 // than a click, so scrolling down the page feels unhurried.
-const SCROLL_SECONDS = 1.6;
+const SCROLL_SECONDS = 1.35;
 // After a wheel or a finger has moved the cards by hand, how long the page's
 // scroll waits before it may move them again.
 const HAND_FIRST_MS = 400;
