@@ -14,6 +14,10 @@ import { EDUCATION } from "@/lib/experiences";
   with the keyboard, or tapping it on a phone) fills it with the major's
   colour, and the small line under the title says its course number.
 
+  Each title also has two little white signs of its own (SIGNS below) that pop
+  out around it while the mouse is over the words, the way the shapes do round
+  the letters on the home page. On a phone a tap brings them out for a moment.
+
   Until the script has run every word is simply there, so the section reads
   the same with no script and for people who ask for less motion.
 */
@@ -22,6 +26,43 @@ type Program = (typeof EDUCATION.programs)[number];
 
 const SHAPES = ["star", "diamond", "dot", "pill"] as const;
 type ShapeKind = (typeof SHAPES)[number];
+
+// How long a tapped title keeps its signs out on a touch screen.
+const TAP_SIGNS_MS = 1700;
+
+// The two white signs for each major, drawn as plain lines on a 24 by 24
+// square: a small one by the first letter and a larger one after the last.
+// Data Science gets a plus and a rising bar chart; Cognitive Science a spark
+// and three linked points.
+const SPARK = "M12 3c1 6 3 8 9 9-6 1-8 3-9 9-1-6-3-8-9-9 6-1 8-3 9-9z";
+const SIGNS: Record<string, { small: string; large: string; dots?: [number, number][] }> = {
+  "data-science": { small: "M12 4v16M4 12h16", large: "M5 21v-6M12 21V9M19 21V3" },
+  "cognitive-science": {
+    small: SPARK,
+    large: "M6 17l5-9M13 8l5 8M8 19h9",
+    dots: [
+      [12, 6],
+      [5, 19],
+      [19, 19],
+    ],
+  },
+};
+
+function TitleSigns({ id }: { id: string }) {
+  const signs = SIGNS[id];
+  if (!signs) return null;
+  return (
+    <>
+      <svg className="xp-edu-sign xp-edu-sign--small" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d={signs.small} />
+      </svg>
+      <svg className="xp-edu-sign xp-edu-sign--large" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d={signs.large} />
+        {signs.dots?.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="2.4" />)}
+      </svg>
+    </>
+  );
+}
 
 // `--i` is each piece's place in the order they appear
 const place = (i: number) => ({ "--i": i }) as CSSProperties;
@@ -61,6 +102,12 @@ function ProgramBlock({ program, shapeOffset }: { program: Program; shapeOffset:
   // whether the last press came from a finger or pen rather than a mouse
   const byTouch = useRef(false);
 
+  // a tap on the title brings its signs out for a moment (a mouse does it by
+  // hovering: experience.css)
+  const [signsOut, setSignsOut] = useState(false);
+  const signsTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(signsTimer.current), []);
+
   // hide the pieces once the script is running, then let them in when the
   // major is scrolled into view
   useEffect(() => {
@@ -90,7 +137,20 @@ function ProgramBlock({ program, shapeOffset }: { program: Program; shapeOffset:
   return (
     <div ref={block} className="xp-edu-program" style={{ "--xp-edu-accent": program.accent } as CSSProperties}>
       <h3 className="xp-edu-bit xp-edu-title" style={place(0)}>
-        {program.title}
+        {/* the words and their signs; the signs stand just outside the words */}
+        <span
+          className="xp-edu-title-words"
+          data-signs={signsOut ? "" : undefined}
+          onPointerDown={(event) => {
+            if (event.pointerType === "mouse") return;
+            window.clearTimeout(signsTimer.current);
+            setSignsOut(true);
+            signsTimer.current = window.setTimeout(() => setSignsOut(false), TAP_SIGNS_MS);
+          }}
+        >
+          {program.title}
+          <TitleSigns id={program.id} />
+        </span>
       </h3>
       {/* the small line: the major's note, or the course number of the class pointed at */}
       <p className="xp-mono xp-edu-bit xp-edu-note" style={place(1)} data-course={current ? "" : undefined} aria-hidden="true">
