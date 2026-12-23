@@ -799,10 +799,10 @@ html:has(#xp-root) .site-load-screen {
   stroke-width: 3.2;
   stroke-linecap: round;
 }
-/* the small white line under the two majors */
+/* the small lime line under the two majors */
 #xp-root .xp-edu-extra {
   margin-top: clamp(16px, 2vw, 22px);
-  color: #fff;
+  color: var(--xp-lime);
   font-size: 11px;
 }
 /* Coming into view (Education.tsx sets data-reveal once its script runs):
