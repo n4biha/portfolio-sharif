@@ -1154,6 +1154,115 @@ html:has(#xp-root) .site-load-screen {
   scale: 0.3;
 }
 
+/* ---------- the feel of scrolling ---------- */
+/* ScrollFeel.tsx ties these numbers to how far the page has scrolled; each is
+   0 when its section is at rest, so without it nothing moves.
+   --xp-away: 0 with the card stack on screen, 1 once the next screen covers it
+   --xp-sink: the same journey at an even pace, for how far the stack has sunk
+   --xp-edge: 1 while the next screen is sliding up as a sheet, 0 once it is in place
+   --xp-lip: 0 until that sheet has started to show, so no edge sits at the foot of the first screen
+   --xp-typed: how much of an Education title has been typed so far, 0 to 1 of its width
+   --xp-caret: the same, in pixels, for where the caret stands
+   --xp-spin: 0 to 1 while Education crosses the screen */
+#xp-root .xp-layout {
+  transform-origin: 50% 58%;
+  scale: calc(1 - var(--xp-away, 0) * 0.045);
+  opacity: calc(1 - var(--xp-away, 0) * 0.62);
+  /* the stack leaves at a slower pace than the page, so the sheet overtakes it */
+  translate: 0 calc(var(--xp-sink, 0) * 30svh);
+}
+/* the next screen is a sheet that slides up over the cards: rounded corners and
+   a faint edge while it travels, square and edgeless once it has arrived */
+#xp-root .xp-lower {
+  position: relative;
+  z-index: 1;
+  background: var(--xp-bg);
+  border-radius: calc(var(--xp-edge, 0) * clamp(20px, 2.6vw, 34px)) calc(var(--xp-edge, 0) * clamp(20px, 2.6vw, 34px)) 0 0;
+  box-shadow: 0 -1px 0 0 color-mix(in srgb, var(--xp-muted) calc(var(--xp-edge, 0) * var(--xp-lip, 0) * 34%), transparent);
+}
+/* An Education title being typed by the scroll: its letters are uncovered
+   from the left where they stand, with a caret after the last one. Once the
+   whole title is typed the cover is gone, so its signs have room again. */
+#xp-root .xp-edu-title {
+  position: relative;
+}
+#xp-root .xp-edu-title[data-typing] .xp-edu-title-words {
+  clip-path: inset(-0.5em calc((1 - var(--xp-typed, 1)) * 100%) -0.5em -1.5em);
+}
+#xp-root .xp-edu-title[data-typing] {
+  opacity: 1;
+  transition: none;
+}
+#xp-root .xp-edu-title[data-typing="on"]::after {
+  content: "";
+  position: absolute;
+  top: 0.1em;
+  left: calc(var(--xp-caret, 0px) + 0.07em);
+  width: 0.05em;
+  height: 0.82em;
+  border-radius: 0.03em;
+  background: var(--xp-edu-accent);
+  animation: xp-caret 900ms steps(2, jump-none) infinite;
+}
+@keyframes xp-caret {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.15;
+  }
+}
+/* The small line and the classes come into view from behind an edge: each
+   word starts a line lower, hidden below its own baseline, and is uncovered
+   as it rises, first word to last. Nothing is seen out of place. */
+#xp-root .xp-edu-program[data-reveal] .xp-edu-bit:not(.xp-edu-title, .xp-edu-shape) {
+  position: relative;
+}
+#xp-root .xp-edu-program[data-reveal="shown"] .xp-edu-bit:not(.xp-edu-title, .xp-edu-shape) {
+  top: 0;
+  clip-path: inset(-0.2em -0.3em 0 -0.3em);
+  transition:
+    opacity 200ms ease,
+    top 760ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    clip-path 760ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 300ms ease;
+  transition-delay:
+    calc(var(--i) * 34ms + 80ms),
+    calc(var(--i) * 34ms + 80ms),
+    calc(var(--i) * 34ms + 80ms),
+    0ms;
+}
+#xp-root .xp-edu-program[data-reveal="armed"] .xp-edu-bit:not(.xp-edu-title, .xp-edu-shape) {
+  top: 1.15em;
+  clip-path: inset(-0.2em -0.3em 1.15em -0.3em);
+}
+
+/* The deck holds still while the scroll opens its cards (MoreExperience.tsx):
+   it sticks in the middle of the screen, and the empty track after it is the scrolling that
+   the cards take up, a third of it for each card after the first. */
+#xp-root .xp-other-track {
+  display: none;
+}
+@media (min-width: 761px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+  /* held in the middle of the screen, never higher than just under the bar;
+     the deck with its label is about 424px tall */
+  #xp-root .xp-other {
+    --xp-pin-top: max(var(--xp-lower-head), calc(50svh - 212px));
+    margin-top: calc(var(--xp-pin-top) - var(--xp-lower-head));
+  }
+  #xp-root .xp-other-pin {
+    position: sticky;
+    top: var(--xp-pin-top);
+  }
+  #xp-root .xp-other-track {
+    display: block;
+    height: 102svh;
+  }
+}
+#xp-root .xp-edu-shape--star {
+  transform: rotate(calc(var(--xp-spin, 0) * 240deg));
+}
+
 /* ---------- closing words and credits ---------- */
 /* the closing words sit as far below Education as Education sits below
    the list (--xp-block-gap), so the blocks are evenly spaced */

@@ -1,4 +1,5 @@
 import gsap from "gsap";
+import { scrollPull } from "./scrollPull";
 
 /*
   A slow, eased scroll down to a section of the page ("More experience").
@@ -20,6 +21,19 @@ export function glideTo(section: HTMLElement, focusOn?: HTMLElement) {
     return;
   }
 
+  const duration = Math.max(0.7, Math.min(1.2, Math.abs(top - window.scrollY) / 800));
+
+  // The page has a smooth scroller (a mouse or trackpad): it does the moving,
+  // with the same start-gently, settle-softly curve, and stops if the visitor
+  // scrolls.
+  if (scrollPull.lenis) {
+    scrollPull.lenis.scrollTo(top, {
+      duration,
+      easing: (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2),
+    });
+    return;
+  }
+
   const position = { y: window.scrollY };
   const stopOn = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
   const stop = () => {
@@ -28,7 +42,7 @@ export function glideTo(section: HTMLElement, focusOn?: HTMLElement) {
   };
   const tween = gsap.to(position, {
     y: top,
-    duration: Math.max(0.7, Math.min(1.2, Math.abs(top - position.y) / 800)),
+    duration,
     ease: "power2.inOut",
     onUpdate: () => window.scrollTo(0, position.y),
     onComplete: stop,

@@ -4,6 +4,7 @@ import ExperienceBar from "@/components/experience/ExperienceBar";
 import ExperienceStack from "@/components/experience/ExperienceStack";
 import MoreExperience from "@/components/experience/MoreExperience";
 import Education from "@/components/experience/Education";
+import ScrollFeel from "@/components/experience/ScrollFeel";
 import { EXPERIENCE_CLOSING } from "@/lib/experiences";
 import "./experience.css";
 
@@ -35,6 +36,8 @@ export default function ExperiencePage() {
   return (
     <div id="xp-root" className={`${instrumentSans.variable} ${plexMono.variable}`}>
       <ExperienceBar />
+      {/* ties a little movement to the scroll; it draws nothing itself */}
+      <ScrollFeel />
 
       <main className="xp-main" aria-labelledby="xp-title">
         <div className="xp-hero">
