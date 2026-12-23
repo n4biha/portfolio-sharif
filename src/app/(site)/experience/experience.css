@@ -102,7 +102,12 @@ html:has(#xp-root) .site-load-screen {
   /* solid behind the words, so a card scrolling underneath never shows through them */
   background: linear-gradient(to bottom, var(--xp-bg) 70%, transparent);
   pointer-events: none;
-  animation: xp-fade 600ms ease 220ms backwards;
+  /* the bar is pinned to the top of the screen, so the screen's middle is
+     half a screen below its own top edge */
+  transform-origin: 50% 50svh;
+  animation:
+    xp-fade 600ms ease 220ms backwards,
+    xp-zoom-in 700ms cubic-bezier(0.16, 1, 0.3, 1) 120ms backwards;
 }
 #xp-root :is(.xp-bar-name, .xp-close) {
   font: 400 11px/1.3 var(--xp-mono-face);
@@ -142,26 +147,48 @@ html:has(#xp-root) .site-load-screen {
   transform: scale(0.92);
 }
 
-/* ---------- arriving and leaving, like About me ----------
-   Arriving: the bar and the page fade in where they stand; nothing moves.
-   Leaving (Close sets data-closing, see ExperienceBar.tsx): everything sinks
-   a little and fades back to black before the home page takes over. */
+/* ---------- arriving and leaving ----------
+   The same step, with the same timings, that the home page takes behind
+   About me (.nb-home in home.css). The Projects page shares it.
+   Arriving is a zoom in: the bar and the page start a little small and come
+   up to full size as they fade in.
+   Leaving is a zoom out (Close sets data-closing, see ExperienceBar.tsx):
+   they step back, shrinking a little as they fade to black, before the home
+   page takes over.
+   Both turn about the middle of the screen. --xp-zoom-y is how far down the
+   page that is; ExperienceBar.tsx sets it, so it holds after scrolling too. */
 @keyframes xp-fade {
   from {
     opacity: 0;
   }
 }
-@keyframes xp-out {
+@keyframes xp-zoom-in {
+  from {
+    transform: scale(0.94);
+  }
+}
+@keyframes xp-fade-out {
   to {
     opacity: 0;
-    transform: translateY(10px);
+  }
+}
+@keyframes xp-zoom-out {
+  to {
+    transform: scale(0.94);
   }
 }
 #xp-root .xp-main {
-  animation: xp-fade 720ms ease 120ms backwards;
+  transform-origin: 50% var(--xp-zoom-y, 50svh);
+  animation:
+    xp-fade 480ms cubic-bezier(0.3, 0, 0.2, 1) 120ms backwards,
+    xp-zoom-in 700ms cubic-bezier(0.16, 1, 0.3, 1) 120ms backwards;
 }
+/* the fade is over in 420ms (LEAVE_MS in ExperienceBar.tsx); the step back
+   runs a little longer, out of sight */
 #xp-root[data-closing] :is(.xp-bar, .xp-main) {
-  animation: xp-out 420ms ease both;
+  animation:
+    xp-fade-out 420ms ease both,
+    xp-zoom-out 560ms cubic-bezier(0.22, 0.7, 0.2, 1) both;
 }
 
 /* ---------- page frame: two screens ---------- */
@@ -283,8 +310,35 @@ html:has(#xp-root) .site-load-screen {
   transform: scaleX(1);
 }
 #xp-root .xp-rail-arrow {
+  display: inline-block;
   margin-left: 0.6em;
   color: var(--xp-accent);
+}
+/* the arrow dips twice, rests, and dips again, to say there is more below.
+   Pointing at the link holds it down. */
+@keyframes xp-nudge {
+  0%,
+  24%,
+  48%,
+  100% {
+    transform: none;
+  }
+  12%,
+  36% {
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #xp-root .xp-rail-arrow {
+    animation: xp-nudge 2.8s ease-in-out 1.6s infinite;
+  }
+  @media (hover: hover) {
+    #xp-root .xp-rail-link:hover .xp-rail-arrow {
+      animation: none;
+      transform: translateY(4px);
+      transition: transform 0.2s ease;
+    }
+  }
 }
 /* the cards take whatever height the window has left, up to a point: on a
    tall, narrow window they stop before they turn into towers, and on a big
@@ -603,12 +657,11 @@ html:has(#xp-root) .site-load-screen {
 }
 
 /* ---------- more experience ---------- */
-/* A plain list led by its type: a small label, then each role in big
-   letters in its own colour, like the majors in Education, with the place
-   underneath and the dates on the right, both in small capitals.
-   Pointing at a row fills it with the row's own colour, like a highlighter,
-   and the words turn dark. The colour comes in quickly and leaves slowly, so
-   moving down the list leaves a soft trail. An open row stays filled. */
+/* A deck of four colour cards in one row, overlapping a little. One is always
+   open and wide, with the place, the role, the description and the dates on
+   it. The other three are slim and a little tilted, and show only the role.
+   Pointing at a slim card, tapping it or reaching it with the keyboard slides
+   it open and closes the one that was open. */
 #xp-root :is(.xp-other, .xp-edu) h2 {
   color: var(--xp-muted);
   font: 500 var(--xp-label) / 1.45 var(--xp-mono-face);
@@ -617,136 +670,253 @@ html:has(#xp-root) .site-load-screen {
   scroll-margin-top: calc(var(--xp-bar-height) + 20px);
   outline: none;
 }
-#xp-root .xp-other-list {
-  /* how far the colour reaches past the words on each side */
-  --xp-other-bleed: min(18px, var(--xp-pad));
-  --xp-other-ink: #12131b;
+#xp-root .xp-deck-wrap {
   margin-top: 16px;
+  /* room under the rule for the open card, which sits a little higher */
+  padding-top: 30px;
   border-top: 1px solid var(--xp-line);
 }
-#xp-root .xp-other-item {
+#xp-root .xp-deck-row {
+  /* a slim card's width, the space inside a card, and how far each card
+     covers the one before it */
+  --xp-deck-closed: clamp(134px, 13vw, 166px);
+  --xp-deck-pad: clamp(18px, 1.9vw, 26px);
+  --xp-deck-lap: 12px;
+  --xp-deck-ink: #12131b;
+  --xp-deck-ease: cubic-bezier(0.3, 0.7, 0.2, 1);
+  /* lets the open card's words be sized from the row's width (cqw), so they
+     never re-wrap while the card is sliding open */
+  container-type: inline-size;
+  display: flex;
+  height: clamp(318px, 27vw, 350px);
+}
+#xp-root .xp-deck-card {
   position: relative;
-  isolation: isolate;
-  border-bottom: 1px solid var(--xp-line);
-  color: var(--xp-light);
-  /* leaving: the words wait a beat, then turn light as the colour fades */
-  transition: color 320ms ease 140ms;
-}
-/* the highlighter: the row's colour, behind the words */
-#xp-root .xp-other-item::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 calc(-1 * var(--xp-other-bleed));
+  z-index: var(--xp-deck-z);
+  flex: 0 0 var(--xp-deck-closed);
+  min-width: 0;
+  overflow: hidden;
+  /* the dark edge keeps overlapping cards reading as separate cards */
+  border: 2px solid var(--xp-bg);
+  border-radius: 18px;
   background: var(--xp-detail);
-  opacity: 0;
-  transition: opacity 650ms cubic-bezier(0.4, 0, 0.3, 1);
-  pointer-events: none;
+  color: var(--xp-deck-ink);
+  rotate: var(--xp-deck-tilt);
+  transition: flex-grow 500ms var(--xp-deck-ease), translate 500ms var(--xp-deck-ease),
+    rotate 500ms var(--xp-deck-ease);
 }
-/* lit: reached with the keyboard, or open */
-#xp-root .xp-other-item:has(.xp-other-trigger:is(:focus-visible, [aria-expanded="true"])) {
-  color: var(--xp-other-ink);
-  transition: color 360ms cubic-bezier(0.4, 0, 0.2, 1);
+#xp-root .xp-deck-card + .xp-deck-card {
+  margin-left: calc(-1 * var(--xp-deck-lap));
 }
-#xp-root .xp-other-item:has(.xp-other-trigger:is(:focus-visible, [aria-expanded="true"]))::before {
-  opacity: 1;
-  transition: opacity 440ms cubic-bezier(0.4, 0, 0.2, 1);
+/* the open card: straight, a little higher, on top, and as wide as the room left */
+#xp-root .xp-deck-card[data-open] {
+  z-index: 9;
+  flex-grow: 1;
+  translate: 0 -8px;
+  rotate: 0deg;
 }
-/* lit by pointing, only with a real pointer: a tap would leave a closed row lit */
-@media (hover: hover) {
-  #xp-root .xp-other-item:hover {
-    color: var(--xp-other-ink);
-    transition: color 360ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  #xp-root .xp-other-item:hover::before {
-    opacity: 1;
-    transition: opacity 440ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-}
-#xp-root .xp-other-trigger {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 6px 18px;
+/* a slim card's face, and the button for the whole card */
+#xp-root .xp-deck-tab {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
   width: 100%;
-  padding: clamp(18px, 2.3vw, 26px) 0;
+  padding: var(--xp-deck-pad);
   border: 0;
-  border-radius: 0;
+  border-radius: 14px;
   background: transparent;
   color: inherit;
-  text-align: left;
   font: inherit;
+  text-align: left;
   cursor: pointer;
 }
-/* the ring is dark and sits inside the row, where the colour is */
-#xp-root .xp-other-trigger:focus-visible {
-  outline-color: var(--xp-other-ink);
-  outline-offset: -5px;
+/* the ring is dark and sits inside the card, where the colour is */
+#xp-root .xp-deck-tab:focus-visible {
+  outline-color: var(--xp-deck-ink);
+  outline-offset: -6px;
 }
-#xp-root .xp-other-label {
-  display: grid;
-  gap: clamp(8px, 1vw, 11px);
+/* the slim face comes back a beat late, once the card is narrow again */
+#xp-root .xp-deck-tab > * {
+  transition: opacity 300ms ease 200ms;
 }
-/* the role wears the row's colour; it turns dark when the row fills with it */
-#xp-root .xp-other-label strong {
-  color: var(--xp-detail);
-  font-size: clamp(24px, 3vw, 36px);
+#xp-root .xp-deck-card[data-open] .xp-deck-tab {
+  cursor: default;
+}
+#xp-root .xp-deck-card[data-open] .xp-deck-tab > * {
+  opacity: 0;
+  transition-delay: 0s;
+}
+#xp-root .xp-deck-tab-name {
+  /* a fixed width, so the role does not re-wrap while the card slides */
+  width: calc(var(--xp-deck-closed) - var(--xp-deck-pad) - var(--xp-deck-lap) - 8px);
+  font-size: clamp(14px, 1.35vw, 17px);
   font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.045em;
-  text-wrap: balance;
-  transition: color 320ms ease 140ms;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
 }
-#xp-root .xp-other-item:has(.xp-other-trigger:is(:focus-visible, [aria-expanded="true"])) .xp-other-label strong {
-  color: var(--xp-other-ink);
-  transition: color 360ms cubic-bezier(0.4, 0, 0.2, 1);
+/* the open face: it waits a beat, so no words show while the card is narrow */
+#xp-root .xp-deck-panel {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
 }
-@media (hover: hover) {
-  #xp-root .xp-other-item:hover .xp-other-label strong {
-    color: var(--xp-other-ink);
-    transition: color 360ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
+#xp-root .xp-deck-card[data-open] .xp-deck-panel {
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 200ms;
 }
-/* the place and the dates: small tracked capitals, the size of the line under
-   a major. They are a quieter shade of the row's own words, so they turn dark
-   with it */
-#xp-root .xp-other-list :is(.xp-other-label span, time) {
-  color: inherit;
-  opacity: 0.86;
-  font: 500 clamp(12px, 1.15vw, 14px) / 1.45 var(--xp-mono-face);
+#xp-root .xp-deck-face {
+  display: flex;
+  flex-direction: column;
+  /* the open card's own width: the row, less three slim cards and their overlaps */
+  width: calc(100cqw - 3 * var(--xp-deck-closed) + 3 * var(--xp-deck-lap) - 4px);
+  height: 100%;
+  padding: var(--xp-deck-pad);
+}
+#xp-root .xp-deck-face :is(.xp-deck-place, time) {
+  font: 500 clamp(11px, 1.05vw, 13px) / 1.45 var(--xp-mono-face);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-#xp-root .xp-other-list time {
-  white-space: nowrap;
+#xp-root .xp-deck-place {
+  opacity: 0.82;
 }
-/* only the description opens, sliding out under a thin line inside the colour */
-#xp-root .xp-other-panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition: grid-template-rows 420ms cubic-bezier(0.3, 0.7, 0.2, 1), opacity 260ms ease;
+#xp-root .xp-deck-role {
+  margin-top: clamp(10px, 1.2vw, 16px);
+  font-size: clamp(23px, 3.3vw, 44px);
+  font-weight: 600;
+  line-height: 1.03;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
 }
-#xp-root .xp-other-trigger[aria-expanded="true"] + .xp-other-panel {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-#xp-root .xp-other-detail {
-  min-height: 0;
-  overflow: hidden;
-}
-#xp-root .xp-other-detail p {
-  /* the line runs the full row; the words keep a readable measure */
-  padding: 16px max(0px, calc(100% - 52ch)) 24px 0;
-  border-top: 1px solid rgb(18 19 27 / 0.16);
-  color: rgb(18 19 27 / 0.82);
-  font-size: 16px;
-  line-height: 1.5;
+#xp-root .xp-deck-text {
+  max-width: 46ch;
+  margin-top: clamp(12px, 1.4vw, 18px);
+  color: rgb(18 19 27 / 0.84);
+  font-size: clamp(14px, 1.35vw, 17px);
+  line-height: 1.48;
   letter-spacing: -0.01em;
 }
-#xp-root .xp-other-detail strong {
-  color: var(--xp-other-ink);
+#xp-root .xp-deck-text strong {
+  color: var(--xp-deck-ink);
   font-weight: 600;
+}
+/* the dates and the shape sit at the foot of the card */
+#xp-root .xp-deck-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+/* the small shapes, in the card's dark ink */
+#xp-root .xp-deck-shape {
+  flex: none;
+  display: block;
+  background: var(--xp-deck-ink);
+}
+#xp-root .xp-deck-shape--dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+}
+#xp-root .xp-deck-shape--diamond {
+  width: 11px;
+  height: 11px;
+  margin: 2px;
+  rotate: 45deg;
+}
+#xp-root .xp-deck-shape--pill {
+  width: 26px;
+  height: 11px;
+  border-radius: 6px;
+}
+#xp-root .xp-deck-shape--star {
+  width: 18px;
+  height: 18px;
+  background: none;
+  fill: none;
+  stroke: var(--xp-deck-ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+/* on a phone or a narrow window the deck turns on its side: a stack of bands,
+   each with its role, and the open one drops its details down */
+@media (max-width: 760px) {
+  #xp-root .xp-deck-wrap {
+    padding-top: 20px;
+  }
+  #xp-root .xp-deck-row {
+    display: block;
+    height: auto;
+  }
+  #xp-root .xp-deck-card,
+  #xp-root .xp-deck-card[data-open] {
+    rotate: none;
+    translate: none;
+  }
+  #xp-root .xp-deck-card + .xp-deck-card {
+    margin: -10px 0 0;
+  }
+  #xp-root .xp-deck-tab {
+    position: relative;
+    inset: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 20px 26px;
+  }
+  #xp-root .xp-deck-card:last-child .xp-deck-tab,
+  #xp-root .xp-deck-card[data-open] .xp-deck-tab {
+    padding-bottom: 16px;
+  }
+  #xp-root .xp-deck-card[data-open] .xp-deck-tab > * {
+    opacity: 1;
+  }
+  #xp-root .xp-deck-tab-name {
+    width: auto;
+    font-size: 21px;
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+  }
+  #xp-root .xp-deck-panel {
+    position: static;
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 420ms var(--xp-deck-ease), opacity 260ms ease;
+  }
+  #xp-root .xp-deck-card[data-open] .xp-deck-panel {
+    grid-template-rows: 1fr;
+    transition-delay: 0s;
+  }
+  #xp-root .xp-deck-face {
+    width: auto;
+    height: auto;
+    min-height: 0;
+    padding: 0 20px;
+    overflow: hidden;
+  }
+  /* the band already says the role and shows the shape */
+  #xp-root :is(.xp-deck-role, .xp-deck-foot .xp-deck-shape) {
+    display: none;
+  }
+  #xp-root .xp-deck-text {
+    margin-top: 10px;
+    font-size: 15px;
+  }
+  #xp-root .xp-deck-foot {
+    margin: 14px 0 30px;
+    padding-top: 0;
+  }
+  #xp-root .xp-deck-card:last-child .xp-deck-foot {
+    margin-bottom: 20px;
+  }
 }
 
 /* ---------- education ---------- */
@@ -789,6 +959,24 @@ html:has(#xp-root) .site-load-screen {
 }
 #xp-root .xp-edu-note[data-course] {
   color: var(--xp-edu-accent);
+}
+/* everything the line can say is stacked in one spot, unseen but for the one
+   showing, so the line is as tall as the tallest and the classes under it
+   never move (Education.tsx) */
+#xp-root .xp-edu-note {
+  display: grid;
+}
+#xp-root .xp-edu-note > span {
+  grid-area: 1 / 1;
+}
+#xp-root .xp-edu-note-size {
+  visibility: hidden;
+}
+/* each change of words fades in where it stands */
+@media (prefers-reduced-motion: no-preference) {
+  #xp-root .xp-edu-note-now {
+    animation: xp-fade 260ms ease backwards;
+  }
 }
 #xp-root .xp-edu-courses {
   margin: clamp(10px, 1.3vw, 16px) 0 0;
@@ -970,15 +1158,6 @@ html:has(#xp-root) .site-load-screen {
   #xp-root .xp-backs i:nth-child(2) {
     inset-inline: 12px;
   }
-  /* on a phone the colour runs to the edges of the screen */
-  #xp-root .xp-other-list {
-    --xp-other-bleed: var(--xp-pad);
-  }
-  /* and the dates go under the place */
-  #xp-root .xp-other-trigger {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
 }
 @media (pointer: coarse) {
   /* room for a finger */
@@ -1003,10 +1182,8 @@ html:has(#xp-root) .site-load-screen {
   #xp-root .xp-close {
     transition: none;
   }
-  #xp-root :is(.xp-backs i, .xp-other-panel),
-  #xp-root .xp-other-item,
-  #xp-root .xp-other-item::before,
-  #xp-root .xp-other-label strong,
+  #xp-root :is(.xp-backs i, .xp-deck-card, .xp-deck-panel),
+  #xp-root .xp-deck-tab > *,
   #xp-root :is(.xp-edu-bit, .xp-edu-course, .xp-edu-note) {
     transition: none !important;
   }
