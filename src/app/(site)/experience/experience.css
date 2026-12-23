@@ -1105,7 +1105,7 @@ html:has(#xp-root) .site-load-screen {
   margin-top: clamp(18px, 2.2vw, 26px);
   color: var(--xp-lime);
   /* larger than the other small labels: it is a credential, not a caption */
-  font-size: clamp(13px, 1.3vw, 16px);
+  font-size: clamp(12px, 1.1vw, 14px);
 }
 /* on a wide window the two majors stand side by side */
 @media (min-width: 1000px) {
