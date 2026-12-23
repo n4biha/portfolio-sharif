@@ -365,16 +365,12 @@ function ProgramBlock({ program, shapeOffset }: { program: Program; shapeOffset:
   }, []);
 
   const rows = layOut(program, shapeOffset);
-  // where the last word stands in the order the scroll lights things: the
-  // title's letters share the first six places, and every piece after it has
-  // one of its own (experience.css)
-  const lastPlace = 5 + (rows.at(-1)?.words.at(-1)?.order ?? 1);
 
   return (
     <div
       ref={block}
       className="xp-edu-program"
-      style={{ "--xp-edu-accent": program.accent, "--xp-places": lastPlace } as CSSProperties}
+      style={{ "--xp-edu-accent": program.accent } as CSSProperties}
     >
       <h3 className="xp-edu-bit xp-edu-title" style={place(0)}>
         <span className="sr-only">{program.title}</span>
