@@ -618,21 +618,21 @@ html:has(#xp-root) .site-load-screen {
 /* lit: reached with the keyboard, or open */
 #xp-root .xp-other-item:has(.xp-other-trigger:is(:focus-visible, [aria-expanded="true"])) {
   color: var(--xp-other-ink);
-  transition: color 200ms ease;
+  transition: color 360ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 #xp-root .xp-other-item:has(.xp-other-trigger:is(:focus-visible, [aria-expanded="true"]))::before {
   opacity: 1;
-  transition: opacity 240ms ease-out;
+  transition: opacity 440ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 /* lit by pointing, only with a real pointer: a tap would leave a closed row lit */
 @media (hover: hover) {
   #xp-root .xp-other-item:hover {
     color: var(--xp-other-ink);
-    transition: color 200ms ease;
+    transition: color 360ms cubic-bezier(0.4, 0, 0.2, 1);
   }
   #xp-root .xp-other-item:hover::before {
     opacity: 1;
-    transition: opacity 240ms ease-out;
+    transition: opacity 440ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
 #xp-root .xp-other-trigger {
