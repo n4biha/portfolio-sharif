@@ -359,6 +359,57 @@ export const MORE_EXPERIENCES = [
   },
 ];
 
+/**
+ * @typedef {object} EducationCourse
+ * @property {string} code   the course number, shown when the class is pointed at
+ * @property {string} name   how the class reads in the running line
+ *
+ * @typedef {object} EducationProgram
+ * @property {string} id
+ * @property {string} title
+ * @property {string} note    the small line under the title; "" for none
+ * @property {string} accent  the colour of the title, the shapes and the highlight
+ * @property {EducationCourse[]} courses
+ */
+
+// "Education", under "More experience": each major as a big title with its
+// classes set as one running line. Breadth courses are left out on purpose.
+export const EDUCATION = {
+  school: "University of California, Berkeley",
+  /** @type {EducationProgram[]} */
+  programs: [
+    {
+      id: "data-science",
+      title: "Data Science",
+      note: "Emphasis in Business & Industrial Analytics",
+      accent: "#ffb89f",
+      courses: [
+        { code: "DATA C8", name: "Data Science Foundations" },
+        { code: "DATA C100", name: "Principles & Techniques of Data Science" },
+        { code: "DATA C104", name: "Human Contexts & Ethics of Data" },
+        { code: "COMPSCI 61A", name: "Structure & Interpretation of Computer Programs" },
+        { code: "COMPSCI 61B", name: "Data Structures" },
+        { code: "ECON 2", name: "Introduction to Economics" },
+        { code: "LEGALST 122", name: "Cybersecurity in Context" },
+      ],
+    },
+    {
+      id: "cognitive-science",
+      title: "Cognitive Science",
+      note: "",
+      accent: "#d6c5ff",
+      courses: [
+        { code: "COGSCI 1", name: "Introduction to Cognitive Science" },
+        { code: "COGSCI C131", name: "Computational Models of Cognition" },
+        { code: "NEU C61", name: "Brain, Mind & Behavior" },
+        { code: "INDENG 170", name: "Industrial Design & Human Factors" },
+      ],
+    },
+  ],
+  // the small white line under the two majors
+  extra: "Certificate in Design Innovation · In progress",
+};
+
 // The closing paragraph under the list.
 export const EXPERIENCE_CLOSING =
   "I build and evaluate software and products around human decision-making systems. I listen to users, test/iterate fast, and turn what I learn into what gets built next.";
