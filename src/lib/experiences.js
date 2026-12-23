@@ -375,8 +375,9 @@ export const MORE_EXPERIENCES = [
 // "Education", under "More experience": each major as a big title with its
 // classes set as one running line. Breadth courses are left out on purpose.
 export const EDUCATION = {
+  // the school is not shown on the page; the small label over the majors
+  // reads "Education" and then this
   school: "University of California, Berkeley",
-  // the last piece of the small label over the majors
   label: "Relevant coursework",
   /** @type {EducationProgram[]} */
   programs: [
@@ -398,7 +399,7 @@ export const EDUCATION = {
     {
       id: "cognitive-science",
       title: "Cognitive Science",
-      note: "Emphasis in Human-Computer Interaction & Artificial Intelligence",
+      note: "Emphasis in Human-Computer Interaction & AI",
       accent: "#d6c5ff",
       courses: [
         { code: "COGSCI 1", name: "Introduction to Cognitive Science" },
