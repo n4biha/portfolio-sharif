@@ -34,6 +34,13 @@ import { EDUCATION } from "@/lib/experiences";
   out around it while the mouse is over the words, the way the shapes do round
   the letters on the home page. On a phone a tap brings them out for a moment.
 
+  The same mouse over the words opens a small white thought bubble that says
+  what the major is (`about` in experiences.js): two dots in the major's
+  colour lead from the end of the title to it. It closes when the mouse
+  leaves. On a phone a tap opens it, and a second tap, or a tap anywhere
+  else, closes it. It stands beside the title where there is room, and
+  otherwise just under the title's end (findSpot below).
+
   Until the script has run every word is simply there, so the section reads
   the same with no script and for people who ask for less motion.
 */
@@ -110,6 +117,139 @@ function TitleSigns({ id }: { id: string }) {
   );
 }
 
+// Where a title's thought bubble and its two dots stand, in pixels from the
+// top left corner of the title's words.
+type Spot = {
+  // beside the title, or under its end
+  place: "beside" | "below";
+  // the bubble's left edge and width; `y` is its middle when it is beside the
+  // title and its top edge when it is below
+  x: number;
+  y: number;
+  width: number;
+  // the middle of the small dot and of the larger one
+  near: [number, number];
+  far: [number, number];
+  // how far along the bubble's top edge it grows from, when it is below
+  from: number;
+};
+
+// The bubble is this wide where there is room, and never narrower than
+// BUBBLE_MIN beside a title: with less than that it goes below instead.
+const BUBBLE_WIDTH = 212;
+const BUBBLE_MIN = 176;
+// the least space kept between the bubble and the edge of the screen
+const SCREEN_EDGE = 12;
+// half the width of the small dot and of the larger one (experience.css)
+const NEAR_DOT = 3;
+const FAR_DOT = 5;
+
+// Works out where the bubble goes, from where the title's last letter stands
+// right now. The dots always start just right of that letter. Beside the
+// title the bubble stays clear of the white sign after the last letter, of
+// the other major's title and of the screen's edge; where that leaves too
+// little room it sits just under the title's end, moved left as far as it
+// needs to stay on the screen.
+function findSpot(words: HTMLElement): Spot | null {
+  const letters = words.querySelectorAll<HTMLElement>(".xp-edu-letter");
+  const last = letters[letters.length - 1];
+  const program = words.closest<HTMLElement>(".xp-edu-program");
+  if (!last || !program) return null;
+
+  const box = words.getBoundingClientRect();
+  const end = last.getBoundingClientRect();
+  const em = parseFloat(getComputedStyle(words).fontSize) || 48;
+  const screen = document.documentElement.clientWidth;
+
+  // the right edge of the last letter, and the middle and foot of its line
+  const endX = end.right - box.left;
+  const lineMiddle = end.top + end.height / 2 - box.top;
+  const lineFoot = lineMiddle + em / 2;
+  // the middle of the small letters, a little under the middle of the line
+  const letterMiddle = lineMiddle + em * 0.08;
+
+  const gap = Math.max(em * 0.14, 6);
+  const nearX = endX + gap + NEAR_DOT;
+
+  // beside the title: the dots run level, and the bubble starts past them
+  const farX = nearX + NEAR_DOT + Math.max(em * 0.14, 5) + FAR_DOT;
+  let left = farX + FAR_DOT + gap;
+  // the larger white sign stands above the dots, from 0.12em to 0.72em after
+  // the words (experience.css); the bubble starts past it
+  const onFirstLine = end.top - box.top < em * 0.5;
+  if (onFirstLine) left = Math.max(left, box.width + em * 0.72 + 6);
+  let limit = screen - SCREEN_EDGE - box.left;
+  // never over another major's title standing to the right
+  const others = program.parentElement?.querySelectorAll<HTMLElement>(".xp-edu-title-words") ?? [];
+  for (const other of others) {
+    if (other === words) continue;
+    const there = other.getBoundingClientRect();
+    const level = there.top < box.bottom + 80 && there.bottom > box.top - 80;
+    if (level && there.left > box.left + endX) limit = Math.min(limit, there.left - 18 - box.left);
+  }
+  if (limit - left >= BUBBLE_MIN) {
+    return {
+      place: "beside",
+      x: left,
+      y: letterMiddle,
+      width: Math.min(BUBBLE_WIDTH, limit - left),
+      near: [nearX, letterMiddle + 2],
+      far: [farX, letterMiddle - 2],
+      from: 0,
+    };
+  }
+
+  // below: the dots step down and to the right, and the bubble hangs under
+  // them, no further right than the major's own column
+  const width = Math.min(BUBBLE_WIDTH, screen - SCREEN_EDGE * 2);
+  const far: [number, number] = [nearX + Math.max(em * 0.16, 8), letterMiddle + 1 + Math.max(em * 0.22, 11)];
+  const column = program.getBoundingClientRect();
+  const rightmost = Math.min(column.right, screen - SCREEN_EDGE) - box.left - width;
+  const leftmost = SCREEN_EDGE - box.left;
+  const x = Math.max(leftmost, Math.min(far[0] - 34, rightmost));
+  return {
+    place: "below",
+    x,
+    y: Math.max(far[1] + FAR_DOT + 6, lineFoot + 4),
+    width,
+    near: [nearX, letterMiddle + 1],
+    far,
+    from: Math.max(18, Math.min(far[0] - x, width - 18)),
+  };
+}
+
+// The thought bubble and its dots. They are always there, unseen, and
+// experience.css brings them out while the title's words carry data-thought.
+function Thought({ about, spot }: { about: Program["about"]; spot: Spot | null }) {
+  const at = about.highlight ? about.text.indexOf(about.highlight) : -1;
+  const px = (value: number) => `${Math.round(value * 10) / 10}px`;
+  const dot = ([x, y]: [number, number]) => ({ left: px(x), top: px(y) });
+  return (
+    <span className="xp-edu-thought" data-place={spot?.place}>
+      <i className="xp-edu-thought-dot" style={spot ? dot(spot.near) : undefined} />
+      <i className="xp-edu-thought-dot" style={spot ? dot(spot.far) : undefined} />
+      <span
+        className="xp-edu-thought-bubble"
+        style={
+          spot
+            ? ({ left: px(spot.x), top: px(spot.y), width: px(spot.width), "--xp-thought-from": px(spot.from) } as CSSProperties)
+            : undefined
+        }
+      >
+        {at < 0 ? (
+          about.text
+        ) : (
+          <>
+            {about.text.slice(0, at)}
+            <mark>{about.highlight}</mark>
+            {about.text.slice(at + about.highlight.length)}
+          </>
+        )}
+      </span>
+    </span>
+  );
+}
+
 // what the small line says for a class
 const courseLine = (course: Program["courses"][number]) => `${course.code} · ${course.name}`;
 
@@ -165,6 +305,41 @@ function ProgramBlock({ program, shapeOffset }: { program: Program; shapeOffset:
   const signsTimer = useRef(0);
   useEffect(() => () => window.clearTimeout(signsTimer.current), []);
 
+  // The title's thought bubble: whether it is open, and where it stands. The
+  // place is kept after it closes, so it fades out where it was.
+  const words = useRef<HTMLSpanElement>(null);
+  const [thought, setThought] = useState(false);
+  const [spot, setSpot] = useState<Spot | null>(null);
+  // whether the last press on the title came from a finger or pen
+  const titleByTouch = useRef(false);
+
+  const openThought = () => {
+    const found = words.current ? findSpot(words.current) : null;
+    if (!found) return;
+    setSpot(found);
+    setThought(true);
+  };
+
+  // while it is open: measure again when the window changes size, and close
+  // on a press anywhere but the title
+  useEffect(() => {
+    if (!thought) return;
+    const place = () => {
+      const found = words.current ? findSpot(words.current) : null;
+      if (found) setSpot(found);
+    };
+    const away = (event: PointerEvent) => {
+      if (event.target instanceof Node && words.current?.contains(event.target)) return;
+      setThought(false);
+    };
+    window.addEventListener("resize", place);
+    document.addEventListener("pointerdown", away);
+    return () => {
+      window.removeEventListener("resize", place);
+      document.removeEventListener("pointerdown", away);
+    };
+  }, [thought]);
+
   // hide the pieces once the script is running, then let them in when the
   // major is scrolled into view
   useEffect(() => {
@@ -203,22 +378,42 @@ function ProgramBlock({ program, shapeOffset }: { program: Program; shapeOffset:
     >
       <h3 className="xp-edu-bit xp-edu-title" style={place(0)}>
         <span className="sr-only">{program.title}</span>
-        {/* the letters and their signs; the signs stand just outside the words */}
+        {/* the letters, their signs and the thought bubble; the signs and the
+            bubble stand just outside the words */}
         <span
+          ref={words}
           className="xp-edu-title-words"
           aria-hidden="true"
           data-signs={signsOut ? "" : undefined}
+          data-thought={thought ? "" : undefined}
           onPointerDown={(event) => {
+            titleByTouch.current = event.pointerType !== "mouse";
             if (event.pointerType === "mouse") return;
             window.clearTimeout(signsTimer.current);
             setSignsOut(true);
             signsTimer.current = window.setTimeout(() => setSignsOut(false), TAP_SIGNS_MS);
           }}
+          // a mouse opens the bubble by being over the words
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse") openThought();
+          }}
+          onPointerLeave={(event) => {
+            if (event.pointerType === "mouse") setThought(false);
+          }}
+          // a tap opens it, and a second tap puts it away
+          onClick={() => {
+            if (!titleByTouch.current) return;
+            if (thought) setThought(false);
+            else openThought();
+          }}
         >
           <TitleLetters text={program.title} />
           <TitleSigns id={program.id} />
+          <Thought about={program.about} spot={spot} />
         </span>
       </h3>
+      {/* the bubble's words, for a screen reader, straight after the major's name */}
+      <p className="sr-only">{program.about.text}</p>
       {/* the small line: the major's note, or the course number of the class pointed at */}
       <p className="xp-mono xp-edu-bit xp-edu-note" style={place(1)} data-course={current ? "" : undefined} aria-hidden="true">
         {/* everything it can say, unseen and stacked in the same spot, so the

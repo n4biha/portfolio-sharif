@@ -369,7 +369,12 @@ export const MORE_EXPERIENCES = [
  * @property {string} title
  * @property {string} note    the small line under the title; "" for none
  * @property {string} accent  the colour of the title, the shapes and the highlight
+ * @property {EducationAbout} about  the thought bubble that opens beside the title
  * @property {EducationCourse[]} courses
+ *
+ * @typedef {object} EducationAbout
+ * @property {string} text       what the bubble says, in one short sentence
+ * @property {string} highlight  the word or words of `text` set on the major's colour, spelled as in `text`; "" for none
  */
 
 // "Education", under "More experience": each major as a big title with its
@@ -386,6 +391,10 @@ export const EDUCATION = {
       title: "Data Science",
       note: "Emphasis in Business & Industrial Analytics",
       accent: "#e6b49b",
+      about: {
+        text: "Statistics, programming, and machine learning for turning data into decisions people can act on.",
+        highlight: "decisions",
+      },
       courses: [
         { code: "DATA C8", name: "Data Science Foundations" },
         { code: "DATA C100", name: "Principles & Techniques of Data Science" },
@@ -401,6 +410,10 @@ export const EDUCATION = {
       title: "Cognitive Science",
       note: "Emphasis in Human-Computer Interaction & AI",
       accent: "#cc9fc0",
+      about: {
+        text: "How people perceive, learn, and decide, studied through psychology, neuroscience, and computation.",
+        highlight: "people",
+      },
       courses: [
         { code: "COGSCI 1", name: "Introduction to Cognitive Science" },
         { code: "COGSCI C131", name: "Computational Models of Cognition" },

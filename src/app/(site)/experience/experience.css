@@ -1006,6 +1006,100 @@ html:has(#xp-root) .site-load-screen {
     transition: none;
   }
 }
+/* The title's thought bubble (Education.tsx): a small white bubble that says
+   what the major is. Two dots in the major's colour come out to the right of
+   the title's last letter, the nearer one smaller, and then the bubble pops
+   out past them. It stands beside the title where there is room and just
+   under the title's end where there is not; Education.tsx measures that and
+   sets where each piece goes. It is open while the words carry data-thought.
+   The title is lifted over the pieces that follow it, so the bubble lies on
+   top of the small line, the classes and the other major. */
+#xp-root .xp-edu-title {
+  position: relative;
+  z-index: 2;
+}
+#xp-root .xp-edu-title:has([data-thought]) {
+  z-index: 3;
+}
+#xp-root .xp-edu-thought {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+#xp-root .xp-edu-thought-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--xp-edu-accent);
+  opacity: 0;
+  scale: 0.2;
+  transition:
+    scale 140ms ease,
+    opacity 140ms ease;
+}
+#xp-root .xp-edu-thought-dot + .xp-edu-thought-dot {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+}
+#xp-root .xp-edu-thought-bubble {
+  position: absolute;
+  width: 212px;
+  padding: 10px 13px;
+  border-radius: 18px;
+  background: #fafaf7;
+  color: #12131b;
+  font: 500 12.5px/1.4 var(--xp-sans);
+  letter-spacing: normal;
+  text-wrap: pretty;
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    scale 140ms ease,
+    opacity 140ms ease;
+}
+/* it grows from the side nearest the dots: its left edge when it stands
+   beside the title, and the spot under the dots when it hangs below */
+#xp-root .xp-edu-thought[data-place="beside"] .xp-edu-thought-bubble {
+  translate: 0 -50%;
+  transform-origin: 0 50%;
+}
+#xp-root .xp-edu-thought[data-place="below"] .xp-edu-thought-bubble {
+  transform-origin: var(--xp-thought-from, 0) 0;
+}
+/* the word set on the major's colour */
+#xp-root .xp-edu-thought-bubble mark {
+  padding: 1px 5px;
+  border-radius: 7px;
+  background: var(--xp-edu-accent);
+  color: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* open: the near dot, the far dot, then the bubble, each popping from small */
+#xp-root .xp-edu-title-words[data-thought] :is(.xp-edu-thought-dot, .xp-edu-thought-bubble) {
+  opacity: 1;
+  scale: 1;
+  transition:
+    scale 450ms cubic-bezier(0.3, 1.6, 0.5, 1),
+    opacity 180ms ease;
+}
+#xp-root .xp-edu-title-words[data-thought] .xp-edu-thought-dot + .xp-edu-thought-dot {
+  transition-delay: 90ms;
+}
+#xp-root .xp-edu-title-words[data-thought] .xp-edu-thought-bubble {
+  transition-delay: 190ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  #xp-root .xp-edu-thought-dot,
+  #xp-root .xp-edu-thought-bubble,
+  #xp-root .xp-edu-title-words[data-thought] :is(.xp-edu-thought-dot, .xp-edu-thought-bubble) {
+    transition: none;
+  }
+}
 /* always one line tall, so nothing shifts when a course number appears;
    larger and lighter than the page’s other small capitals, to be read */
 #xp-root .xp-edu-note {
