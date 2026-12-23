@@ -87,7 +87,9 @@ export default function MoreExperience() {
         0,
         Math.min(
           last,
-          Math.floor(scrolled / (track.offsetHeight / last) + 0.5),
+          // equal shares of the track: rounding to the nearest card would
+          // leave the first one open for only half as long as the others
+          Math.floor(scrolled / (track.offsetHeight / (last + 1))),
         ),
       );
       if (index === shown) return;
