@@ -38,8 +38,9 @@ import { scrollPull } from "./scrollPull";
   On a laptop the page's own scroll walks the cards too. The stack holds still
   at the top of the page while an empty track after it is scrolled (the
   holding still is experience.css, as for the "More experience" deck), and
-  each four-fifths of a screen of scrolling brings the next card,
-  which takes its time coming in; then the page moves on. The cards and the page are kept in step both ways: bring a card
+  every card, the first included, has an equal share of that scrolling to
+  itself (a little over half a screen) before the next one comes in, taking
+  its time; then the page moves on. The cards and the page are kept in step both ways: bring a card
   forward by hand (the wheel over the cards, a role name, an arrow key, a
   swipe) and the page is put where that card belongs, which shows nothing,
   since the stack is holding still. So the next scroll always carries on from
@@ -300,7 +301,9 @@ export default function ExperienceStack() {
         placed = false;
         return;
       }
-      const index = clamp(Math.round((scrolled() / length) * LAST), 0, LAST);
+      // equal shares: rounding to the nearest card would give the first and
+      // the last only half as much scrolling as the one between them
+      const index = clamp(Math.floor((scrolled() / length) * (LAST + 1)), 0, LAST);
       if (!placed) {
         // arriving part-way down the page: the right card is simply there
         placed = true;

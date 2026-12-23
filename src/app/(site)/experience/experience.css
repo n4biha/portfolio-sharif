@@ -1171,14 +1171,14 @@ html:has(#xp-root) .site-load-screen {
 }
 /* The card stack holds still at the top of the page while the scroll walks
    its cards (ExperienceStack.tsx): the stack sticks where it stands, and the
-   empty track after it is the scrolling the cards take up, half of it for
-   each card after the first. A longer track is a slower walk. */
+   empty track after it is the scrolling the cards take up, an equal share
+   of it for each card. A longer track is a slower walk. */
 #xp-root .xp-hero-track {
   display: none;
 }
 @media (min-width: 761px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
   #xp-root .xp-hero {
-    min-height: calc(100svh + 160svh);
+    min-height: calc(100svh + 175svh);
   }
   #xp-root .xp-layout {
     position: sticky;
@@ -1187,7 +1187,7 @@ html:has(#xp-root) .site-load-screen {
   #xp-root .xp-hero-track {
     display: block;
     flex: none;
-    height: 160svh;
+    height: 175svh;
   }
 }
 /* the next screen is a sheet that slides up over the cards: rounded corners
@@ -1265,7 +1265,7 @@ html:has(#xp-root) .site-load-screen {
 
 /* The deck holds still while the scroll opens its cards (MoreExperience.tsx):
    it sticks in the middle of the screen, and the empty track after it is the scrolling that
-   the cards take up, a third of it for each card after the first. */
+   the cards take up, an equal share of it for each card. */
 #xp-root .xp-other-track {
   display: none;
 }
@@ -1282,7 +1282,7 @@ html:has(#xp-root) .site-load-screen {
   }
   #xp-root .xp-other-track {
     display: block;
-    height: 87svh;
+    height: 100svh;
   }
 }
 #xp-root .xp-edu-shape--star {
