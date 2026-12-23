@@ -18,13 +18,14 @@ import { scrollPull } from "./scrollPull";
 
   Second, a few numbers are tied to how far the page has scrolled, and
   experience.css turns those numbers into movement. Each one trails the scroll
-  by half a second.
+  by a little under a second.
 
   - the card stack steps back, dims and sinks at a slower pace while the next
     screen slides up over it like a sheet with rounded corners; the corners
     square off as the sheet reaches the top
   - each Education title types itself out, letter by letter with a caret, as
-    it is scrolled up the screen, and untypes when the page is scrolled back.
+    it is scrolled up the screen. What has been typed stays typed: scrolling
+    back up never takes letters away.
     The letters never move: they are uncovered where they stand.
   - the little stars between the classes turn as the page moves
 
@@ -55,7 +56,7 @@ export default function ScrollFeel() {
         {
           [name]: to,
           ease: "none",
-          scrollTrigger: { trigger, start, end, scrub: 0.6 },
+          scrollTrigger: { trigger, start, end, scrub: 0.9 },
         },
       );
 
@@ -66,8 +67,8 @@ export default function ScrollFeel() {
       "(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)",
       () => {
         const lenis = new Lenis({
-          lerp: 0.065, // the share of the way the page moves each frame: lower is slower and heavier
-          wheelMultiplier: 0.9,
+          lerp: 0.045, // the share of the way the page moves each frame: lower is slower and heavier
+          wheelMultiplier: 0.72, // each notch of the wheel asks for a little less page
           smoothWheel: true,
           syncTouch: false,
           autoRaf: false,
@@ -153,8 +154,11 @@ export default function ScrollFeel() {
             }
           };
           const typed = { letters: 0 };
+          // the most letters typed so far: scrolling back never takes any away
+          let reached = 0;
           const show = () => {
-            const n = Math.round(typed.letters);
+            const n = Math.max(reached, Math.round(typed.letters));
+            reached = n;
             if (stops.length !== count + 1 || n >= count) {
               title.removeAttribute("data-typing");
               return;
@@ -177,7 +181,7 @@ export default function ScrollFeel() {
                 trigger: title,
                 start: "clamp(top 88%)",
                 end: "clamp(top 50%)",
-                scrub: 0.6,
+                scrub: 0.9,
                 onRefresh: () => {
                   measure();
                   show();
