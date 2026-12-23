@@ -1169,6 +1169,27 @@ html:has(#xp-root) .site-load-screen {
   /* the stack leaves at a slower pace than the page, so the sheet overtakes it */
   translate: 0 calc(var(--xp-sink, 0) * 30svh);
 }
+/* The card stack holds still at the top of the page while the scroll walks
+   its cards (ExperienceStack.tsx): the stack sticks where it stands, and the
+   empty track after it is the scrolling the cards take up, half of it for
+   each card after the first. */
+#xp-root .xp-hero-track {
+  display: none;
+}
+@media (min-width: 761px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+  #xp-root .xp-hero {
+    min-height: calc(100svh + 96svh);
+  }
+  #xp-root .xp-layout {
+    position: sticky;
+    top: calc(var(--xp-bar-height) + var(--xp-hero-head) + var(--xp-layout-top));
+  }
+  #xp-root .xp-hero-track {
+    display: block;
+    flex: none;
+    height: 96svh;
+  }
+}
 /* the next screen is a sheet that slides up over the cards: rounded corners
    while it travels, square once it has arrived. It has no outline: it is seen
    only where it covers the cards. */

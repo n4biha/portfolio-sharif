@@ -8,6 +8,7 @@ import { FEATURED_EXPERIENCES } from "@/lib/experiences";
 import type { FeaturedExperience } from "@/lib/experiences";
 import RichText from "./RichText";
 import { glideTo } from "./glideTo";
+import { scrollPull } from "./scrollPull";
 
 /*
   The three-card stack at the top of the Experience page, with the line of
@@ -34,6 +35,16 @@ import { glideTo } from "./glideTo";
   card's bottom edge is on screen, and a swipe down once its top edge is, so on
   a small phone the page scrolls first and the whole card can be read.
 
+  On a laptop the page's own scroll walks the cards too. The stack holds still
+  at the top of the page while an empty track after it is scrolled (the
+  holding still is experience.css, as for the "More experience" deck), and
+  each half-screen or so of scrolling brings the next card; then the page
+  moves on. The cards and the page are kept in step both ways: bring a card
+  forward by hand (the wheel over the cards, a role name, an arrow key, a
+  swipe) and the page is put where that card belongs, which shows nothing,
+  since the stack is holding still. So the next scroll always carries on from
+  the card that is showing.
+
   With reduced motion nothing slides: the cards swap at once, one per gesture.
 */
 
@@ -54,6 +65,9 @@ const WHEEL_COMMIT = 0.35;
 const FOLLOW_SECONDS = 0.55;
 const SETTLE_SECONDS = 0.8;
 const CHOOSE_SECONDS = 0.9;
+// After a wheel or a finger has moved the cards by hand, how long the page's
+// scroll waits before it may move them again.
+const HAND_FIRST_MS = 400;
 const COLORS = ROLES.map((role) => role.color);
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
@@ -170,6 +184,9 @@ export default function ExperienceStack() {
   const layoutRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const deckRef = useRef<HTMLDivElement>(null);
+  // the empty stretch of page after the stack that the cards take up while
+  // the stack holds still; it has no height where the stack does not hold
+  const trackRef = useRef<HTMLDivElement>(null);
   const faceRefs = useRef<(HTMLElement | null)[]>([]);
   const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
   // Filled in by the effect below: "bring this card to the front".
@@ -179,7 +196,9 @@ export default function ExperienceStack() {
     const layout = layoutRef.current;
     const stage = stageRef.current;
     const deck = deckRef.current;
-    if (!layout || !stage || !deck) return;
+    const track = trackRef.current;
+    const hero = layout?.parentElement;
+    if (!layout || !stage || !deck || !track || !hero) return;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const playhead = { step: 0 };
@@ -236,15 +255,69 @@ export default function ExperienceStack() {
       gsap.to(playhead, { step: target, duration, ease: "power3.out", overwrite: true, onUpdate: update });
     };
 
+    // ---- the page's scroll and the cards, kept in step ----
+    // How much scrolling the cards take up while the stack holds still (0
+    // where it does not hold), and how far into it the page is.
+    const holdLength = () => track.offsetHeight;
+    const scrolled = () => -hero.getBoundingClientRect().top;
+    // the page has gone on past the stack
+    const pastHold = () => scrolled() > holdLength() + 2;
+    let handAt = -Infinity;
+
+    // Put the page where a card belongs. While the stack holds still this
+    // shows nothing, so it is done at once; from further down it is a glide.
+    const pageToCard = (index: number, glide: boolean) => {
+      const length = holdLength();
+      if (!length) return;
+      const y = window.scrollY + hero.getBoundingClientRect().top + (index / LAST) * length;
+      if (Math.abs(window.scrollY - y) < 2) return;
+      if (scrollPull.lenis) scrollPull.lenis.scrollTo(y, glide ? { duration: 0.9 } : { immediate: true });
+      else window.scrollTo({ top: y, behavior: glide ? "smooth" : "instant" });
+    };
+
     const choose = (index: number) => {
+      window.clearTimeout(settleTimer);
+      // from further down the page, the way back up brings the card with it
+      if (holdLength() && pastHold()) {
+        pageToCard(index, true);
+        return;
+      }
+      seek(index, CHOOSE_SECONDS);
+      pageToCard(index, false);
+    };
+    chooseRef.current = choose;
+
+    // The page's scroll brings the card for where the page is.
+    let frame = 0;
+    let placed = false;
+    const followPage = () => {
+      frame = 0;
+      const length = holdLength();
+      if (!length) {
+        placed = false;
+        return;
+      }
+      const index = clamp(Math.round((scrolled() / length) * LAST), 0, LAST);
+      if (!placed) {
+        // arriving part-way down the page: the right card is simply there
+        placed = true;
+        if (index !== Math.round(target)) seek(index, 0);
+        return;
+      }
+      if (swipe?.axis || performance.now() - handAt < HAND_FIRST_MS) return;
+      if (index === Math.round(target)) return;
       window.clearTimeout(settleTimer);
       seek(index, CHOOSE_SECONDS);
     };
-    chooseRef.current = choose;
+    const onPageScroll = () => {
+      if (!frame) frame = requestAnimationFrame(followPage);
+    };
 
     const onWheel = (event: WheelEvent) => {
       // Leave pinch-zoom and sideways scrolling alone.
       if (!event.cancelable || event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      // further down the page the wheel is the page's
+      if (holdLength() && pastHold()) return;
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1;
       const delta = event.deltaY * unit;
 
@@ -280,12 +353,16 @@ export default function ExperienceStack() {
       event.preventDefault();
       wheelMovedCards = true;
       lastCardMoveAt = event.timeStamp;
+      handAt = performance.now();
       window.clearTimeout(settleTimer);
       seek(target + clamp(delta / WHEEL_TRAVEL, -WHEEL_MAX_STEP, WHEEL_MAX_STEP), FOLLOW_SECONDS);
       // Once the wheel goes quiet, come to rest on a whole card: the next one
       // the way the wheel was going, unless it had barely left the last.
       const rest = delta > 0 ? Math.ceil(target - WHEEL_COMMIT) : Math.floor(target + WHEEL_COMMIT);
-      settleTimer = window.setTimeout(() => seek(rest, SETTLE_SECONDS), 135);
+      settleTimer = window.setTimeout(() => {
+        seek(rest, SETTLE_SECONDS);
+        pageToCard(clamp(rest, 0, LAST), false);
+      }, 135);
     };
 
     // ---- swiping ----
@@ -329,8 +406,10 @@ export default function ExperienceStack() {
             : forward
               ? card.bottom <= window.innerHeight + 24
               : card.top >= 56; // clear of the bar across the top
-        // No card that way, or more of this one to read: the page scrolls.
-        if (!event.cancelable || !inReach || (forward ? swipe.from >= LAST : swipe.from <= 0)) {
+        // No card that way, more of this one to read, or the page has gone on
+        // past the stack: the page scrolls.
+        const pagesTurn = holdLength() > 0 && pastHold();
+        if (!event.cancelable || !inReach || pagesTurn || (forward ? swipe.from >= LAST : swipe.from <= 0)) {
           swipe = null;
           return;
         }
@@ -369,6 +448,8 @@ export default function ExperienceStack() {
         else if (Math.abs(pull) > 0.2) step = Math.sign(pull);
       }
       seek(done.from + step, 0.5);
+      handAt = performance.now();
+      pageToCard(clamp(done.from + step, 0, LAST), false);
     }
 
     const onReduceChange = () => choose(Math.round(target));
@@ -379,6 +460,9 @@ export default function ExperienceStack() {
     stage.addEventListener("touchend", endSwipe);
     stage.addEventListener("touchcancel", endSwipe);
     reduce.addEventListener("change", onReduceChange);
+    window.addEventListener("scroll", onPageScroll, { passive: true });
+    window.addEventListener("resize", onPageScroll, { passive: true });
+    followPage();
     // The slide distance follows the card's height, so repaint when it changes.
     const resize = new ResizeObserver(paint);
     resize.observe(deck);
@@ -391,6 +475,9 @@ export default function ExperienceStack() {
       stage.removeEventListener("touchend", endSwipe);
       stage.removeEventListener("touchcancel", endSwipe);
       reduce.removeEventListener("change", onReduceChange);
+      window.removeEventListener("scroll", onPageScroll);
+      window.removeEventListener("resize", onPageScroll);
+      cancelAnimationFrame(frame);
       resize.disconnect();
       window.clearTimeout(settleTimer);
       window.clearTimeout(gestureTimer);
@@ -423,92 +510,96 @@ export default function ExperienceStack() {
   const backColors = COLORS.filter((_, index) => index !== active);
 
   return (
-    <section
-      ref={layoutRef}
-      className="xp-layout"
-      aria-labelledby="xp-work-title"
-      style={cssVar("--xp-accent", COLORS[active])}
-    >
-      {/* one line over the cards: the small label, set like "Education" on the
-          second screen, and on the right how to move through the cards */}
-      <div className="xp-work-head">
-        <h2 id="xp-work-title" className="xp-work-title">
-          Work <span aria-hidden="true">·</span>{" "}AI/ML &amp; Product
-        </h2>
-        <p className="xp-hint xp-mono">
-          <span aria-hidden="true">↕</span>{" "}
-          <span className="xp-hint-desktop">Scroll over the cards</span>
-          <span className="xp-hint-touch">Swipe the cards</span>
-          <span className="xp-hint-long"> or choose a role</span>
-        </p>
-      </div>
+    <>
+      <section
+        ref={layoutRef}
+        className="xp-layout"
+        aria-labelledby="xp-work-title"
+        style={cssVar("--xp-accent", COLORS[active])}
+      >
+        {/* one line over the cards: the small label, set like "Education" on the
+            second screen, and on the right how to move through the cards */}
+        <div className="xp-work-head">
+          <h2 id="xp-work-title" className="xp-work-title">
+            Work <span aria-hidden="true">·</span>{" "}AI/ML &amp; Product
+          </h2>
+          <p className="xp-hint xp-mono">
+            <span aria-hidden="true">↕</span>{" "}
+            <span className="xp-hint-desktop">Scroll over the cards</span>
+            <span className="xp-hint-touch">Swipe the cards</span>
+            <span className="xp-hint-long"> or choose a role</span>
+          </p>
+        </div>
 
-      <div className="xp-preview">
-        <div ref={stageRef} className="xp-stage">
-          <div ref={deckRef} className="xp-deck">
-            <div className="xp-backs" aria-hidden="true">
-              {backColors.map((color, index) => (
-                <i key={index} style={cssVar("--xp-back", color)} />
+        <div className="xp-preview">
+          <div ref={stageRef} className="xp-stage">
+            <div ref={deckRef} className="xp-deck">
+              <div className="xp-backs" aria-hidden="true">
+                {backColors.map((color, index) => (
+                  <i key={index} style={cssVar("--xp-back", color)} />
+                ))}
+              </div>
+              {ROLES.map((role, index) => (
+                <article
+                  key={role.id}
+                  ref={(el) => {
+                    faceRefs.current[index] = el;
+                  }}
+                  id={`xp-card-${role.id}`}
+                  className="xp-face"
+                  style={cssVar("--xp-face", role.color)}
+                  aria-labelledby={`xp-card-${role.id}-title`}
+                  aria-hidden={index !== active}
+                >
+                  <div className="xp-copy">
+                    <p className="xp-mono">
+                      {role.company} · {role.tag} · <span className="xp-nowrap">{role.period}</span>
+                    </p>
+                    <div>
+                      <h2 id={`xp-card-${role.id}-title`}>{role.heading}</h2>
+                      <p className="xp-role">{role.subtitle}</p>
+                    </div>
+                    <p className="xp-description">
+                      <RichText pieces={role.description} />
+                    </p>
+                  </div>
+                  <CardArt role={role} />
+                </article>
               ))}
             </div>
-            {ROLES.map((role, index) => (
-              <article
-                key={role.id}
-                ref={(el) => {
-                  faceRefs.current[index] = el;
-                }}
-                id={`xp-card-${role.id}`}
-                className="xp-face"
-                style={cssVar("--xp-face", role.color)}
-                aria-labelledby={`xp-card-${role.id}-title`}
-                aria-hidden={index !== active}
-              >
-                <div className="xp-copy">
-                  <p className="xp-mono">
-                    {role.company} · {role.tag} · <span className="xp-nowrap">{role.period}</span>
-                  </p>
-                  <div>
-                    <h2 id={`xp-card-${role.id}-title`}>{role.heading}</h2>
-                    <p className="xp-role">{role.subtitle}</p>
-                  </div>
-                  <p className="xp-description">
-                    <RichText pieces={role.description} />
-                  </p>
-                </div>
-                <CardArt role={role} />
-              </article>
-            ))}
           </div>
         </div>
-      </div>
 
-      {/* under the cards: the three roles on the left, the way down on the right */}
-      <nav className="xp-timeline" aria-label="Choose an experience">
-        <div className="xp-timeline-items">
-          {ROLES.map((role, index) => (
-            <button
-              key={role.id}
-              ref={(el) => {
-                rowRefs.current[index] = el;
-              }}
-              type="button"
-              className="xp-mono"
-              aria-current={index === active ? "step" : undefined}
-              aria-controls={`xp-card-${role.id}`}
-              onClick={() => chooseRef.current(index)}
-              onKeyDown={(event) => onRowKeyDown(event, index)}
-            >
-              {role.company}
-            </button>
-          ))}
-        </div>
-        <a className="xp-rail-link xp-mono" href="#xp-more-title" aria-label="More experience and education" onClick={onMoreClick}>
-          More<span className="xp-rail-long">&nbsp;&amp; education</span>
-          <span className="xp-rail-arrow" aria-hidden="true">
-            ↓
-          </span>
-        </a>
-      </nav>
-    </section>
+        {/* under the cards: the three roles on the left, the way down on the right */}
+        <nav className="xp-timeline" aria-label="Choose an experience">
+          <div className="xp-timeline-items">
+            {ROLES.map((role, index) => (
+              <button
+                key={role.id}
+                ref={(el) => {
+                  rowRefs.current[index] = el;
+                }}
+                type="button"
+                className="xp-mono"
+                aria-current={index === active ? "step" : undefined}
+                aria-controls={`xp-card-${role.id}`}
+                onClick={() => chooseRef.current(index)}
+                onKeyDown={(event) => onRowKeyDown(event, index)}
+              >
+                {role.company}
+              </button>
+            ))}
+          </div>
+          <a className="xp-rail-link xp-mono" href="#xp-more-title" aria-label="More experience and education" onClick={onMoreClick}>
+            More<span className="xp-rail-long">&nbsp;&amp; education</span>
+            <span className="xp-rail-arrow" aria-hidden="true">
+              ↓
+            </span>
+          </a>
+        </nav>
+      </section>
+      {/* the scrolling the cards take up while the stack holds still */}
+      <div ref={trackRef} className="xp-hero-track" aria-hidden="true" />
+    </>
   );
 }
