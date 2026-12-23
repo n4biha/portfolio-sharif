@@ -1052,7 +1052,7 @@ html:has(#xp-root) .site-load-screen {
   border-radius: 18px;
   background: #fafaf7;
   color: #12131b;
-  font: 500 12.5px/1.4 var(--xp-sans);
+  font: 500 13.5px/1.4 var(--xp-sans);
   letter-spacing: normal;
   text-wrap: pretty;
   opacity: 0;
