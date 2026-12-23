@@ -932,7 +932,7 @@ html:has(#xp-root) .site-load-screen {
 /* Education sits a little further below the deck than the closing words sit
    below Education, so the two sections read as separate */
 #xp-root .xp-edu {
-  margin-top: calc(var(--xp-block-gap) * 1.6);
+  margin-top: calc(var(--xp-block-gap) * 2.5);
 }
 #xp-root .xp-edu-list {
   margin-top: 16px;
