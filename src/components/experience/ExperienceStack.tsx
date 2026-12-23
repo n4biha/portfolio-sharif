@@ -429,36 +429,19 @@ export default function ExperienceStack() {
       aria-labelledby="xp-work-title"
       style={cssVar("--xp-accent", COLORS[active])}
     >
-      {/* the small label over the cards, set like "Education" on the second screen */}
-      <h2 id="xp-work-title" className="xp-work-title">
-        Work <span aria-hidden="true">·</span>{" "}AI/ML &amp; Product
-      </h2>
-      <nav className="xp-timeline" aria-label="Choose an experience">
-        <div className="xp-timeline-items">
-          {ROLES.map((role, index) => (
-            <button
-              key={role.id}
-              ref={(el) => {
-                rowRefs.current[index] = el;
-              }}
-              type="button"
-              className="xp-mono"
-              aria-current={index === active ? "step" : undefined}
-              aria-controls={`xp-card-${role.id}`}
-              onClick={() => chooseRef.current(index)}
-              onKeyDown={(event) => onRowKeyDown(event, index)}
-            >
-              {role.company}
-            </button>
-          ))}
-        </div>
-        <a className="xp-rail-link xp-mono" href="#xp-education" aria-label="Education and more experience" onClick={onMoreClick}>
-          Education<span className="xp-rail-long">&nbsp;&amp; more</span>
-          <span className="xp-rail-arrow" aria-hidden="true">
-            ↓
-          </span>
-        </a>
-      </nav>
+      {/* one line over the cards: the small label, set like "Education" on the
+          second screen, and on the right how to move through the cards */}
+      <div className="xp-work-head">
+        <h2 id="xp-work-title" className="xp-work-title">
+          Work <span aria-hidden="true">·</span>{" "}AI/ML &amp; Product
+        </h2>
+        <p className="xp-hint xp-mono">
+          <span aria-hidden="true">↕</span>{" "}
+          <span className="xp-hint-desktop">Scroll over the cards</span>
+          <span className="xp-hint-touch">Swipe the cards</span>
+          <span className="xp-hint-long"> or choose a role</span>
+        </p>
+      </div>
 
       <div className="xp-preview">
         <div ref={stageRef} className="xp-stage">
@@ -497,12 +480,35 @@ export default function ExperienceStack() {
             ))}
           </div>
         </div>
-        <p className="xp-hint xp-mono">
-          <span aria-hidden="true">↕</span>{" "}
-          <span className="xp-hint-desktop">Scroll over the cards or choose a role</span>
-          <span className="xp-hint-touch">Swipe the cards or choose a role</span>
-        </p>
       </div>
+
+      {/* under the cards: the three roles on the left, the way down on the right */}
+      <nav className="xp-timeline" aria-label="Choose an experience">
+        <div className="xp-timeline-items">
+          {ROLES.map((role, index) => (
+            <button
+              key={role.id}
+              ref={(el) => {
+                rowRefs.current[index] = el;
+              }}
+              type="button"
+              className="xp-mono"
+              aria-current={index === active ? "step" : undefined}
+              aria-controls={`xp-card-${role.id}`}
+              onClick={() => chooseRef.current(index)}
+              onKeyDown={(event) => onRowKeyDown(event, index)}
+            >
+              {role.company}
+            </button>
+          ))}
+        </div>
+        <a className="xp-rail-link xp-mono" href="#xp-education" aria-label="Education and more experience" onClick={onMoreClick}>
+          Education<span className="xp-rail-long">&nbsp;&amp; more</span>
+          <span className="xp-rail-arrow" aria-hidden="true">
+            ↓
+          </span>
+        </a>
+      </nav>
     </section>
   );
 }
