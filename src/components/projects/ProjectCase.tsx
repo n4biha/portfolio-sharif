@@ -30,7 +30,10 @@ import ProjectArt, { isMatte, ratioOf } from "./ProjectArt";
   is going and it eases there (Lenis). As it goes, the cover falls behind and
   fades while the rest of the page rises over it, the facts and the chapters'
   pictures drift a little against the words, and a line along the top fills.
-  On every screen, each block rises into place the first time it is reached.
+  On every screen, each block rises into place the first time it is reached,
+  and the summary and the chapters' headings are written in faint and ink in
+  from their first letter to their last as they are scrolled up the screen
+  (or, for a chapter coming in from the side, across it).
   None of this happens with reduced motion.
 
   LEAVING (`close`, called by ProjectsReel). At the top of the page the colour
@@ -259,7 +262,11 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
     const facts = factsRef.current;
     const sides = () => panelRefs.current.slice(0, count).map((panel) => panel?.querySelector<HTMLElement>(".pj-side") ?? null);
     // where things are on the page, measured in layout() and not as it scrolls
-    const place = { tall: 0, wide: 0, hero: 1, facts: 0, mids: [] as number[], end: 0, depth: false };
+    const place = { tall: 0, wide: 0, hero: 1, facts: 0, mids: [] as number[], end: 0, chapters: 0, depth: false };
+    // The lines that ink in, and where each begins: `y` down the page, or for
+    // a chapter passing sideways, `x` along the row and `y` down the screen.
+    type Ink = { el: HTMLElement; sideways: boolean; x: number; y: number; at: number };
+    let inks: Ink[] = [];
     let lenis: Lenis | null = null;
     let stopped = false;
     let shown = 0;
@@ -288,6 +295,25 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
         }
       }
       progressRef.current?.style.setProperty("transform", `scaleX(${place.end ? clamp(top / place.end, 0, 1) : 0})`);
+
+      // Ink: nothing yet as a line comes onto the screen, all of it once the
+      // line is well up (or across) it. Told to the line only when it changes.
+      for (const ink of inks) {
+        const up = (y: number, over = place.tall * 0.52) => clamp((place.tall * 0.9 - y) / over, 0, 1);
+        // a chapter’s heading comes to rest part way down the screen, and is
+        // all ink a little before it gets there
+        const share = ink.sideways
+          ? Math.min(
+              clamp((place.wide * 0.9 - (ink.x - along)) / (place.wide * 0.5), 0, 1),
+              up(Math.max(0, place.chapters - top) + ink.y, clamp(place.tall * 0.9 - ink.y - 48, 120, place.tall * 0.52)),
+            )
+          : up(ink.y - top);
+        // 107: the soft edge of the ink is 7 wide, and has to pass the end too
+        const at = Math.round(share * 1070) / 10;
+        if (at === ink.at) continue;
+        ink.at = at;
+        ink.el.style.setProperty("--pj-ink", `${at}%`);
+      }
       if (!place.depth) return;
 
       // the cover falls behind the page, a little smaller, and fades into it
@@ -356,6 +382,20 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
       place.facts = facts ? topOf(facts) + facts.offsetHeight / 2 : 0;
       place.mids = panelRefs.current.slice(0, count).map((panel) => (panel ? panel.offsetLeft + panel.offsetWidth / 2 : 0));
       place.end = Math.max(0, root.scrollHeight - root.clientHeight);
+      place.chapters = section.offsetTop;
+      if (moving.matches) {
+        const page = root.getBoundingClientRect();
+        const row = track.getBoundingClientRect();
+        const held = pin.getBoundingClientRect();
+        const now = root.scrollTop;
+        inks = Array.from(root.querySelectorAll<HTMLElement>("[data-ink] > span"), (el) => {
+          const box = el.getBoundingClientRect();
+          const sideways = pinState.current.pinned && track.contains(el);
+          return sideways
+            ? { el, sideways, x: box.left - row.left, y: box.top - held.top, at: -1 }
+            : { el, sideways, x: 0, y: box.top - page.top + now, at: -1 };
+        });
+      }
       lenis?.resize();
       applied = -1;
       apply(lenis ? lenis.scroll : root.scrollTop);
@@ -511,13 +551,9 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
 
       {/* what it is */}
       <section className="pj-intro">
-        {/* word by word, so the sentence can rise in as a wave */}
-        <p className="pj-summary" data-reveal="words">
-          {project.summary.split(" ").map((word, i) => (
-            <span key={i} style={{ "--pj-i": i } as CSSProperties}>
-              {word}{" "}
-            </span>
-          ))}
+        {/* written in faint; it inks in as it is scrolled up the screen */}
+        <p className="pj-summary" data-ink>
+          <span>{project.summary}</span>
         </p>
         <dl ref={factsRef} className="pj-facts">
           <div data-reveal style={{ "--pj-i": 2 } as CSSProperties}>
@@ -577,8 +613,8 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
                   <p className="xp-mono pj-panel-label" data-reveal>
                     <b>{two(i + 1)}</b> {item.label}
                   </p>
-                  <h2 id={`pj-chapter-${i}`} data-reveal style={{ "--pj-i": 1 } as CSSProperties}>
-                    {item.heading}
+                  <h2 id={`pj-chapter-${i}`} data-ink>
+                    <span>{item.heading}</span>
                   </h2>
                   {item.body.map((paragraph, at) => (
                     <p key={paragraph} className="pj-panel-text" data-reveal style={{ "--pj-i": 2 + at } as CSSProperties}>

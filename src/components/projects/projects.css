@@ -836,12 +836,40 @@ html:has(#xp-root.pj-root) {
 #xp-root .pj-case[data-depth] :is(.pj-facts, .pj-side) {
   will-change: translate;
 }
+/* Ink. The summary and the chapters' headings are written in faint, and ink
+   in from the first letter to the last as they are scrolled into place
+   (ProjectCase.tsx sets --pj-ink, how far the ink has got). The words are one
+   run of text painted with a band of colour that is ink up to that point and
+   faint after it, with a soft edge between; over several lines the band runs
+   on from the end of one line to the start of the next. */
+#xp-root .pj-case[data-fx] [data-ink] > span {
+  --pj-ink: 0%;
+  background-image: linear-gradient(
+    90deg,
+    var(--xp-light) calc(var(--pj-ink) - 7%),
+    color-mix(in srgb, var(--xp-light) 17%, transparent) var(--pj-ink)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-box-decoration-break: slice;
+  box-decoration-break: slice;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+#xp-root .pj-case[data-fx] [data-ink] > span::selection {
+  -webkit-text-fill-color: var(--xp-light);
+}
+@media (forced-colors: active) {
+  #xp-root .pj-case[data-fx] [data-ink] > span {
+    background-image: none;
+    color: inherit;
+    -webkit-text-fill-color: currentcolor;
+  }
+}
 /* Each block rises into place the first time it is reached (data-seen), one
-   after another where several arrive together (--pj-i). The summary does it a
-   word at a time. Side by side, the chapters' blocks slide in from the right,
-   the way they are travelling. */
-#xp-root .pj-case[data-fx] [data-reveal]:not([data-reveal="words"]),
-#xp-root .pj-case[data-fx] [data-reveal="words"] > span {
+   after another where several arrive together (--pj-i). Side by side, the
+   chapters' blocks slide in from the right, the way they are travelling. */
+#xp-root .pj-case[data-fx] [data-reveal] {
   opacity: 0;
   transform: translate3d(0, 26px, 0);
   transition:
@@ -849,18 +877,11 @@ html:has(#xp-root.pj-root) {
     transform 1.05s cubic-bezier(0.22, 0.7, 0.2, 1);
   transition-delay: calc(var(--pj-i, 0) * 75ms);
 }
-#xp-root .pj-case[data-fx] [data-reveal="words"] > span {
-  display: inline-block;
-  white-space: pre;
-  transform: translate3d(0, 0.55em, 0);
-  transition-delay: calc(var(--pj-i, 0) * 24ms);
-}
 #xp-root .pj-case[data-fx] .pj-chapters[data-pinned] [data-reveal] {
   transform: translate3d(48px, 0, 0);
 }
 #xp-root .pj-case[data-fx] .pj-chapters[data-pinned] [data-reveal][data-seen],
-#xp-root .pj-case[data-fx] [data-reveal][data-seen]:not([data-reveal="words"]),
-#xp-root .pj-case[data-fx] [data-reveal="words"][data-seen] > span {
+#xp-root .pj-case[data-fx] [data-reveal][data-seen] {
   opacity: 1;
   transform: none;
 }
