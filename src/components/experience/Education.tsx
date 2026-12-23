@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { EDUCATION } from "@/lib/experiences";
 
@@ -22,6 +22,13 @@ import { EDUCATION } from "@/lib/experiences";
 
   The small line also keeps room for the longest thing it can say, so on a
   narrow screen the classes never jump when it goes from two lines to one.
+
+  With the script running, the scroll lights a major from the top down
+  instead (ScrollFeel.tsx and experience.css): everything stands faint, and as
+  the major is scrolled up the screen its title, then the small line, then
+  each class comes to full colour in reading order. Scrolling back dims them
+  again. For that the title is set one letter to a box, and the words are also
+  there once, unseen, to be read aloud.
 
   Each title also has two little white signs of its own (SIGNS below) that pop
   out around it while the mouse is over the words, the way the shapes do round
@@ -60,6 +67,32 @@ const SIGNS: Record<string, { small: string; large: string; dots?: [number, numb
     ],
   },
 };
+
+// A title, one letter to a box. `--k` is each letter's place in the title,
+// counting from 0, and `--n` is how many letters there are: the scroll lights
+// them in that order, before the rest of the major. A word's letters stay together, so a title only ever
+// wraps between words.
+function TitleLetters({ text }: { text: string }) {
+  const words = text.split(" ");
+  // how many letters come before each word
+  const before = words.map((_, w) => words.slice(0, w).join("").length);
+  return (
+    <span className="xp-edu-letters" style={{ "--n": words.join("").length } as CSSProperties}>
+      {words.map((word, w) => (
+        <Fragment key={w}>
+          {w > 0 ? " " : null}
+          <span className="xp-edu-word">
+            {Array.from(word, (char, i) => (
+              <span key={i} className="xp-edu-letter" style={{ "--k": before[w] + i } as CSSProperties}>
+                {char}
+              </span>
+            ))}
+          </span>
+        </Fragment>
+      ))}
+    </span>
+  );
+}
 
 function TitleSigns({ id }: { id: string }) {
   const signs = SIGNS[id];
@@ -157,13 +190,23 @@ function ProgramBlock({ program, shapeOffset }: { program: Program; shapeOffset:
 
   const current = program.courses.find((course) => course.code === active);
   const rows = layOut(program, shapeOffset);
+  // where the last word stands in the order the scroll lights things: the
+  // title's letters share the first six places, and every piece after it has
+  // one of its own (experience.css)
+  const lastPlace = 5 + (rows.at(-1)?.words.at(-1)?.order ?? 1);
 
   return (
-    <div ref={block} className="xp-edu-program" style={{ "--xp-edu-accent": program.accent } as CSSProperties}>
+    <div
+      ref={block}
+      className="xp-edu-program"
+      style={{ "--xp-edu-accent": program.accent, "--xp-places": lastPlace } as CSSProperties}
+    >
       <h3 className="xp-edu-bit xp-edu-title" style={place(0)}>
-        {/* the words and their signs; the signs stand just outside the words */}
+        <span className="sr-only">{program.title}</span>
+        {/* the letters and their signs; the signs stand just outside the words */}
         <span
           className="xp-edu-title-words"
+          aria-hidden="true"
           data-signs={signsOut ? "" : undefined}
           onPointerDown={(event) => {
             if (event.pointerType === "mouse") return;
@@ -172,7 +215,7 @@ function ProgramBlock({ program, shapeOffset }: { program: Program; shapeOffset:
             signsTimer.current = window.setTimeout(() => setSignsOut(false), TAP_SIGNS_MS);
           }}
         >
-          {program.title}
+          <TitleLetters text={program.title} />
           <TitleSigns id={program.id} />
         </span>
       </h3>
