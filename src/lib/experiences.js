@@ -335,8 +335,8 @@ export const MORE_EXPERIENCES = [
     id: "code-ninjas",
     company: "Code Ninjas",
     role: "Code Sensei",
-    date: "2023 – 2026",
-    dateTime: "2023",
+    date: "Mar 2023 – Jan 2026",
+    dateTime: "2023-03",
     accent: "#e4f8a0",
     description: [
       "Mentored ",
