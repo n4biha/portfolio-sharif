@@ -10,10 +10,13 @@ import { markReturningHome } from "@/lib/returnHome";
   The slim bar across the top of the Experience page, set like the one on
   About me: the page's name on the left, Close on the right.
 
-  Close plays a short exit first (the page sinks a little and fades to black,
-  see data-closing in experience.css), then goes back to the home page, so the
-  site reads as one page that opens and closes. Escape does the same. With
-  reduced motion it goes straight home.
+  Close plays a short exit first (the page steps back, shrinking a little as
+  it fades to black: see data-closing in experience.css), then goes back to
+  the home page, so the site reads as one page that opens and closes. Escape
+  does the same. With reduced motion it goes straight home.
+
+  The page arrives the other way round, growing a little as it fades in. Both
+  turn about the middle of the screen, which aimZoom() below points out.
 
   The home page is told it is being come back to (returnHome.ts), so it settles
   back in finished, the way it does when About me closes, instead of playing
@@ -23,8 +26,18 @@ import { markReturningHome } from "@/lib/returnHome";
   and a click that opens a new tab or window is left alone.
 */
 
-// How long the exit takes. Keep it the same as xp-out in experience.css.
+// How long the exit's fade takes. Keep it the same as xp-fade-out in
+// experience.css.
 const LEAVE_MS = 420;
+
+// The page grows and shrinks about the middle of the screen. The page can be
+// taller than the screen and scrolled, so say how far down it that middle is.
+function aimZoom(root: HTMLElement) {
+  const main = root.querySelector<HTMLElement>(".xp-main");
+  if (!main) return;
+  const y = window.innerHeight / 2 - main.getBoundingClientRect().top;
+  root.style.setProperty("--xp-zoom-y", `${Math.round(y)}px`);
+}
 
 // `label` is the page’s name; the Projects holding page uses this bar too.
 export default function ExperienceBar({ label = "Experience" }: { label?: string }) {
@@ -40,6 +53,7 @@ export default function ExperienceBar({ label = "Experience" }: { label?: string
       router.push("/");
       return;
     }
+    aimZoom(root);
     root.dataset.closing = "true";
     timers.current.push(
       window.setTimeout(() => router.push("/"), LEAVE_MS),
@@ -58,6 +72,10 @@ export default function ExperienceBar({ label = "Experience" }: { label?: string
       delete document.getElementById("xp-root")?.dataset.closing;
     };
     const pending = timers.current;
+    // arriving part-way down the page (the Back button): grow about the
+    // middle of what is on the screen
+    const root = document.getElementById("xp-root");
+    if (root) aimZoom(root);
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("pageshow", show);
     // leaving any other way (the Back button): the home page still skips its entrance
