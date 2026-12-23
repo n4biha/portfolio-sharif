@@ -396,7 +396,7 @@ export const EDUCATION = {
     {
       id: "cognitive-science",
       title: "Cognitive Science",
-      note: "",
+      note: "Emphasis in Human-Computer Interaction & Artificial Intelligence",
       accent: "#d6c5ff",
       courses: [
         { code: "COGSCI 1", name: "Introduction to Cognitive Science" },
