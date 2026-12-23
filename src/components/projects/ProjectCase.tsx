@@ -5,7 +5,7 @@ import type { CSSProperties } from "react";
 import gsap from "gsap";
 import Lenis from "lenis";
 import type { Chapter, ProjectCase as Project } from "@/lib/projectCases";
-import ProjectArt, { isMatte, ratioOf } from "./ProjectArt";
+import ProjectArt, { COVER_SIZES, isMatte, ratioOf } from "./ProjectArt";
 
 /*
   An open project: a page of its own, in the project's colour with near-black
@@ -528,7 +528,7 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
           <div ref={heroRef} className="pj-hero-cover">
             <span ref={faceRef} className="pj-hero-face" />
             <span className="pj-card-art" data-matte={isMatte(project.cover) || undefined}>
-              <ProjectArt art={project.cover} sizes="100vw" eager />
+              <ProjectArt art={project.cover} sizes={COVER_SIZES} eager />
             </span>
           </div>
         </div>

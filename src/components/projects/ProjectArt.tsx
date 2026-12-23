@@ -32,6 +32,11 @@ const WAVE = [34, 62, 46, 88, 58, 100, 70, 40, 82, 52, 68, 30, 56, 78, 44, 24];
 // width over height of a picture
 export const ratioOf = (art: Art) => (art.kind === "image" ? art.width / art.height : 1.78);
 
+// How wide a cover is drawn, for choosing which size of its picture to fetch.
+// The reel and the open project say the same, so both fetch the very same
+// file: the big cover is then already there, drawn, the moment a card opens.
+export const COVER_SIZES = "(max-width: 640px) 100vw, 70vw";
+
 // a matted cover: its box in the card is larger, so the border round it is thin
 export const isMatte = (art: Art) => art.kind === "image" && art.matte === true;
 

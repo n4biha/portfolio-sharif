@@ -58,38 +58,49 @@ export const PROJECT_GROUPS: { id: ProjectGroup; label: string; short: string }[
   { id: "technical", label: "Technical projects", short: "Technical" },
 ];
 
-// Every card is ivory, and an open project fills the screen with it. Round the
-// three matted covers it is a thin border; behind the others it is the card.
+// Every card is ivory, and an open project fills the screen with it. Round
+// each cover's artwork it is a thin border.
 const IVORY = "#F0ECE3";
 
-// The covers of the first three projects: one artifact on a light gradient,
-// from the Projects direction note. The real screens stay inside the cases.
-const ACCESSLENS_COVER: Art = {
+// The seven covers, from the Projects direction note: each is one artifact of
+// the project on a light gradient of its own colour. The note's 5K exports
+// carry a white border; here that border is trimmed away (the ivory card is
+// the border) and the picture is kept at 3840 wide, the largest size the site
+// serves. The real screens stay inside the cases.
+const cover = (id: string, alt: string): Art => ({
   kind: "image",
-  src: "/images/projects/accesslens-cover.jpg",
-  width: 1432,
-  height: 764,
+  src: `/images/projects/covers/${id}.jpg`,
+  width: 3840,
+  height: 2109,
   matte: true,
-  alt: "A science assignment, Diffusion lab. The step \"Use your mouse to drag each molecule into the box\" is flagged as an accessibility barrier: no keyboard alternative.",
-};
+  alt,
+});
 
-const MINDCLEAR_COVER: Art = {
-  kind: "image",
-  src: "/images/projects/mindclear-cover.jpg",
-  width: 1432,
-  height: 764,
-  matte: true,
-  alt: "A pilot research dashboard with sample data: a study engagement chart, and the pilot question \"Which activities did participants stick with?\"",
-};
-
-const FINETUNE_COVER: Art = {
-  kind: "image",
-  src: "/images/projects/finetune-cover.jpg",
-  width: 1432,
-  height: 764,
-  matte: true,
-  alt: "The FineTune Edit interests screen. One interest, Fall fashion, is enlarged with its Less, Keep and More options, and More is selected.",
-};
+const ACCESSLENS_COVER = cover(
+  "accesslens",
+  "A science assignment, Diffusion lab. The step \"Use your mouse to drag each molecule into the box\" is flagged as an accessibility barrier: no keyboard alternative.",
+);
+const MINDCLEAR_COVER = cover(
+  "mindclear",
+  "A pilot research dashboard with sample data: a study engagement chart comparing daily challenges, vibe checks and check-ins, and the pilot question \"Which activities did participants stick with?\"",
+);
+const FINETUNE_COVER = cover(
+  "finetune",
+  "The FineTune Edit interests screen. One interest, Fall fashion, is enlarged with its Less, Keep and More options, and More is selected.",
+);
+const MARKETMAP_COVER = cover(
+  "marketmap",
+  "A product idea becomes a market opportunity brief covering competitors, user sentiment and market gaps.",
+);
+const NEUROTRACE_COVER = cover(
+  "neurotrace",
+  "A spiral drawing and a questionnaire: the two inputs to a Parkinson’s research prototype.",
+);
+const KIOSK_COVER = cover("kiosk", "A front-desk touchscreen welcoming parents to Code Ninjas, with its two main actions: Sign in and Sign out.");
+const COTEACH_COVER = cover(
+  "coteach",
+  "A spoken classroom instruction becomes three numbered steps a student can follow: open your notebook, finish problems 1–4, check answers with a partner.",
+);
 
 const ACCESSLENS_SCREEN: Art = {
   kind: "image",
@@ -252,7 +263,7 @@ export const PROJECTS: ProjectCase[] = [
     year: "2026",
     status: "In daily use",
     color: IVORY,
-    cover: KIOSK_SCREEN,
+    cover: KIOSK_COVER,
     summary:
       "A sign-in kiosk I rebuilt from scratch for the Code Ninjas front desk, where 50 to 75 parents sign their kids in and out every day.",
     chapters: [
@@ -347,12 +358,12 @@ export const PROJECTS: ProjectCase[] = [
     id: "marketmap",
     group: "technical",
     title: "MarketMap",
-    description: "Turns an app idea into a market research brief.",
+    description: "Turns a product idea into a market opportunity brief.",
     topic: "AI Agents",
     year: "2026",
     status: "Working demo",
     color: IVORY,
-    cover: MARKETMAP_SCREEN,
+    cover: MARKETMAP_COVER,
     summary:
       "An AI market research tool that turns any app idea into a structured opportunity brief by researching competitors, user sentiment and market gaps across five live data sources.",
     chapters: [
@@ -414,13 +425,7 @@ export const PROJECTS: ProjectCase[] = [
     year: "2025",
     status: "Research prototype",
     color: IVORY,
-    cover: {
-      kind: "image",
-      src: "/images/projects/neurotrace-spiral.png",
-      width: 1900,
-      height: 1320,
-      alt: "NeuroTrace: a hand-drawn spiral uploaded for analysis, with the result below it.",
-    },
+    cover: NEUROTRACE_COVER,
     summary:
       "An explainable machine learning web app that screens for Parkinson’s-related risk patterns using clinical questionnaire data and spiral drawing analysis.",
     chapters: [
@@ -484,10 +489,7 @@ export const PROJECTS: ProjectCase[] = [
     topic: "AI · EdTech",
     status: "Four-hour prototype",
     color: IVORY,
-    cover: {
-      kind: "speech",
-      alt: "An illustration: a teacher's spoken instruction on the left becomes three numbered steps for a student on the right.",
-    },
+    cover: COTEACH_COVER,
     summary: "Turns a teacher’s spoken instructions into steps for each student. Built with Amber in four hours.",
     chapters: [
       {

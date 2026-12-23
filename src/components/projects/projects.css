@@ -747,7 +747,7 @@ html:has(#xp-root.pj-root) {
   width: 100%;
   /* as wide as the picture in the cover (the cover less its margin), or the
      text below it, whichever is wider */
-  max-width: max(var(--pj-hero-w) * 0.908, min(100%, var(--xp-measure)));
+  max-width: max(var(--pj-hero-w) * 0.895, min(100%, var(--xp-measure)));
   margin-inline: auto;
   padding-bottom: clamp(12px, 2.4svh, 24px);
   border-bottom: 1px solid var(--xp-line);

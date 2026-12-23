@@ -5,7 +5,7 @@ import type { CSSProperties } from "react";
 import gsap from "gsap";
 import ExperienceBar from "@/components/experience/ExperienceBar";
 import { PROJECTS, PROJECT_GROUPS } from "@/lib/projectCases";
-import ProjectArt, { isMatte } from "./ProjectArt";
+import ProjectArt, { COVER_SIZES, isMatte } from "./ProjectArt";
 import ProjectCase from "./ProjectCase";
 import type { ProjectCaseHandle } from "./ProjectCase";
 
@@ -658,7 +658,7 @@ export default function ProjectsReel() {
                   <span className="pj-card-art" data-matte={isMatte(item.cover) || undefined}>
                     {/* the same sizes as the cover of the open project (ProjectCase.tsx), so
                         opening one shows the very file already on screen */}
-                    <ProjectArt art={item.cover} sizes="100vw" eager decorative />
+                    <ProjectArt art={item.cover} sizes={COVER_SIZES} eager decorative />
                   </span>
                   <span className="pj-card-shade" />
                 </span>
