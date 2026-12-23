@@ -1160,7 +1160,6 @@ html:has(#xp-root) .site-load-screen {
    --xp-away: 0 with the card stack on screen, 1 once the next screen covers it
    --xp-sink: the same journey at an even pace, for how far the stack has sunk
    --xp-edge: 1 while the next screen is sliding up as a sheet, 0 once it is in place
-   --xp-lip: 0 until that sheet has started to show, so no edge sits at the foot of the first screen
    --xp-typed: how much of an Education title has been typed so far, 0 to 1 of its width
    --xp-caret: the same, in pixels, for where the caret stands
    --xp-spin: 0 to 1 while Education crosses the screen */
@@ -1171,14 +1170,14 @@ html:has(#xp-root) .site-load-screen {
   /* the stack leaves at a slower pace than the page, so the sheet overtakes it */
   translate: 0 calc(var(--xp-sink, 0) * 30svh);
 }
-/* the next screen is a sheet that slides up over the cards: rounded corners and
-   a faint edge while it travels, square and edgeless once it has arrived */
+/* the next screen is a sheet that slides up over the cards: rounded corners
+   while it travels, square once it has arrived. It has no outline: it is seen
+   only where it covers the cards. */
 #xp-root .xp-lower {
   position: relative;
   z-index: 1;
   background: var(--xp-bg);
   border-radius: calc(var(--xp-edge, 0) * clamp(20px, 2.6vw, 34px)) calc(var(--xp-edge, 0) * clamp(20px, 2.6vw, 34px)) 0 0;
-  box-shadow: 0 -1px 0 0 color-mix(in srgb, var(--xp-muted) calc(var(--xp-edge, 0) * var(--xp-lip, 0) * 34%), transparent);
 }
 /* An Education title being typed by the scroll: its letters are uncovered
    from the left where they stand, with a caret after the last one. Once the

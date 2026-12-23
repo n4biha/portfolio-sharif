@@ -116,16 +116,6 @@ export default function ScrollFeel() {
           tie(layout, "--xp-away", 0, 1, lower, "clamp(top bottom)", "top 18%");
           tie(layout, "--xp-sink", 0, 1, lower, "clamp(top bottom)", "top top");
           tie(lower, "--xp-edge", 1, 0, lower, "top 24%", "top top");
-          // the sheet has no edge until it has started to come up
-          tie(
-            lower,
-            "--xp-lip",
-            0,
-            1,
-            lower,
-            "clamp(top bottom)",
-            "clamp(top 92%)",
-          );
         }
 
         // The titles type themselves. Each one is measured where every letter ends,
