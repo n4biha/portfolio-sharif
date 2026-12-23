@@ -309,7 +309,7 @@ export const MORE_EXPERIENCES = [
     role: "Co-Host & Operations Manager",
     date: "Feb 2026 – Present",
     dateTime: "2026-02",
-    accent: "#a5f0d6",
+    accent: "#fbf8f3",
     description: [
       "Co-hosted interviews and ran production from guest outreach to release. Published ",
       { strong: "20 episodes" },
@@ -324,7 +324,7 @@ export const MORE_EXPERIENCES = [
     role: "Project Manager",
     date: "Jun – Aug 2026",
     dateTime: "2026-06",
-    accent: "#ffb5e4",
+    accent: "#f0d6c6",
     description: [
       "Managed ",
       { strong: "20 concurrent data science research projects" },
@@ -337,7 +337,7 @@ export const MORE_EXPERIENCES = [
     role: "Code Sensei",
     date: "Mar 2023 – Jan 2026",
     dateTime: "2023-03",
-    accent: "#e4f8a0",
+    accent: "#dbbfd1",
     description: [
       "Mentored ",
       { strong: "300+ students" },
@@ -352,7 +352,7 @@ export const MORE_EXPERIENCES = [
     role: "Computational Neuroscience Researcher",
     date: "May – Aug 2024",
     dateTime: "2024-05",
-    accent: "#c7d7ff",
+    accent: "#cfbda9",
     description: [
       "Used R to analyze RNA sequencing data and identify biological processes that could explain how changes in neurons affect movement.",
     ],
