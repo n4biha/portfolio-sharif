@@ -929,8 +929,10 @@ html:has(#xp-root) .site-load-screen {
 #xp-root .xp-lower {
   --xp-block-gap: clamp(56px, 7.8vw, 104px);
 }
+/* Education sits a little further below the deck than the other blocks sit
+   from each other, so the two sections read as separate */
 #xp-root .xp-edu {
-  margin-top: var(--xp-block-gap);
+  margin-top: calc(var(--xp-block-gap) * 1.6);
 }
 #xp-root .xp-edu-list {
   margin-top: 16px;
