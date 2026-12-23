@@ -23,11 +23,10 @@ export const viewport: Viewport = {
   themeColor: "#0b0b0e",
 };
 
-// The Experience page, in two screens. First: a three-card stack (Eko,
-// IBM, Dabble Health) that fills the screen. Below it: a short "More
-// experience" list that opens one row at a time, then "Education" with the
-// two majors side by side, each a big title over its classes, and a closing
-// paragraph.
+// The Experience page, top to bottom. First "Education": the two majors side
+// by side, each a big title over its classes. Then a three-card stack (Eko,
+// IBM, Dabble Health) that fills a screen of its own. Then "More experience",
+// a deck of four cards that slide open one at a time, and a closing paragraph.
 // Like About me it has a slim bar with Close, which goes back to the home page.
 // The words live in src/lib/experiences.js, the look in experience.css, the
 // motion in src/components/experience.
@@ -37,18 +36,21 @@ export default function ExperiencePage() {
       <ExperienceBar />
 
       <main className="xp-main" aria-labelledby="xp-title">
-        <div className="xp-hero">
+        <div className="xp-lead">
           {/* The page's name is in the slim bar; this one is for screen readers. */}
           <h1 id="xp-title" className="sr-only">
             Experience
           </h1>
 
+          <Education />
+        </div>
+
+        <div className="xp-hero">
           <ExperienceStack />
         </div>
 
         <div id="xp-more" className="xp-lower">
           <MoreExperience />
-          <Education />
 
           <footer className="xp-footer">
             <p className="xp-closing">{EXPERIENCE_CLOSING}</p>

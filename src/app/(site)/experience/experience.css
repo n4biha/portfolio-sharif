@@ -191,8 +191,17 @@ html:has(#xp-root) .site-load-screen {
     xp-zoom-out 560ms cubic-bezier(0.22, 0.7, 0.2, 1) both;
 }
 
-/* ---------- page frame: two screens ---------- */
-/* first screen: the title and the card stack, filling the window */
+/* ---------- page frame: Education, then two screens ---------- */
+/* Education opens the page, under the slim bar */
+#xp-root .xp-lead {
+  padding: calc(var(--xp-bar-height) + clamp(18px, 3vw, 44px)) var(--xp-pad) clamp(8px, 2.2vw, 30px);
+}
+#xp-root .xp-lead > * {
+  width: 100%;
+  max-width: var(--xp-measure);
+  margin-inline: auto;
+}
+/* then a screen of its own: the card stack, filling the window */
 #xp-root .xp-hero {
   display: flex;
   flex-direction: column;
@@ -924,15 +933,10 @@ html:has(#xp-root) .site-load-screen {
    underneath as one line of big bold words, with a small shape between one
    class and the next. Pointing at a class fills it with the major's colour
    and the small line under the title says its course number. */
-/* "More experience" opens the second screen. The blocks under it (Education,
-   then the closing words) each sit one --xp-block-gap below the last. */
+/* "More experience" opens the last screen; the closing words sit one
+   --xp-block-gap below it. */
 #xp-root .xp-lower {
   --xp-block-gap: clamp(56px, 7.8vw, 104px);
-}
-/* Education sits a little further below the deck than the other blocks sit
-   from each other, so the two sections read as separate */
-#xp-root .xp-edu {
-  margin-top: calc(var(--xp-block-gap) * 1.6);
 }
 #xp-root .xp-edu-list {
   margin-top: 16px;
@@ -1194,6 +1198,7 @@ html:has(#xp-root) .site-load-screen {
 @media (max-width: 470px) {
   /* on a phone the link down is just "More" and the hint just "Swipe the
      cards", so each line stays one line */
+  /* (the link reads "More experience" on a wider window) */
   #xp-root :is(.xp-rail-long, .xp-hint-long) {
     display: none;
   }
