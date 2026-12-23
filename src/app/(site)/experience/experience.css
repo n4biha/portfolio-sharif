@@ -1061,11 +1061,13 @@ html:has(#xp-root) .site-load-screen {
     scale 140ms ease,
     opacity 140ms ease;
 }
-/* it grows from the side nearest the dots: its left edge when it stands
-   beside the title, and the spot under the dots when it hangs below */
+/* it grows from the side nearest the dots: low on its left edge when it
+   stands beside the title, and the spot under the dots when it hangs below.
+   Beside the title its foot is on the letters' line and it rises from there,
+   over the thin rule above the title. */
 #xp-root .xp-edu-thought[data-place="beside"] .xp-edu-thought-bubble {
-  translate: 0 -50%;
-  transform-origin: 0 50%;
+  translate: 0 -100%;
+  transform-origin: 0 calc(100% - 14px);
 }
 #xp-root .xp-edu-thought[data-place="below"] .xp-edu-thought-bubble {
   transform-origin: var(--xp-thought-from, 0) 0;

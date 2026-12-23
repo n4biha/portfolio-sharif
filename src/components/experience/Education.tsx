@@ -12,16 +12,14 @@ import { EDUCATION } from "@/lib/experiences";
   As a major is scrolled into view its title rises in and the words and shapes
   appear one after another, first to last. Pointing at a class (or reaching it
   with the keyboard, or tapping it on a phone) fills it with the major's
-  colour, and the small line under the title says its course number.
+  colour. The small line under the title stays as it is: it always says the
+  major's emphasis.
 
   Two things keep that steady. The mouse and the picked class (a tap, or the
   keyboard) are remembered apart, so clicking from one class to the next never
   wipes the one under the mouse. And the colour waits a moment before it
   leaves, so crossing the gap to the next class goes straight from one to the
-  other without the small line flashing back in between.
-
-  The small line also keeps room for the longest thing it can say, so on a
-  narrow screen the classes never jump when it goes from two lines to one.
+  other.
 
   With the script running, the scroll lights a major from the top down
   instead (ScrollFeel.tsx and experience.css): everything stands faint, and as
@@ -122,7 +120,7 @@ function TitleSigns({ id }: { id: string }) {
 type Spot = {
   // beside the title, or under its end
   place: "beside" | "below";
-  // the bubble's left edge and width; `y` is its middle when it is beside the
+  // the bubble's left edge and width; `y` is its foot when it is beside the
   // title and its top edge when it is below
   x: number;
   y: number;
@@ -171,7 +169,8 @@ function findSpot(words: HTMLElement): Spot | null {
   const gap = Math.max(em * 0.14, 6);
   const nearX = endX + gap + NEAR_DOT;
 
-  // beside the title: the dots run level, and the bubble starts past them
+  // beside the title: the dots run level, and the bubble starts past them,
+  // standing on the letters' line and rising above the title
   const farX = nearX + NEAR_DOT + Math.max(em * 0.14, 5) + FAR_DOT;
   let left = farX + FAR_DOT + gap;
   // the larger white sign stands above the dots, from 0.12em to 0.72em after
@@ -191,7 +190,10 @@ function findSpot(words: HTMLElement): Spot | null {
     return {
       place: "beside",
       x: left,
-      y: letterMiddle,
+      // its foot stands on the line the letters stand on, so it rises from
+      // there over the thin rule above and leaves the small line under the
+      // title clear
+      y: lineMiddle + em * 0.3,
       width: Math.min(BUBBLE_WIDTH, limit - left),
       near: [nearX, letterMiddle + 2],
       far: [farX, letterMiddle - 2],
@@ -249,9 +251,6 @@ function Thought({ about, spot }: { about: Program["about"]; spot: Spot | null }
     </span>
   );
 }
-
-// what the small line says for a class
-const courseLine = (course: Program["courses"][number]) => `${course.code} · ${course.name}`;
 
 // `--i` is each piece's place in the order they appear
 const place = (i: number) => ({ "--i": i }) as CSSProperties;
@@ -363,7 +362,6 @@ function ProgramBlock({ program, shapeOffset }: { program: Program; shapeOffset:
     };
   }, []);
 
-  const current = program.courses.find((course) => course.code === active);
   const rows = layOut(program, shapeOffset);
   // where the last word stands in the order the scroll lights things: the
   // title's letters share the first six places, and every piece after it has
@@ -414,19 +412,10 @@ function ProgramBlock({ program, shapeOffset }: { program: Program; shapeOffset:
       </h3>
       {/* the bubble's words, for a screen reader, straight after the major's name */}
       <p className="sr-only">{program.about.text}</p>
-      {/* the small line: the major's note, or the course number of the class pointed at */}
-      <p className="xp-mono xp-edu-bit xp-edu-note" style={place(1)} data-course={current ? "" : undefined} aria-hidden="true">
-        {/* everything it can say, unseen and stacked in the same spot, so the
-            line is always as tall as the tallest of them */}
-        {[program.note, ...program.courses.map(courseLine)].filter(Boolean).map((line) => (
-          <span key={line} className="xp-edu-note-size">
-            {line}
-          </span>
-        ))}
-        {/* a new span for each change of words, so they fade in (experience.css) */}
-        <span key={current?.code ?? "note"} className="xp-edu-note-now">
-          {current ? courseLine(current) : program.note || " "}
-        </span>
+      {/* the small line: the major's note. It stays as it is while a class is
+          pointed at; only the class itself changes colour. */}
+      <p className="xp-mono xp-edu-bit xp-edu-note" style={place(1)} aria-hidden="true">
+        <span className="xp-edu-note-now">{program.note || " "}</span>
       </p>
       {program.note ? <p className="sr-only">{program.note}</p> : null}
       <ul className="xp-edu-courses" role="list">
@@ -453,8 +442,8 @@ function ProgramBlock({ program, shapeOffset }: { program: Program; shapeOffset:
               onPointerDown={(event) => {
                 byTouch.current = event.pointerType !== "mouse";
               }}
-              // a tap shows the course number, and a second tap puts it away;
-              // with a mouse the class under it is the one shown
+              // a tap lights the class, and a second tap lets it go; with a
+              // mouse the class under it is the one lit
               onClick={() => {
                 setPicked((now) => (byTouch.current && now !== course.code ? course.code : null));
               }}
