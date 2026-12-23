@@ -1047,14 +1047,15 @@ html:has(#xp-root) .site-load-screen {
 }
 #xp-root .xp-edu-thought-bubble {
   position: absolute;
-  width: 212px;
+  width: 240px;
   padding: 10px 13px;
   border-radius: 18px;
   background: #fafaf7;
   color: #12131b;
   font: 500 13.5px/1.4 var(--xp-sans);
   letter-spacing: normal;
-  text-wrap: pretty;
+  /* lines of about the same length, so no word is left on a line of its own */
+  text-wrap: balance;
   opacity: 0;
   scale: 0.4;
   transition:

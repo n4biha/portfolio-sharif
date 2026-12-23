@@ -134,8 +134,10 @@ type Spot = {
 
 // The bubble is this wide where there is room, and never narrower than
 // BUBBLE_MIN beside a title: with less than that it goes below instead.
-const BUBBLE_WIDTH = 212;
-const BUBBLE_MIN = 176;
+// BUBBLE_MIN is the narrowest the longer sentence fits in four lines; any
+// narrower and it runs to a fifth line with a word or two left on its own.
+const BUBBLE_WIDTH = 240;
+const BUBBLE_MIN = 202;
 // the least space kept between the bubble and the edge of the screen
 const SCREEN_EDGE = 12;
 // half the width of the small dot and of the larger one (experience.css)
@@ -173,10 +175,10 @@ function findSpot(words: HTMLElement): Spot | null {
   // standing on the letters' line and rising above the title
   const farX = nearX + NEAR_DOT + Math.max(em * 0.14, 5) + FAR_DOT;
   let left = farX + FAR_DOT + gap;
-  // the larger white sign stands above the dots, from 0.12em to 0.72em after
-  // the words (experience.css); the bubble starts past it
+  // the larger white sign stands above the dots; its drawing reaches about
+  // 0.65em past the words (experience.css), and the bubble starts past it
   const onFirstLine = end.top - box.top < em * 0.5;
-  if (onFirstLine) left = Math.max(left, box.width + em * 0.72 + 6);
+  if (onFirstLine) left = Math.max(left, box.width + em * 0.66 + 2);
   let limit = screen - SCREEN_EDGE - box.left;
   // never over another major's title standing to the right
   const others = program.parentElement?.querySelectorAll<HTMLElement>(".xp-edu-title-words") ?? [];
@@ -184,7 +186,7 @@ function findSpot(words: HTMLElement): Spot | null {
     if (other === words) continue;
     const there = other.getBoundingClientRect();
     const level = there.top < box.bottom + 80 && there.bottom > box.top - 80;
-    if (level && there.left > box.left + endX) limit = Math.min(limit, there.left - 18 - box.left);
+    if (level && there.left > box.left + endX) limit = Math.min(limit, there.left - 10 - box.left);
   }
   if (limit - left >= BUBBLE_MIN) {
     return {
