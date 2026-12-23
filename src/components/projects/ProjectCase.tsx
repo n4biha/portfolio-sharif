@@ -3,6 +3,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import gsap from "gsap";
+import Lenis from "lenis";
 import type { Chapter, ProjectCase as Project } from "@/lib/projectCases";
 import ProjectArt, { isMatte, ratioOf } from "./ProjectArt";
 
@@ -24,6 +25,13 @@ import ProjectArt, { isMatte, ratioOf } from "./ProjectArt";
   had there (`origin`). The big cover starts at exactly that spot and size and
   grows into place, and the card's colour spreads out from the same spot until
   it fills the screen. Opened any other way it fades in.
+
+  SCROLLING. With a mouse or trackpad the page glides: the wheel sets where it
+  is going and it eases there (Lenis). As it goes, the cover falls behind and
+  fades while the rest of the page rises over it, the facts and the chapters'
+  pictures drift a little against the words, and a line along the top fills.
+  On every screen, each block rises into place the first time it is reached.
+  None of this happens with reduced motion.
 
   LEAVING (`close`, called by ProjectsReel). At the top of the page the colour
   draws back in to the cover's spot in the reel and the cover shrinks with it.
@@ -78,7 +86,7 @@ function ChapterSideView({ chapter }: { chapter: Chapter }) {
 
   if (side.kind === "figure") {
     return (
-      <figure className="pj-side pj-side-figure" style={{ "--pj-art-ratio": String(ratioOf(side.art)) } as CSSProperties}>
+      <figure className="pj-side pj-side-figure" data-reveal style={{ "--pj-art-ratio": String(ratioOf(side.art)), "--pj-i": 2 } as CSSProperties}>
         <div className="pj-side-art">
           <ProjectArt art={side.art} sizes="(max-width: 860px) 92vw, 50vw" />
         </div>
@@ -89,7 +97,7 @@ function ChapterSideView({ chapter }: { chapter: Chapter }) {
 
   if (side.kind === "fact") {
     return (
-      <p className="pj-side pj-side-fact" style={{ "--pj-chars": String(side.value.length) } as CSSProperties}>
+      <p className="pj-side pj-side-fact" data-reveal style={{ "--pj-chars": String(side.value.length), "--pj-i": 2 } as CSSProperties}>
         <strong>{side.value}</strong>
         <span>{side.label}</span>
       </p>
@@ -97,7 +105,7 @@ function ChapterSideView({ chapter }: { chapter: Chapter }) {
   }
 
   return (
-    <div className="pj-side pj-side-stack">
+    <div className="pj-side pj-side-stack" data-reveal style={{ "--pj-i": 2 } as CSSProperties}>
       <p className="xp-mono">Built with</p>
       <ul>
         {side.items.map((item) => (
@@ -115,6 +123,13 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
   const rootRef = useRef<HTMLElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef<HTMLElement>(null);
+  const factsRef = useRef<HTMLDListElement>(null);
+  // the gliding scroll, while there is one: `to` goes to a place on the page
+  // (false when it is left to the browser), `stop` ends it and puts the cover
+  // back where it rests
+  const scrollerRef = useRef<{ to: (target: number | HTMLElement) => boolean; stop: () => void } | null>(null);
   const faceRef = useRef<HTMLSpanElement>(null);
   const chaptersRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
@@ -194,6 +209,7 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
         onClosed();
         return;
       }
+      scrollerRef.current?.stop();
       root.style.overflow = "hidden";
       root.style.pointerEvents = "none";
       const spot = root.scrollTop < 24 ? getOrigin() : null;
@@ -226,7 +242,7 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
     },
   }));
 
-  // ---------- the chapters, side by side ----------
+  // ---------- how the page scrolls, and the chapters side by side ----------
   useEffect(() => {
     const root = rootRef.current;
     const section = chaptersRef.current;
@@ -235,55 +251,187 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
     if (!root || !section || !pin || !track) return;
 
     const wide = window.matchMedia("(min-width: 861px) and (prefers-reduced-motion: no-preference)");
+    const moving = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    // a mouse or a trackpad: the page glides, and things move at their own
+    // pace against it. A finger scrolls the page itself, as phones do best.
+    const mouse = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    const stage = stageRef.current;
+    const facts = factsRef.current;
+    const sides = () => panelRefs.current.slice(0, count).map((panel) => panel?.querySelector<HTMLElement>(".pj-side") ?? null);
+    // where things are on the page, measured in layout() and not as it scrolls
+    const place = { tall: 0, wide: 0, hero: 1, facts: 0, mids: [] as number[], end: 0, depth: false };
+    let lenis: Lenis | null = null;
+    let stopped = false;
     let shown = 0;
+    let applied = -1;
+    let stageGone = false;
 
-    const onScroll = () => {
+    // Everything that follows the scroll, for the page scrolled to `top`. Only
+    // ever moves, scales and fades things, which costs the browser no drawing.
+    const apply = (top: number) => {
+      if (stopped || top === applied) return;
+      applied = top;
       const { pinned, travel, stops } = pinState.current;
-      if (!pinned) return;
-      const progress = travel ? clamp((root.scrollTop - section.offsetTop) / travel, 0, 1) : 0;
-      const along = progress * travel;
-      track.style.transform = `translate3d(${-along}px, 0, 0)`;
-      meterRef.current?.style.setProperty("transform", `scaleX(${progress})`);
-      // the chapter that fills most of the screen: the last one that has come
-      // at least 40% of the way in
-      const reach = along + pin.clientWidth * 0.4;
-      const nearest = Math.max(0, stops.findLastIndex((stop) => stop <= reach));
-      if (nearest !== shown) {
-        shown = nearest;
-        setChapter(nearest);
+      let along = 0;
+      if (pinned) {
+        const progress = travel ? clamp((top - section.offsetTop) / travel, 0, 1) : 0;
+        along = progress * travel;
+        track.style.transform = `translate3d(${-along}px, 0, 0)`;
+        meterRef.current?.style.setProperty("transform", `scaleX(${progress})`);
+        // the chapter that fills most of the screen: the last one that has come
+        // at least 40% of the way in
+        const reach = along + place.wide * 0.4;
+        const nearest = Math.max(0, stops.findLastIndex((stop) => stop <= reach));
+        if (nearest !== shown) {
+          shown = nearest;
+          setChapter(nearest);
+        }
       }
+      progressRef.current?.style.setProperty("transform", `scaleX(${place.end ? clamp(top / place.end, 0, 1) : 0})`);
+      if (!place.depth) return;
+
+      // the cover falls behind the page, a little smaller, and fades into it
+      if (stage) {
+        const gone = clamp(top / place.hero, 0, 1);
+        if (gone >= 1 !== stageGone) {
+          stageGone = gone >= 1;
+          stage.style.visibility = stageGone ? "hidden" : "";
+        }
+        if (!stageGone) {
+          stage.style.translate = `0 ${(top * 0.3).toFixed(1)}px`;
+          stage.style.scale = (1 - 0.07 * gone).toFixed(4);
+          stage.style.opacity = (1 - clamp((gone - 0.3) / 0.65, 0, 1)).toFixed(3);
+        }
+      }
+      // the facts run a little ahead of the words beside them
+      if (facts) facts.style.translate = `0 ${clamp((place.facts - top - place.tall / 2) * 0.09, -40, 64).toFixed(1)}px`;
+      // and each chapter's picture slides a little against its words
+      if (pinned) {
+        sides().forEach((side, i) => {
+          if (side) side.style.translate = `${clamp((place.mids[i] - along - place.wide / 2) * 0.1, -96, 96).toFixed(1)}px 0`;
+        });
+      }
+    };
+    const still = () => {
+      if (stage) stage.style.translate = stage.style.scale = stage.style.opacity = stage.style.visibility = "";
+      if (facts) facts.style.translate = "";
+      sides().forEach((side) => side && (side.style.translate = ""));
+      stageGone = false;
+    };
+    // without the glide, the browser's own scrolling says where the page is
+    const onScroll = () => {
+      if (!lenis) apply(root.scrollTop);
+    };
+    // how far down the page something starts (not counting how it is moved)
+    const topOf = (el: HTMLElement) => {
+      let top = 0;
+      for (let at: HTMLElement | null = el; at && at !== root; at = at.offsetParent as HTMLElement | null) top += at.offsetTop;
+      return top;
     };
 
     // Side by side only on a wide screen with motion allowed and more than one
     // chapter. The section is made as tall as the sideways distance, so one
     // pixel of scroll moves the chapters one pixel.
     const layout = () => {
+      if (stopped) return;
       const pinned = wide.matches && count > 1;
       section.toggleAttribute("data-pinned", pinned);
       if (!pinned) {
         pinState.current = { pinned: false, travel: 0, stops: [] };
         section.style.height = "";
         track.style.transform = "";
-        return;
+      } else {
+        const travel = Math.max(0, track.offsetWidth - pin.clientWidth);
+        const first = panelRefs.current[0]?.offsetLeft ?? 0;
+        const stops = panelRefs.current.slice(0, count).map((panel) => Math.min(travel, (panel?.offsetLeft ?? first) - first));
+        pinState.current = { pinned: true, travel, stops };
+        section.style.height = `${pin.offsetHeight + travel}px`;
       }
-      const travel = Math.max(0, track.offsetWidth - pin.clientWidth);
-      const first = panelRefs.current[0]?.offsetLeft ?? 0;
-      const stops = panelRefs.current.slice(0, count).map((panel) => Math.min(travel, (panel?.offsetLeft ?? first) - first));
-      pinState.current = { pinned: true, travel, stops };
-      section.style.height = `${pin.offsetHeight + travel}px`;
-      onScroll();
+      const depth = mouse.matches;
+      if (place.depth && !depth) still();
+      place.depth = depth;
+      place.tall = root.clientHeight;
+      place.wide = pin.clientWidth;
+      place.hero = Math.max(1, stage?.parentElement?.offsetHeight ?? place.tall);
+      place.facts = facts ? topOf(facts) + facts.offsetHeight / 2 : 0;
+      place.mids = panelRefs.current.slice(0, count).map((panel) => (panel ? panel.offsetLeft + panel.offsetWidth / 2 : 0));
+      place.end = Math.max(0, root.scrollHeight - root.clientHeight);
+      lenis?.resize();
+      applied = -1;
+      apply(lenis ? lenis.scroll : root.scrollTop);
     };
 
+    // The glide. The wheel only says where the page is going; each frame it
+    // moves a share of the way there, so it starts at once and settles softly.
+    const glide = () => {
+      lenis?.destroy();
+      lenis = null;
+      if (stopped || !mouse.matches) return;
+      lenis = new Lenis({ wrapper: root, content: root, eventsTarget: root, lerp: 0.085, smoothWheel: true, syncTouch: false, autoRaf: false });
+      lenis.on("scroll", (it: Lenis) => apply(it.scroll));
+    };
+    const tick = (time: number) => lenis?.raf(time * 1000);
+    const onMouse = () => {
+      glide();
+      root.toggleAttribute("data-depth", mouse.matches);
+      layout();
+    };
+    scrollerRef.current = {
+      to: (target) => {
+        if (!lenis) return false;
+        lenis.scrollTo(target, { duration: 1.25, easing: (t) => 1 - Math.pow(1 - t, 4) });
+        return true;
+      },
+      stop: () => {
+        stopped = true;
+        lenis?.destroy();
+        lenis = null;
+        still();
+      },
+    };
+
+    // Each block rises into place the first time it comes into view.
+    let seen: IntersectionObserver | null = null;
+    if (moving.matches) {
+      root.setAttribute("data-fx", "");
+      seen = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.setAttribute("data-seen", "");
+            seen?.unobserve(entry.target);
+          }
+        },
+        { root, threshold: 0.1, rootMargin: "0px 0px -7% 0px" },
+      );
+      root.querySelectorAll("[data-reveal]").forEach((el) => seen?.observe(el));
+    }
+
+    glide();
+    root.toggleAttribute("data-depth", mouse.matches);
+    gsap.ticker.add(tick);
     root.addEventListener("scroll", onScroll, { passive: true });
     wide.addEventListener("change", layout);
+    mouse.addEventListener("change", onMouse);
     const resize = new ResizeObserver(layout);
     resize.observe(pin);
+    resize.observe(root);
     layout();
 
     return () => {
+      stopped = true;
+      scrollerRef.current = null;
+      gsap.ticker.remove(tick);
+      lenis?.destroy();
+      lenis = null;
+      seen?.disconnect();
       root.removeEventListener("scroll", onScroll);
       wide.removeEventListener("change", layout);
+      mouse.removeEventListener("change", onMouse);
       resize.disconnect();
+      still();
+      root.removeAttribute("data-fx");
+      root.removeAttribute("data-depth");
     };
   }, [count]);
 
@@ -295,10 +443,12 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
       if (!root || !section) return;
       const smooth = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
       const { pinned, stops } = pinState.current;
+      const panel = panelRefs.current[to];
       if (pinned) {
-        root.scrollTo({ top: section.offsetTop + (stops[to] ?? 0), behavior: smooth });
-      } else {
-        panelRefs.current[to]?.scrollIntoView({ behavior: smooth, block: "start" });
+        const top = section.offsetTop + (stops[to] ?? 0);
+        if (!scrollerRef.current?.to(top)) root.scrollTo({ top, behavior: smooth });
+      } else if (panel && !scrollerRef.current?.to(panel)) {
+        panel.scrollIntoView({ behavior: smooth, block: "start" });
       }
     },
     [],
@@ -326,11 +476,15 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
         <p className="xp-mono pj-case-place" aria-hidden="true">
           {two(index + 1)} · {project.topic}
         </p>
+        {/* fills as the page is read */}
+        <span className="pj-progress" aria-hidden="true">
+          <i ref={progressRef} />
+        </span>
       </header>
 
       {/* first screen: the cover, whole */}
       <section className="pj-hero">
-        <div className="pj-hero-stage">
+        <div ref={stageRef} className="pj-hero-stage">
           <div ref={heroRef} className="pj-hero-cover">
             <span ref={faceRef} className="pj-hero-face" />
             <span className="pj-card-art" data-matte={isMatte(project.cover) || undefined}>
@@ -357,19 +511,26 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
 
       {/* what it is */}
       <section className="pj-intro">
-        <p className="pj-summary">{project.summary}</p>
-        <dl className="pj-facts">
-          <div>
+        {/* word by word, so the sentence can rise in as a wave */}
+        <p className="pj-summary" data-reveal="words">
+          {project.summary.split(" ").map((word, i) => (
+            <span key={i} style={{ "--pj-i": i } as CSSProperties}>
+              {word}{" "}
+            </span>
+          ))}
+        </p>
+        <dl ref={factsRef} className="pj-facts">
+          <div data-reveal style={{ "--pj-i": 2 } as CSSProperties}>
             <dt className="xp-mono">Focus</dt>
             <dd>{project.topic}</dd>
           </div>
           {project.year && (
-            <div>
+            <div data-reveal style={{ "--pj-i": 3 } as CSSProperties}>
               <dt className="xp-mono">Year</dt>
               <dd>{project.year}</dd>
             </div>
           )}
-          <div>
+          <div data-reveal style={{ "--pj-i": 4 } as CSSProperties}>
             <dt className="xp-mono">Status</dt>
             <dd>{project.status}</dd>
           </div>
@@ -413,17 +574,19 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
                 aria-labelledby={`pj-chapter-${i}`}
               >
                 <div className="pj-panel-words">
-                  <p className="xp-mono pj-panel-label">
+                  <p className="xp-mono pj-panel-label" data-reveal>
                     <b>{two(i + 1)}</b> {item.label}
                   </p>
-                  <h2 id={`pj-chapter-${i}`}>{item.heading}</h2>
-                  {item.body.map((paragraph) => (
-                    <p key={paragraph} className="pj-panel-text">
+                  <h2 id={`pj-chapter-${i}`} data-reveal style={{ "--pj-i": 1 } as CSSProperties}>
+                    {item.heading}
+                  </h2>
+                  {item.body.map((paragraph, at) => (
+                    <p key={paragraph} className="pj-panel-text" data-reveal style={{ "--pj-i": 2 + at } as CSSProperties}>
                       {paragraph}
                     </p>
                   ))}
                   {item.flow && (
-                    <ol className="xp-mono pj-flow">
+                    <ol className="xp-mono pj-flow" data-reveal style={{ "--pj-i": 4 } as CSSProperties}>
                       {item.flow.map((step) => (
                         <li key={step}>{step}</li>
                       ))}
@@ -441,20 +604,26 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
       <section className="pj-after">
         {hasAfter && (
           <div className="pj-outcomes">
-            <h2 className="xp-mono">Outcomes and materials</h2>
+            <h2 className="xp-mono" data-reveal>
+              Outcomes and materials
+            </h2>
             {project.outcomes.length > 0 && (
               <dl>
-                {project.outcomes.map((outcome) => (
-                  <div key={outcome.label}>
+                {project.outcomes.map((outcome, at) => (
+                  <div key={outcome.label} data-reveal style={{ "--pj-i": 1 + at } as CSSProperties}>
                     <dt>{outcome.label}</dt>
                     <dd>{outcome.value}</dd>
                   </div>
                 ))}
               </dl>
             )}
-            {project.note && <p className="pj-note">{project.note}</p>}
+            {project.note && (
+              <p className="pj-note" data-reveal>
+                {project.note}
+              </p>
+            )}
             {project.links.length > 0 && (
-              <p className="pj-links">
+              <p className="pj-links" data-reveal>
                 {project.links.map((link) => (
                   <a key={link.href} className="xp-mono" href={link.href} target="_blank" rel="noopener noreferrer">
                     {link.label} <span aria-hidden="true">↗</span>
@@ -465,7 +634,7 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
           </div>
         )}
 
-        <div className="pj-onward">
+        <div className="pj-onward" data-reveal>
           <button type="button" className="pj-next" onClick={() => onNext(next.id)}>
             <span className="xp-mono">Next project</span>
             <strong>
