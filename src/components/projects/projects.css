@@ -107,7 +107,7 @@ html:has(#xp-root.pj-root) {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  font: 700 calc(var(--pj-w) * 0.25) / 1 var(--xp-sans);
+  font: 700 calc(var(--pj-w) * 0.215) / 1 var(--xp-sans);
   letter-spacing: -0.045em;
   white-space: nowrap;
   /* The letters are drawn only where this box is, and the tight spacing takes

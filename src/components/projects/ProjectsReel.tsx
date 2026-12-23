@@ -56,8 +56,8 @@ const COVER_MIN_TALL = 220;
 // (it stands a little higher than that: see .pj-name in projects.css); the
 // rest is tucked behind it. A name travels NAME_PACE as far as its cover and is
 // gone NAME_GONE of the way to the next.
-const NAME_SIZE = 0.25;
-const NAME_WIDE = 1.4;
+const NAME_SIZE = 0.215;
+const NAME_WIDE = 1.2;
 const NAME_SHOWS = 0.76;
 const NAME_PACE = 0.5;
 const NAME_GONE = 0.46;
