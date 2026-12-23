@@ -376,6 +376,8 @@ export const MORE_EXPERIENCES = [
 // classes set as one running line. Breadth courses are left out on purpose.
 export const EDUCATION = {
   school: "University of California, Berkeley",
+  // the last piece of the small label over the majors
+  label: "Relevant coursework",
   /** @type {EducationProgram[]} */
   programs: [
     {

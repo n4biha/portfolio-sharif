@@ -141,7 +141,8 @@ export default function Education() {
   return (
     <section className="xp-edu" aria-labelledby="xp-education">
       <h2 id="xp-education" tabIndex={-1}>
-        Education <span aria-hidden="true">·</span> {EDUCATION.school}
+        Education <span aria-hidden="true">·</span> {EDUCATION.school}{" "}
+        <span aria-hidden="true">·</span> {EDUCATION.label}
       </h2>
       <div className="xp-edu-list">
         {EDUCATION.programs.map((program, index) => (
