@@ -385,7 +385,7 @@ export const EDUCATION = {
       id: "data-science",
       title: "Data Science",
       note: "Emphasis in Business & Industrial Analytics",
-      accent: "#ffb89f",
+      accent: "#e6b49b",
       courses: [
         { code: "DATA C8", name: "Data Science Foundations" },
         { code: "DATA C100", name: "Principles & Techniques of Data Science" },
@@ -400,7 +400,7 @@ export const EDUCATION = {
       id: "cognitive-science",
       title: "Cognitive Science",
       note: "Emphasis in Human-Computer Interaction & AI",
-      accent: "#d6c5ff",
+      accent: "#cc9fc0",
       courses: [
         { code: "COGSCI 1", name: "Introduction to Cognitive Science" },
         { code: "COGSCI C131", name: "Computational Models of Cognition" },
