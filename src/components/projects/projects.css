@@ -210,6 +210,61 @@ html:has(#xp-root.pj-root) {
   outline-color: var(--pj-color);
   outline-offset: 6px;
 }
+/* Over the middle cover the mouse becomes a small round "Open"
+   (ProjectsReel.tsx moves it and marks the reel while it is out). It is plain
+   off-white, like the cards, with a hairline so it shows on their border. */
+#xp-root .pj-reel {
+  position: relative;
+}
+/* a point that ProjectsReel.tsx keeps under the mouse */
+#xp-root .pj-open-cue {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+}
+/* the badge itself, centred on that point */
+#xp-root .pj-open-cue > span {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 50%;
+  background: #fafaf7;
+  box-shadow:
+    0 0 0 1px rgb(18 19 27 / 0.1),
+    0 3px 12px rgb(0 0 0 / 0.22);
+  color: #12131b;
+  letter-spacing: 0.08em;
+  scale: 0.4;
+  opacity: 0;
+  transition:
+    opacity 140ms ease,
+    scale 260ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+#xp-root .pj-reel[data-open-cue] .pj-open-cue > span {
+  scale: 1;
+  opacity: 1;
+}
+#xp-root .pj-reel[data-open-cue] .pj-card[data-active] {
+  cursor: none;
+}
+@media (hover: none) {
+  #xp-root .pj-open-cue {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #xp-root .pj-open-cue > span {
+    transition: none;
+  }
+}
 /* its case study is open over it: the big cover has taken its place */
 #xp-root .pj-card[data-away] {
   visibility: hidden !important;

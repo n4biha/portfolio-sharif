@@ -31,6 +31,8 @@ import type { ProjectCaseHandle } from "./ProjectCase";
 
   The middle cover is a thick card: it leans toward the mouse, a highlight
   follows the mouse across its face, and its picture lifts off it a little.
+  Over it the mouse itself becomes a small round "Open", so that it is plain
+  the cover can be pressed.
 
   OPENING. Pressing the middle cover opens its case study (ProjectCase.tsx).
   The cover grows from exactly where it sits in the reel until it fits the
@@ -156,6 +158,7 @@ export default function ProjectsReel() {
   const reelRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const captionRef = useRef<HTMLDivElement>(null);
+  const cueRef = useRef<HTMLSpanElement>(null);
   const nameRefs = useRef<(HTMLParagraphElement | null)[]>([]);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const apiRef = useRef<ReelApi>({ choose: () => {}, step: () => {} });
@@ -187,6 +190,32 @@ export default function ProjectsReel() {
     let running = false;
     // the cover leaning toward the mouse, if one is
     let leaning: HTMLElement | null = null;
+
+    // The small "Open" that stands in for the mouse over the middle cover. It
+    // trails the mouse by a moment; the reel is marked while it is out, which
+    // is what hides the real pointer (projects.css).
+    const cue = cueRef.current;
+    const cueX = cue ? gsap.quickTo(cue, "x", { duration: 0.2, ease: "power3.out" }) : null;
+    const cueY = cue ? gsap.quickTo(cue, "y", { duration: 0.2, ease: "power3.out" }) : null;
+    let cueOut = false;
+    const showCue = (event: PointerEvent) => {
+      if (!cueX || !cueY) return;
+      const box = reel.getBoundingClientRect();
+      const x = event.clientX - box.left;
+      const y = event.clientY - box.top;
+      // it appears under the mouse, and only then follows it
+      const jump = !cueOut || reduce.matches;
+      cueX(x, jump ? x : undefined);
+      cueY(y, jump ? y : undefined);
+      if (cueOut) return;
+      cueOut = true;
+      reel.dataset.openCue = "true";
+    };
+    const hideCue = () => {
+      if (!cueOut) return;
+      cueOut = false;
+      delete reel.dataset.openCue;
+    };
     // the middle cover's width
     let w = 0;
     // how far to one side a neighbour stands, in cover widths
@@ -358,6 +387,7 @@ export default function ProjectsReel() {
       if (now === moving) return;
       moving = now;
       reel.toggleAttribute("data-moving", now);
+      if (now) hideCue();
     };
     const stop = () => {
       setMoving(false);
@@ -528,10 +558,11 @@ export default function ProjectsReel() {
     }
 
     const onPointerMove = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse" || reduce.matches) return;
+      if (event.pointerType !== "mouse") return;
       const card = cards[shown];
-      // only a cover at rest in the middle leans
+      // only a cover at rest in the middle leans, and has the "Open"
       if (!card || running || event.buttons) {
+        hideCue();
         relax();
         return;
       }
@@ -539,9 +570,12 @@ export default function ProjectsReel() {
       const x = (event.clientX - box.left) / box.width;
       const y = (event.clientY - box.top) / box.height;
       if (x < 0 || x > 1 || y < 0 || y > 1) {
+        hideCue();
         relax();
         return;
       }
+      showCue(event);
+      if (reduce.matches) return;
       if (leaning !== card) {
         relax();
         leaning = card;
@@ -563,8 +597,14 @@ export default function ProjectsReel() {
     };
     // pressed, the cover sits flat again, so its case study grows from a flat card
     // (quickly: the press and its click are a tenth of a second apart)
-    const onPointerDown = () => relax(true);
-    const onPointerLeave = () => relax();
+    const onPointerDown = () => {
+      hideCue();
+      relax(true);
+    };
+    const onPointerLeave = () => {
+      hideCue();
+      relax();
+    };
 
     const onReduceChange = () => choose(Math.round(target), true);
 
@@ -595,6 +635,8 @@ export default function ProjectsReel() {
       reduce.removeEventListener("change", onReduceChange);
       resize.disconnect();
       stop();
+      hideCue();
+      if (cue) gsap.killTweensOf(cue);
       cards.forEach((card) => {
         const tilt = card?.querySelector(".pj-card-tilt");
         if (tilt) gsap.killTweensOf(tilt);
@@ -789,6 +831,11 @@ export default function ProjectsReel() {
               </p>
             </div>
           </div>
+
+          {/* the mouse, over the middle cover; for the eye only */}
+          <span ref={cueRef} className="pj-open-cue" aria-hidden="true">
+            <span className="xp-mono">Open</span>
+          </span>
 
           {/* one quiet row of small things under the covers */}
           <div className="pj-under">
