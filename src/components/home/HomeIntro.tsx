@@ -15,6 +15,7 @@ import {
 import portrait from "../../../public/images/nabiha-main.jpg";
 import sitter from "../../../public/images/smiski-footer/smiski-title-sitter.png";
 import AboutGallery from "./AboutGallery";
+import CaptionStrip from "./CaptionStrip";
 import ContactPanel from "./ContactPanel";
 import SlowColorCursor from "./SlowColorCursor";
 import { cameBackHome } from "@/lib/returnHome";
@@ -28,7 +29,8 @@ import { cameBackHome } from "@/lib/returnHome";
   Hovering a letter (or tapping it on a phone) pops two small bold shapes out
   around it: see DOODLES below.
 
-  One hidden extra: click the Smiski and the lights go down while he glows
+  Two hidden extras. Click the "@" in the caption and it rolls along the line
+  (CaptionStrip.tsx). And click the Smiski and the lights go down while he glows
   green, the way the real figures glow in the dark. He stops by himself after
   a few seconds, or when he is clicked again.
 
@@ -584,11 +586,7 @@ export default function HomeIntro() {
               initial="hidden"
               animate={stage >= 3 ? "show" : "hidden"}
             >
-              <span>Product · Data Science · AI/ML</span>
-              <span>
-                <span aria-hidden="true">Studying @ UC Berkeley</span>
-                <span className="sr-only">Studying at UC Berkeley</span>
-              </span>
+              <CaptionStrip />
             </motion.figcaption>
           </figure>
 

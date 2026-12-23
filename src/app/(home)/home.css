@@ -26,6 +26,8 @@
   --nb-pop-lime: #c8ff3d;
   --nb-pop-cyan: #35e0ff;
   --nb-pop-violet: #9b6bff;
+  /* Berkeley's gold, for the "Go Bears" hidden in the caption */
+  --nb-gold: #fdb515;
 
   --nb-mono: var(--font-dm-mono), ui-monospace, "SF Mono", Menlo, monospace;
   --nb-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
@@ -88,9 +90,10 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
   }
 }
 
-/* leaving for Projects or Experience: fade out first (HomeIntro.tsx) */
+/* leaving for Projects or Experience: step back and fade out first, as it
+   does behind About me, only quicker (HomeIntro.tsx) */
 .nb-home[data-leaving] {
-  transform: translateY(-8px);
+  transform: scale(0.94);
   opacity: 0;
   transition:
     transform 260ms ease-in,
@@ -389,17 +392,90 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
 }
 
 .nb-caption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 5px 18px;
   /* the bottom gap leaves the Smiski room to sit under the caption */
   padding: clamp(10px, 2.2cqw, 22px) 0 max(16px, 4.6cqw);
   color: var(--nb-caption);
   font: 400 clamp(10px, 1.45cqw, 14px) / 1.5 var(--nb-mono);
   letter-spacing: 0.085em;
   text-transform: uppercase;
+}
+
+/* the two halves, one at each end of the line */
+.nb-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px 18px;
+}
+
+.nb-strip > span {
+  white-space: nowrap;
+}
+
+/* one box per letter, so each can hop by itself (CaptionStrip.tsx) */
+.nb-char {
+  display: inline-block;
+  white-space: pre;
+  transition: color 300ms ease;
+}
+
+/* The hidden "@". It looks like the type around it; a small wiggle, three times
+   after the page arrives and again under the mouse, is the only hint. */
+.nb-at {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition: color 300ms ease;
+}
+
+/* a comfortable area to click or tap */
+.nb-at::before {
+  content: "";
+  position: absolute;
+  inset: -10px -12px;
+}
+
+.nb-at[data-rolling] {
+  transition: none;
+}
+
+.nb-at:focus-visible {
+  outline: 2px solid var(--nb-gold);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nb-at:not([data-rolling]) {
+    animation: nb-at-hint 6s ease-in-out 5s 3;
+  }
+
+  .nb-at:hover:not([data-rolling]) {
+    animation: nb-wiggle 520ms ease-in-out;
+  }
+}
+
+@keyframes nb-at-hint {
+  0%,
+  10%,
+  100% {
+    transform: none;
+  }
+  2.5%,
+  7.5% {
+    transform: rotate(-16deg);
+  }
+  5% {
+    transform: rotate(16deg);
+  }
 }
 
 /* ---------------------------------------------------------------
@@ -665,9 +741,12 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
 
   /* both halves stay on one line under the photo, left and right as on a
      laptop. The type shrinks with the screen so they never wrap. */
-  .nb-caption {
+  .nb-strip {
     flex-wrap: nowrap;
     gap: 10px;
+  }
+
+  .nb-caption {
     padding: 9px 0 max(16px, 6cqw);
     font-size: min(10px, 2.95cqw);
     letter-spacing: 0.02em;
