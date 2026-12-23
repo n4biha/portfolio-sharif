@@ -257,7 +257,7 @@ export const PROJECTS: ProjectCase[] = [
   {
     id: "kiosk",
     group: "product",
-    title: "Code Ninjas kiosk",
+    title: "Check-in Kiosk",
     description: "Simplifies daily check-in for parents.",
     topic: "Internal Tools",
     year: "2026",

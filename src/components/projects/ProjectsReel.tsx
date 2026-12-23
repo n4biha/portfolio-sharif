@@ -52,7 +52,8 @@ const STAGE_FILL = 0.86;
 const COVER_MIN_TALL = 220;
 // THE NAME BEHIND THE COVERS, as shares of the middle cover's width. It is set
 // NAME_SIZE tall, or as large as fits NAME_WIDE across (and the screen) when it
-// is a long one. NAME_SHOWS of its height stands clear above the cover; the
+// is a long one. Room for NAME_SHOWS of its height is kept above the cover
+// (it stands a little higher than that: see .pj-name in projects.css); the
 // rest is tucked behind it. A name travels NAME_PACE as far as its cover and is
 // gone NAME_GONE of the way to the next.
 const NAME_SIZE = 0.25;
@@ -112,8 +113,8 @@ const STACK_SHADE = 0.5;
 // it stay on the stage. STAGE_DEEP is how far the eye stands from the covers,
 // in cover widths: the perspective of .pj-stage in projects.css, and to be
 // kept the same.
-const SIDE_PEEK = 0.14;
-const SIDE_CLEAR = 0.19;
+const SIDE_PEEK = 0.11;
+const SIDE_CLEAR = 0.25;
 const SIDE_PEEK_MIN = 12;
 const STAGE_DEEP = 2.1;
 // PULL BACK, PUSH IN. Between two covers the whole row sinks this far back

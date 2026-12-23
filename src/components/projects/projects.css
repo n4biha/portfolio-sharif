@@ -98,15 +98,25 @@ html:has(#xp-root.pj-root) {
   margin: 0;
   /* lit from above, and in the cover's shadow where it goes behind it, so the
      two never run into one another */
-  background: linear-gradient(to bottom, var(--xp-accent) 46%, color-mix(in srgb, var(--xp-accent) 34%, #000) 79%);
+  background: linear-gradient(
+    to bottom,
+    var(--xp-accent) 44%,
+    color-mix(in srgb, var(--xp-accent) 52%, #000) 70%,
+    color-mix(in srgb, var(--xp-accent) 20%, #000) 86%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   font: 700 calc(var(--pj-w) * 0.25) / 1 var(--xp-sans);
   letter-spacing: -0.045em;
   white-space: nowrap;
-  /* 76% of its height stands above the cover's top edge */
-  translate: -50% -76%;
+  /* The letters are drawn only where this box is, and the tight spacing takes
+     its share off the end of the last letter too, which left that letter's
+     edge outside the box and cut off. So the box is wider than the word. */
+  padding-inline: 0.07em;
+  /* 84% of its height stands above the cover's top edge: only the very foot
+     of the letters is behind the cover */
+  translate: -50% -84%;
   opacity: 0;
   pointer-events: none;
   user-select: none;
