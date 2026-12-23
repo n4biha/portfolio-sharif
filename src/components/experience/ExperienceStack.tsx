@@ -426,9 +426,13 @@ export default function ExperienceStack() {
     <section
       ref={layoutRef}
       className="xp-layout"
-      aria-label="Featured experience"
+      aria-labelledby="xp-work-title"
       style={cssVar("--xp-accent", COLORS[active])}
     >
+      {/* the small label over the cards, set like "Education" on the second screen */}
+      <h2 id="xp-work-title" className="xp-work-title">
+        Work <span aria-hidden="true">·</span>{" "}AI/ML &amp; Product
+      </h2>
       <nav className="xp-timeline" aria-label="Choose an experience">
         <div className="xp-timeline-items">
           {ROLES.map((role, index) => (
