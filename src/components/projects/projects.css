@@ -836,8 +836,8 @@ html:has(#xp-root.pj-root) {
 #xp-root .pj-case[data-depth] :is(.pj-facts, .pj-side) {
   will-change: translate;
 }
-/* Ink. The summary and the chapters' headings are written in faint, and ink
-   in from the first letter to the last as they are scrolled into place
+/* Ink. The summary is written in faint, and inks
+   in from the first letter to the last as it is scrolled into place
    (ProjectCase.tsx sets --pj-ink, how far the ink has got). The words are one
    run of text painted with a band of colour that is ink up to that point and
    faint after it, with a soft edge between; over several lines the band runs

@@ -31,9 +31,9 @@ import ProjectArt, { isMatte, ratioOf } from "./ProjectArt";
   fades while the rest of the page rises over it, the facts and the chapters'
   pictures drift a little against the words, and a line along the top fills.
   On every screen, each block rises into place the first time it is reached,
-  and the summary and the chapters' headings are written in faint and ink in
-  from their first letter to their last as they are scrolled up the screen
-  (or, for a chapter coming in from the side, across it).
+  and the summary is written in faint and inks in from its first letter to its
+  last as it is scrolled up the screen. (The chapters' headings do not: they
+  rise in with the rest of their chapter.)
   None of this happens with reduced motion.
 
   LEAVING (`close`, called by ProjectsReel). At the top of the page the colour
@@ -613,8 +613,8 @@ const ProjectCase = forwardRef<ProjectCaseHandle, Props>(function ProjectCase(
                   <p className="xp-mono pj-panel-label" data-reveal>
                     <b>{two(i + 1)}</b> {item.label}
                   </p>
-                  <h2 id={`pj-chapter-${i}`} data-ink>
-                    <span>{item.heading}</span>
+                  <h2 id={`pj-chapter-${i}`} data-reveal style={{ "--pj-i": 1 } as CSSProperties}>
+                    {item.heading}
                   </h2>
                   {item.body.map((paragraph, at) => (
                     <p key={paragraph} className="pj-panel-text" data-reveal style={{ "--pj-i": 2 + at } as CSSProperties}>
