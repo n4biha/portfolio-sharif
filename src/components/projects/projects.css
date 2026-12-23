@@ -56,6 +56,18 @@ html:has(#xp-root.pj-root) {
 #xp-root .pj-reel {
   /* the middle cover's width; ProjectsReel.tsx measures the real one */
   --pj-w: min(66vw, 1000px);
+  /* and what it works out with it: the room between the cover and its
+     sentence, the sentence's size and how many lines it is given, and how far
+     below the middle of the stage the cover stands (the name above it is taller
+     than the sentence under it) */
+  --pj-gap: 18px;
+  --pj-line: 17px;
+  --pj-lines: 2;
+  --pj-line-wide: 100%;
+  --pj-shift: 40px;
+  /* the middle cover's top and bottom edges, down the stage */
+  --pj-top: calc(50% + var(--pj-shift) - var(--pj-w) / 3.418);
+  --pj-foot: calc(50% + var(--pj-shift) + var(--pj-w) / 3.418);
   --pj-glow: var(--xp-accent);
   display: flex;
   flex-direction: column;
@@ -65,65 +77,89 @@ html:has(#xp-root.pj-root) {
   overflow: clip;
   transition: --pj-glow 0.7s ease;
 }
-/* the name above the covers and the row of small things below keep to the
-   middle cover's width, so they hang off its two edges */
-#xp-root .pj-reel > :is(.pj-head, .pj-under) {
+/* the row of small things below keeps to the middle cover's width, so it
+   hangs off its two edges */
+#xp-root .pj-reel > .pj-under {
   align-self: center;
   width: var(--pj-w);
   min-width: min(100%, 560px);
   max-width: 100%;
 }
 
-/* ---------- above the covers: the project's name, big, and one sentence ----------
-   Set the way About me sets a caption: a big, tight, bold headline, then a
-   sentence in white that runs on in grey. They fade between two covers
-   (ProjectsReel.tsx). */
-#xp-root .pj-head {
-  container-type: inline-size;
+/* ---------- behind the covers: the project's name, very large ----------
+   Set like the headline of a poster, in the card's own colour, with its foot
+   tucked behind the top of the middle cover. ProjectsReel.tsx sets each
+   name's size (a long one is smaller, so that it fits) and slides and fades
+   them as the reel moves. */
+#xp-root .pj-name {
+  position: absolute;
+  top: var(--pj-top);
+  left: 50%;
+  margin: 0;
+  /* lit from above, and in the cover's shadow where it goes behind it, so the
+     two never run into one another */
+  background: linear-gradient(to bottom, var(--xp-accent) 46%, color-mix(in srgb, var(--xp-accent) 34%, #000) 79%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font: 700 calc(var(--pj-w) * 0.25) / 1 var(--xp-sans);
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  /* 76% of its height stands above the cover's top edge */
+  translate: -50% -76%;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  /* a layer of its own: slid and faded, never drawn again frame by frame */
+  will-change: transform, opacity;
 }
-/* the name and its line fade and sink a little as the reel moves; as a layer of
-   their own they are slid and faded, never drawn again frame by frame */
+/* until the reel has been measured, only the first */
+#xp-root .pj-reel:not([data-ready]) .pj-name:first-child {
+  opacity: 1;
+}
+
+/* ---------- under the middle cover: one sentence ----------
+   Set the way About me sets a caption: a sentence in white that runs on in
+   grey, centred under the cover. It fades and sinks a little between two
+   covers (ProjectsReel.tsx); as a layer of its own it is slid and faded,
+   never drawn again frame by frame. */
 #xp-root .pj-caption {
+  position: absolute;
+  top: calc(var(--pj-foot) + var(--pj-gap));
+  left: 50%;
+  width: var(--pj-line-wide);
+  translate: -50%;
+  text-align: center;
+  pointer-events: none;
   will-change: opacity, transform;
 }
-#xp-root .pj-name {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--pj-ink);
-  font: 700 clamp(30px, min(6.4cqw, 8svh), 64px) / 1.05 var(--xp-sans);
-  letter-spacing: -0.032em;
-  white-space: nowrap;
-  cursor: pointer;
-}
 #xp-root .pj-line {
-  /* room for the longest sentence, so the covers never shift when the words change */
-  min-height: 2lh;
-  margin-top: clamp(6px, 1svh, 12px);
+  /* room for the longest sentence, so nothing shifts when the words change */
+  min-height: calc(var(--pj-lines) * 1lh);
+  margin: 0;
   color: var(--pj-grey);
-  font: 600 clamp(15px, 2.2cqw, 21px) / 1.28 var(--xp-sans);
+  font: 600 var(--pj-line) / 1.28 var(--xp-sans);
   letter-spacing: -0.014em;
+  text-wrap: balance;
 }
 #xp-root .pj-line strong {
   color: var(--pj-ink);
   font-weight: inherit;
 }
-@container (min-width: 640px) {
-  #xp-root .pj-line {
-    min-height: 1lh;
-  }
-}
 
 /* ---------- the covers ----------
    A row of cards in real depth: the one in the middle faces the screen, its
-   neighbours turn away and sit further back. ProjectsReel.tsx gives every
-   cover its place each frame. */
+   neighbours stand out at the edges, turned away, far back and dim.
+   ProjectsReel.tsx gives every cover its place each frame. (The 2.1 below is
+   STAGE_DEEP there.) */
 #xp-root .pj-stage {
   position: relative;
   flex: 1 1 auto;
   min-height: 110px;
-  margin-block: clamp(10px, 2.4svh, 26px) clamp(8px, 1.8svh, 20px);
+  margin-block: clamp(4px, 1.2svh, 14px) clamp(8px, 1.8svh, 20px);
   perspective: calc(var(--pj-w) * 2.1);
+  /* the covers stand a little below the middle, and are seen from there */
+  perspective-origin: 50% calc(50% + var(--pj-shift));
   touch-action: pan-y;
 }
 /* a soft light in the middle project's colour, as if the card stood just
@@ -131,7 +167,7 @@ html:has(#xp-root.pj-root) {
 #xp-root .pj-stage::before {
   content: "";
   position: absolute;
-  top: 50%;
+  top: calc(50% + var(--pj-shift));
   left: 50%;
   width: calc(var(--pj-w) * 1.5);
   height: calc(var(--pj-w) * 0.62);
@@ -142,7 +178,7 @@ html:has(#xp-root.pj-root) {
 }
 #xp-root .pj-card {
   position: absolute;
-  top: 50%;
+  top: calc(50% + var(--pj-shift));
   left: 50%;
   display: block;
   width: var(--pj-w);
@@ -1318,7 +1354,7 @@ html:has(#xp-root.pj-root) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #xp-root :is(.pj-reel, .pj-card-art, .pj-card-shade, .pj-card-face::after, .pj-arrow, .pj-name svg, .pj-ticks button::before, .pj-back, .pj-back svg),
+  #xp-root :is(.pj-reel, .pj-card-art, .pj-card-shade, .pj-card-face::after, .pj-arrow, .pj-ticks button::before, .pj-back, .pj-back svg),
   #xp-root :is(.pj-hero-chapters button, .pj-tabs button, .pj-links a span, .pj-next strong, .pj-back-low) {
     transition: none;
   }

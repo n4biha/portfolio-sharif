@@ -17,10 +17,13 @@ import type { ProjectCaseHandle } from "./ProjectCase";
   the last. `paint` reads it and places every cover, so the wheel, a swipe, the
   arrows, the keyboard and a click all just move that number:
 
-   - the cover in the middle faces the screen; its neighbours stand to either
-     side, turned away and further back, in shadow, and the rest wait off screen;
-   - the name and its sentence above the covers fade while the reel is between
-     two covers and come back once the next one settles.
+   - the cover in the middle faces the screen and has it to itself; its
+     neighbours stand out at the edges of the screen, small, turned away and
+     deep in shadow, only a hint of what comes next, and the rest wait off screen;
+   - every project's name is set very large behind the covers, its foot tucked
+     behind the top of the middle one. A name slides in with its cover at half
+     the cover's pace and fades as it leaves, and the sentence under the cover
+     fades while the reel is between two covers.
 
   The page is one screen tall, so scrolling up and down has nowhere else to go:
   it moves the covers sideways, one cover per push of the wheel. On the way the
@@ -42,11 +45,27 @@ import type { ProjectCaseHandle } from "./ProjectCase";
 const LAST = PROJECTS.length - 1;
 // width over height of every cover, in the reel and open
 const RATIO = 1.709;
-// How much of the height between the name and the row of controls the middle
-// cover takes. The rest is air above and below it; it only grows large once
-// it is opened. On a very short window it keeps a height it can be read at.
-const STAGE_FILL = 0.8;
-const COVER_MIN_TALL = 280;
+// How much of the height between the bar and the row of controls the name, the
+// middle cover and its sentence take together. The rest is air above and below
+// them. On a very short window the cover keeps a height it can be read at.
+const STAGE_FILL = 0.86;
+const COVER_MIN_TALL = 220;
+// THE NAME BEHIND THE COVERS, as shares of the middle cover's width. It is set
+// NAME_SIZE tall, or as large as fits NAME_WIDE across (and the screen) when it
+// is a long one. NAME_SHOWS of its height stands clear above the cover; the
+// rest is tucked behind it. A name travels NAME_PACE as far as its cover and is
+// gone NAME_GONE of the way to the next.
+const NAME_SIZE = 0.25;
+const NAME_WIDE = 1.4;
+const NAME_SHOWS = 0.76;
+const NAME_PACE = 0.5;
+const NAME_GONE = 0.46;
+// the sentence under the cover: its size as a share of the cover's width, its
+// line height, and the width it needs to be one line (it may be wider than a
+// small cover; under LINE_WIDE it is given two lines)
+const LINE_SIZE = 0.022;
+const LINE_HEIGHT = 1.28;
+const LINE_WIDE = 640;
 
 // THE PACE OF THE REEL. The covers do not jump to where they are sent: they
 // are pulled there by a spring with no bounce, so they pick up speed and lose
@@ -75,13 +94,28 @@ const GESTURE_HOLD = 380;
 const KEY_REPEAT = 300;
 
 // THE DEPTH OF THE REEL, as shares of the middle cover's width. A neighbour
-// sits SIDE_SHIFT to one side and SIDE_DEPTH further back, turned SIDE_TURN
-// degrees; each cover beyond it is STACK_SHIFT and STACK_DEPTH further again.
-const SIDE_SHIFT = 1.085;
-const SIDE_DEPTH = 0.3;
-const SIDE_TURN = 36;
-const STACK_SHIFT = 0.34;
+// sits SIDE_DEPTH further back, about two thirds of the middle cover's size,
+// turned SIDE_TURN degrees; each cover beyond it is STACK_SHIFT further to the
+// side and STACK_DEPTH further back again.
+const SIDE_DEPTH = 0.85;
+const SIDE_TURN = 26;
+const STACK_SHIFT = 0.7;
 const STACK_DEPTH = 0.16;
+// How dark a neighbour is (0 is lit, 1 is black), and how much darker each
+// cover beyond it: that one is black before it is ever on a very wide screen.
+const SIDE_SHADE = 0.72;
+const STACK_SHADE = 0.5;
+// HOW FAR OUT A NEIGHBOUR STANDS is set by the screen, not the cover: it is at
+// the screen's edge, with SIDE_PEEK of the stage's width of it showing. It is
+// never nearer the middle cover than SIDE_CLEAR of that cover's width, and on
+// a phone, where there is no room for both, at least SIDE_PEEK_MIN pixels of
+// it stay on the stage. STAGE_DEEP is how far the eye stands from the covers,
+// in cover widths: the perspective of .pj-stage in projects.css, and to be
+// kept the same.
+const SIDE_PEEK = 0.14;
+const SIDE_CLEAR = 0.19;
+const SIDE_PEEK_MIN = 12;
+const STAGE_DEEP = 2.1;
 // PULL BACK, PUSH IN. Between two covers the whole row sinks this far back
 // (a share of the middle cover's width) and comes forward again as the next
 // cover arrives, like a camera easing out and in. Over several covers at once
@@ -121,6 +155,7 @@ export default function ProjectsReel() {
   const reelRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const captionRef = useRef<HTMLDivElement>(null);
+  const nameRefs = useRef<(HTMLParagraphElement | null)[]>([]);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const apiRef = useRef<ReelApi>({ choose: () => {}, step: () => {} });
   const caseRef = useRef<ProjectCaseHandle>(null);
@@ -153,6 +188,8 @@ export default function ProjectsReel() {
     let leaning: HTMLElement | null = null;
     // the middle cover's width
     let w = 0;
+    // how far to one side a neighbour stands, in cover widths
+    let sideShift = 1.5;
 
     // Each cover's shade, and what was last written to each cover. A frame
     // writes only what the compositor can apply by itself (a transform, an
@@ -160,6 +197,11 @@ export default function ProjectsReel() {
     // never makes the browser work out styles or repaint a cover.
     const shades = cards.map((card) => card?.querySelector<HTMLElement>(".pj-card-shade") ?? null);
     const layer = cards.map(() => -1);
+    // The big names: how wide each is for every pixel of its size, and whether
+    // each is on the screen.
+    const names = nameRefs.current;
+    let nameWide: number[] = [];
+    const nameOn = names.map(() => null as boolean | null);
 
     const paint = () => {
       const pos = playhead.pos;
@@ -172,11 +214,11 @@ export default function ProjectsReel() {
         const t = Math.min(distance, 1);
         const turned = t * t * (3 - 2 * t);
         const beyond = Math.max(distance - 1, 0);
-        const x = side * w * (t * SIDE_SHIFT + beyond * STACK_SHIFT);
+        const x = side * w * (t * sideShift + beyond * STACK_SHIFT);
         const z = -w * (turned * SIDE_DEPTH + beyond * STACK_DEPTH + pull * PULL_BACK);
         card.style.transform = `translate3d(${x.toFixed(2)}px, 0, ${z.toFixed(2)}px) rotateY(${(-side * turned * SIDE_TURN).toFixed(3)}deg)`;
         const shade = shades[index];
-        if (shade) shade.style.opacity = Math.min(0.8, turned * 0.46 + beyond * 0.22).toFixed(3);
+        if (shade) shade.style.opacity = Math.min(1, turned * SIDE_SHADE + beyond * STACK_SHADE).toFixed(3);
         // which cover lies over which: by whole covers of distance, so the order
         // changes once in a move (as two covers pass) and not ten times, since
         // every change makes the browser rebuild its layers
@@ -190,6 +232,19 @@ export default function ProjectsReel() {
         // of the move that brings it back.
         if (!card.style.visibility) card.style.visibility = "visible";
       });
+      names.forEach((name, index) => {
+        if (!name) return;
+        const away = index - pos;
+        const seen = clamp(1 - Math.abs(away) / NAME_GONE, 0, 1);
+        const on = seen > 0;
+        if (on !== nameOn[index]) {
+          nameOn[index] = on;
+          name.style.visibility = on ? "visible" : "hidden";
+        }
+        if (!on) return;
+        name.style.opacity = (seen * seen * (3 - 2 * seen)).toFixed(3);
+        name.style.transform = `translate3d(${(away * w * NAME_PACE).toFixed(2)}px, 0, 0)`;
+      });
       const caption = captionRef.current;
       if (caption) {
         const between = Math.abs(pos - Math.round(pos));
@@ -198,14 +253,70 @@ export default function ProjectsReel() {
       }
     };
 
+    // How wide each name is for every pixel of its size: read once, at a size
+    // of 100 pixels, and again when the typeface arrives.
+    const readNames = () => {
+      nameWide = names.map((name) => {
+        if (!name) return 0;
+        name.style.fontSize = "100px";
+        return name.offsetWidth / 100;
+      });
+    };
+
+    // The name, the middle cover and its sentence are one group, stood in the
+    // middle of the stage. The cover is as wide as the room allows once the
+    // part of the name that shows and the sentence have their height.
     const measure = () => {
       const room = stage.clientWidth;
       const tall = stage.clientHeight;
-      const high = Math.max(tall * STAGE_FILL, Math.min(tall, COVER_MIN_TALL));
-      w = Math.max(150, Math.min(room * (room < 640 ? 0.84 : 0.74), high * RATIO, 1180));
+      const gap = clamp(tall * 0.03, 12, 26);
+      const widest = Math.min(room * (room < 640 ? 0.84 : 0.74), 1180);
+      let under = 0;
+      let lineSize = 15;
+      let lines = 1;
+      let lineWide = room;
+      // the sentence's size follows the cover's width, so settle the two together
+      w = widest;
+      for (let pass = 0; pass < 3; pass += 1) {
+        lineSize = clamp(w * LINE_SIZE, 15, 21);
+        lineWide = Math.min(room, Math.max(w, LINE_WIDE));
+        lines = lineWide < LINE_WIDE ? 2 : 1;
+        under = gap + lines * lineSize * LINE_HEIGHT;
+        const high = Math.max(tall * STAGE_FILL - under, Math.min(tall - under, COVER_MIN_TALL));
+        w = Math.max(150, Math.min(widest, high / (NAME_SIZE * NAME_SHOWS + 1 / RATIO)));
+      }
+      const nameSize = w * NAME_SIZE;
+      // Where a neighbour stands. Its near edge is the one turned away from the
+      // eye: work out how far in from the screen's edge that edge may be, and
+      // from that how far out the cover itself is, seen at its depth.
+      const turn = (SIDE_TURN * Math.PI) / 180;
+      const nearEdge = Math.min(
+        Math.max(room / 2 - room * SIDE_PEEK, w / 2 + w * SIDE_CLEAR),
+        room / 2 - SIDE_PEEK_MIN,
+      );
+      const seenAt = (STAGE_DEEP + SIDE_DEPTH + Math.sin(turn) / 2) / STAGE_DEEP;
+      sideShift = (nearEdge / w) * seenAt + Math.cos(turn) / 2;
       reel.style.setProperty("--pj-w", `${w.toFixed(1)}px`);
+      reel.style.setProperty("--pj-gap", `${gap.toFixed(1)}px`);
+      reel.style.setProperty("--pj-line", `${lineSize.toFixed(2)}px`);
+      reel.style.setProperty("--pj-lines", String(lines));
+      reel.style.setProperty("--pj-line-wide", `${lineWide.toFixed(1)}px`);
+      // what stands above the cover is taller than what sits under it, so the
+      // cover is set a little below the middle
+      reel.style.setProperty("--pj-shift", `${((nameSize * NAME_SHOWS - under) / 2).toFixed(1)}px`);
+      if (!nameWide.length) readNames();
+      const across = Math.min(room * 0.96, w * NAME_WIDE);
+      names.forEach((name, index) => {
+        if (name) name.style.fontSize = `${Math.min(nameSize, across / (nameWide[index] || 1)).toFixed(1)}px`;
+      });
       paint();
     };
+    let gone = false;
+    document.fonts?.ready.then(() => {
+      if (gone) return;
+      readNames();
+      measure();
+    });
 
     // Paint, and tell React when a different cover has reached the middle.
     const update = () => {
@@ -471,6 +582,7 @@ export default function ProjectsReel() {
     reel.dataset.ready = "true";
 
     return () => {
+      gone = true;
       reel.removeEventListener("wheel", onWheel);
       stage.removeEventListener("touchstart", onTouchStart);
       stage.removeEventListener("touchmove", onTouchMove);
@@ -620,22 +732,24 @@ export default function ProjectsReel() {
             Projects
           </h1>
 
-          {/* The project in the middle: its name, big, and one sentence in white
-              that runs on in grey, as About me's captions do. */}
-          <div className="pj-head">
-            <div ref={captionRef} className="pj-caption" aria-live="polite">
-              <h2>
-                <button type="button" className="pj-name" onClick={() => openProject(active)} aria-label={`${project.title}: open the case study`}>
-                  {project.title}
-                </button>
-              </h2>
-              <p className="pj-line">
-                <strong>{project.description}</strong> {project.topic}.
-              </p>
-            </div>
-          </div>
-
           <div ref={stageRef} className="pj-stage">
+            {/* Every project's name, very large, behind the covers. They are for
+                the eye: the caption under the cover says the name to a screen
+                reader, and the cover itself opens the case study. */}
+            <div className="pj-names" aria-hidden="true">
+              {PROJECTS.map((item, index) => (
+                <p
+                  key={item.id}
+                  ref={(el) => {
+                    nameRefs.current[index] = el;
+                  }}
+                  className="pj-name"
+                >
+                  {item.title}
+                </p>
+              ))}
+            </div>
+
             {PROJECTS.map((item, index) => (
               <button
                 key={item.id}
@@ -664,6 +778,15 @@ export default function ProjectsReel() {
                 </span>
               </button>
             ))}
+
+            {/* The project in the middle, in words: one sentence in white that
+                runs on in grey, as About me's captions do. */}
+            <div ref={captionRef} className="pj-caption" aria-live="polite">
+              <h2 className="sr-only">{project.title}</h2>
+              <p className="pj-line">
+                <strong>{project.description}</strong> {project.topic}.
+              </p>
+            </div>
           </div>
 
           {/* one quiet row of small things under the covers */}
