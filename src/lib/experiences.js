@@ -352,7 +352,7 @@ export const MORE_EXPERIENCES = [
     role: "Computational Neuroscience Researcher",
     date: "May – Aug 2024",
     dateTime: "2024-05",
-    accent: "#cfbda9",
+    accent: "#c8d6c1",
     description: [
       "Used R to analyze RNA sequencing data and identify biological processes that could explain how changes in neurons affect movement.",
     ],
