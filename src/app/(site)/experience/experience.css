@@ -948,6 +948,64 @@ html:has(#xp-root) .site-load-screen {
   font: 600 clamp(32px, 6vw, 64px) / 1 var(--xp-sans);
   letter-spacing: -0.045em;
 }
+/* The title's two little white signs (Education.tsx): a small one by the
+   first letter and a larger one after the last, standing just outside the
+   words. They pop out while the mouse is over the words, or for a moment
+   after a tap, and tuck back in afterwards. Sized in em, so they follow the
+   title's size. */
+#xp-root .xp-edu-title-words {
+  display: inline-block;
+  position: relative;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+#xp-root .xp-edu-sign {
+  position: absolute;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  scale: 0.3;
+  rotate: -25deg;
+  pointer-events: none;
+  transition:
+    scale 450ms cubic-bezier(0.3, 1.6, 0.5, 1),
+    rotate 450ms cubic-bezier(0.3, 1.6, 0.5, 1),
+    opacity 180ms ease;
+}
+#xp-root .xp-edu-sign--large {
+  top: -0.4em;
+  left: 100%;
+  width: 0.6em;
+  height: 0.6em;
+  margin-left: 0.12em;
+}
+#xp-root .xp-edu-sign--small {
+  top: -0.3em;
+  left: -0.4em;
+  width: 0.34em;
+  height: 0.34em;
+  transition-delay: 90ms;
+}
+#xp-root .xp-edu-title-words[data-signs] .xp-edu-sign {
+  opacity: 1;
+  scale: 1;
+  rotate: 0deg;
+}
+@media (hover: hover) {
+  #xp-root .xp-edu-title-words:hover .xp-edu-sign {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #xp-root .xp-edu-sign {
+    transition: none;
+  }
+}
 /* always one line tall, so nothing shifts when a course number appears;
    larger and lighter than the page’s other small capitals, to be read */
 #xp-root .xp-edu-note {
@@ -1044,9 +1102,10 @@ html:has(#xp-root) .site-load-screen {
 }
 /* the small lime line under the two majors */
 #xp-root .xp-edu-extra {
-  margin-top: clamp(16px, 2vw, 22px);
+  margin-top: clamp(18px, 2.2vw, 26px);
   color: var(--xp-lime);
-  font-size: var(--xp-label);
+  /* larger than the other small labels: it is a credential, not a caption */
+  font-size: clamp(14px, 1.45vw, 18px);
 }
 /* on a wide window the two majors stand side by side */
 @media (min-width: 1000px) {
