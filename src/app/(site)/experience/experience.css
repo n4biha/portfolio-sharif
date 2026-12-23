@@ -205,18 +205,25 @@ html:has(#xp-root) .site-load-screen {
   max-width: var(--xp-measure);
   margin: var(--xp-layout-top) auto 0;
 }
-/* the small label that names the cards, with a rule under it, like the
-   labels on the second screen */
-#xp-root .xp-work-title {
+/* one line over the cards, with a rule under it like the labels on the
+   second screen: the small label that names the cards on the left, and how
+   to move through them on the right */
+#xp-root .xp-work-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 18px;
   margin-bottom: 4px;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--xp-line);
+}
+#xp-root .xp-work-title {
   color: var(--xp-muted);
   font: 500 11px/1.45 var(--xp-mono-face);
   letter-spacing: 0.105em;
   text-transform: uppercase;
 }
-/* one quiet line above the cards: the three roles on the left, the way down
+/* one quiet line under the cards: the three roles on the left, the way down
    to the rest on the right. The cards are the main thing; this only steers. */
 #xp-root .xp-timeline {
   display: flex;
@@ -566,14 +573,15 @@ html:has(#xp-root) .site-load-screen {
   color: #24252d;
 }
 
+/* how to move through the cards, on the right of the line over them */
 #xp-root .xp-hint {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-top: 15px;
   color: var(--xp-muted);
+  white-space: nowrap;
 }
 #xp-root .xp-hint span:first-child {
+  margin-right: 9px;
   color: var(--xp-accent);
   /* the arrow is not in IBM Plex Mono, so name the system face it falls back to */
   font-family: ui-monospace, monospace;
@@ -581,6 +589,10 @@ html:has(#xp-root) .site-load-screen {
 }
 #xp-root .xp-hint-touch {
   display: none;
+}
+/* keeps the space in front of "or choose a role" */
+#xp-root .xp-hint-long {
+  white-space: pre;
 }
 
 /* ---------- more experience ---------- */
@@ -902,8 +914,9 @@ html:has(#xp-root) .site-load-screen {
   }
 }
 @media (max-width: 470px) {
-  /* on a phone the link down is just "Education", so the line stays one line */
-  #xp-root .xp-rail-long {
+  /* on a phone the link down is just "Education" and the hint just "Swipe the
+     cards", so each line stays one line */
+  #xp-root :is(.xp-rail-long, .xp-hint-long) {
     display: none;
   }
   #xp-root {
