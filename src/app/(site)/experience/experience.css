@@ -1257,7 +1257,7 @@ html:has(#xp-root) .site-load-screen {
    --xp-away: 0 with the card stack on screen, 1 once the next screen covers it
    --xp-sink: the same journey at an even pace, for how far the stack has sunk
    --xp-edge: 1 while the next screen is sliding up as a sheet, 0 once it is in place
-   --xp-lit: how much of an Education major has come to full colour, 0 to 1
+   --xp-lit: how much of an Education major's title has come to full colour, 0 to 1
    --xp-spin: 0 to 1 while Education crosses the screen */
 #xp-root .xp-layout {
   transform-origin: 50% 58%;
@@ -1326,15 +1326,14 @@ html:has(#xp-root) .site-load-screen {
   top: 1.15em;
   clip-path: inset(-0.2em -0.3em 1.15em -0.3em);
 }
-/* A major lit by the scroll (ScrollFeel.tsx sets data-lit, and then this
-   takes over from the coming into view above). Everything stands faint, and
-   as the major is scrolled up the screen it comes to full colour from the
-   top down, in reading order: the title's letters, the small line, then each
-   class word and shape. Scrolling back dims it again, last to first.
-   --xp-lit is how far along the major is, 0 to 1.
-   --xp-place is where a piece stands in that order: the title's letters
-   share the first six places, the small line is the sixth, and each word or
-   shape after it has one of its own. --xp-places is the last of them.
+/* A major's title lit by the scroll (ScrollFeel.tsx sets data-lit, and then
+   this takes over the title from the coming into view above). The title
+   stands faint, and as it is scrolled up the screen its letters come to full
+   colour in reading order. Scrolling back dims it again, last to first. Only
+   the title does this: the small line and the classes come into view once,
+   as above, and then stay lit.
+   --xp-lit is how far along the title is, 0 to 1.
+   --xp-place is where a letter stands in that order, 0 to 6.
    The light comes on over three places, so there is never a hard edge. */
 #xp-root .xp-edu .xp-edu-program[data-lit] .xp-edu-title {
   opacity: 1;
@@ -1343,21 +1342,8 @@ html:has(#xp-root) .site-load-screen {
 #xp-root .xp-edu-letter {
   --xp-place: calc(var(--k, 0) / var(--n, 1) * 6);
 }
-#xp-root .xp-edu .xp-edu-program[data-lit] .xp-edu-bit:not(.xp-edu-title) {
-  --xp-place: calc(5 + var(--i, 1));
-  top: 0;
-  scale: 1;
-  clip-path: none;
-  transition: color 300ms ease;
-}
-#xp-root .xp-edu .xp-edu-program[data-lit] :is(.xp-edu-letter, .xp-edu-bit:not(.xp-edu-title)) {
-  opacity: calc(
-    0.2 + 0.8 * clamp(0, (var(--xp-lit, 1) * (var(--xp-places, 1) + 3) - var(--xp-place, 0)) / 3, 1)
-  );
-}
-/* a class being pointed at is always at full strength */
-#xp-root .xp-edu .xp-edu-program[data-lit] .xp-edu-course[data-active] .xp-edu-bit {
-  opacity: 1;
+#xp-root .xp-edu .xp-edu-program[data-lit] .xp-edu-letter {
+  opacity: calc(0.2 + 0.8 * clamp(0, (var(--xp-lit, 1) * 9 - var(--xp-place, 0)) / 3, 1));
 }
 
 /* The deck holds still while the scroll opens its cards (MoreExperience.tsx):

@@ -91,11 +91,13 @@ export default function ScrollFeel() {
       const edu = root.querySelector(".xp-edu");
       const majors = Array.from(edu?.querySelectorAll<HTMLElement>(".xp-edu-program") ?? []);
 
-      // Each major lights from the top down: faint as it comes onto the
-      // screen, all lit once its last line is two thirds of the way down.
+      // Each major's title lights letter by letter: faint as it comes onto
+      // the screen, all lit by the time it is a little below the middle. The
+      // small line and the classes under it are left alone.
       majors.forEach((major) => {
         major.dataset.lit = "";
-        tie(major, "--xp-lit", 0, 1, major, "clamp(top 90%)", "clamp(bottom 66%)");
+        const title = major.querySelector(".xp-edu-title") ?? major;
+        tie(major, "--xp-lit", 0, 1, title, "clamp(top 90%)", "clamp(top 60%)");
       });
       // the stars keep turning for as long as Education is on the screen
       if (edu)
@@ -117,7 +119,7 @@ export default function ScrollFeel() {
     });
 
     // the rest needs room: a laptop or wider. On a phone only the stars turn
-    // and the majors light up.
+    // and the titles of the majors light up.
     mm.add(
       "(prefers-reduced-motion: no-preference) and (min-width: 761px)",
       () => {
