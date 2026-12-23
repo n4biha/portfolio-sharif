@@ -406,7 +406,7 @@ export const EDUCATION = {
       ],
     },
   ],
-  // the small white line under the two majors
+  // the small lime line under the two majors
   extra: "Certificate in Design Innovation · In progress",
 };
 
