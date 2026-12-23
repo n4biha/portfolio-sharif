@@ -1,0 +1,154 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
+import { EDUCATION } from "@/lib/experiences";
+
+/*
+  "Education": each major is a very large title in its own colour, with its
+  classes set underneath as one running line of big bold words and a small
+  shape between one class and the next.
+
+  As a major is scrolled into view its title rises in and the words and shapes
+  appear one after another, first to last. Pointing at a class (or reaching it
+  with the keyboard, or tapping it on a phone) fills it with the major's
+  colour, and the small line under the title says its course number.
+
+  Until the script has run every word is simply there, so the section reads
+  the same with no script and for people who ask for less motion.
+*/
+
+type Program = (typeof EDUCATION.programs)[number];
+
+const SHAPES = ["star", "diamond", "dot", "pill"] as const;
+type ShapeKind = (typeof SHAPES)[number];
+
+// `--i` is each piece's place in the order they appear
+const place = (i: number) => ({ "--i": i }) as CSSProperties;
+
+function Shape({ kind, order }: { kind: ShapeKind; order: number }) {
+  if (kind === "star") {
+    return (
+      <svg
+        className="xp-edu-bit xp-edu-shape xp-edu-shape--star"
+        style={place(order)}
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9" />
+      </svg>
+    );
+  }
+  return <i className={`xp-edu-bit xp-edu-shape xp-edu-shape--${kind}`} style={place(order)} aria-hidden="true" />;
+}
+
+// Each class split into words, with the place of every word and shape in the
+// order they appear (the title is 0 and the small line is 1).
+function layOut(program: Program, shapeOffset: number) {
+  let order = 2;
+  return program.courses.map((course, index) => {
+    const shape = index > 0 ? { kind: SHAPES[(index - 1 + shapeOffset) % SHAPES.length], order: order++ } : null;
+    const words = course.name.split(" ").map((text) => ({ text, order: order++ }));
+    return { course, shape, words };
+  });
+}
+
+function ProgramBlock({ program, shapeOffset }: { program: Program; shapeOffset: number }) {
+  const block = useRef<HTMLDivElement>(null);
+  // the class being pointed at, by course number
+  const [active, setActive] = useState<string | null>(null);
+  // whether the last press came from a finger or pen rather than a mouse
+  const byTouch = useRef(false);
+
+  // hide the pieces once the script is running, then let them in when the
+  // major is scrolled into view
+  useEffect(() => {
+    const el = block.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    el.dataset.reveal = "armed";
+    const watcher = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          el.dataset.reveal = "shown";
+          watcher.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px" },
+    );
+    watcher.observe(el);
+    return () => {
+      watcher.disconnect();
+      delete el.dataset.reveal;
+    };
+  }, []);
+
+  const current = program.courses.find((course) => course.code === active);
+  const rows = layOut(program, shapeOffset);
+
+  return (
+    <div ref={block} className="xp-edu-program" style={{ "--xp-edu-accent": program.accent } as CSSProperties}>
+      <h3 className="xp-edu-bit xp-edu-title" style={place(0)}>
+        {program.title}
+      </h3>
+      {/* the small line: the major's note, or the course number of the class pointed at */}
+      <p className="xp-mono xp-edu-bit xp-edu-note" style={place(1)} data-course={current ? "" : undefined} aria-hidden="true">
+        {current ? `${current.code} · ${current.name}` : program.note || " "}
+      </p>
+      {program.note ? <p className="sr-only">{program.note}</p> : null}
+      <ul className="xp-edu-courses" role="list">
+        {rows.map(({ course, shape, words }) => (
+          <li key={course.code}>
+            {shape ? <Shape kind={shape.kind} order={shape.order} /> : null}
+            <span
+              className="xp-edu-course"
+              tabIndex={0}
+              data-active={active === course.code ? "" : undefined}
+              onPointerEnter={(event) => {
+                if (event.pointerType === "mouse") setActive(course.code);
+              }}
+              onPointerLeave={(event) => {
+                if (event.pointerType === "mouse") setActive(null);
+              }}
+              onPointerDown={(event) => {
+                byTouch.current = event.pointerType !== "mouse";
+              }}
+              // a tap shows the course number, and a second tap puts it away
+              onClick={() => {
+                if (byTouch.current) setActive((now) => (now === course.code ? null : course.code));
+              }}
+              onFocus={(event) => {
+                if (event.currentTarget.matches(":focus-visible")) setActive(course.code);
+              }}
+              onBlur={() => setActive(null)}
+            >
+              {words.map((word, index) => (
+                <span key={word.order} className="xp-edu-bit" style={place(word.order)}>
+                  {index < words.length - 1 ? `${word.text} ` : word.text}
+                </span>
+              ))}
+              <span className="sr-only"> ({course.code})</span>
+            </span>{" "}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default function Education() {
+  return (
+    <section className="xp-edu" aria-labelledby="xp-education">
+      <h2 id="xp-education">
+        Education <span aria-hidden="true">·</span> {EDUCATION.school}
+      </h2>
+      <div className="xp-edu-list">
+        {EDUCATION.programs.map((program, index) => (
+          <ProgramBlock key={program.id} program={program} shapeOffset={index * 2} />
+        ))}
+      </div>
+      <p className="xp-mono xp-edu-extra">+ {EDUCATION.extra}</p>
+    </section>
+  );
+}

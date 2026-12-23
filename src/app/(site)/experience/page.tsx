@@ -3,6 +3,7 @@ import { IBM_Plex_Mono, Instrument_Sans } from "next/font/google";
 import ExperienceBar from "@/components/experience/ExperienceBar";
 import ExperienceStack from "@/components/experience/ExperienceStack";
 import MoreExperience from "@/components/experience/MoreExperience";
+import Education from "@/components/experience/Education";
 import { EXPERIENCE_CLOSING } from "@/lib/experiences";
 import "./experience.css";
 
@@ -24,7 +25,8 @@ export const viewport: Viewport = {
 
 // The Experience page, in two screens. First: a three-card stack (Eko,
 // IBM, Dabble Health) that fills the screen. Below it: a short "More
-// experience" list that opens one row at a time, and a closing paragraph.
+// experience" list that opens one row at a time, "Education" with each major
+// as a big title over its classes, and a closing paragraph.
 // Like About me it has a slim bar with Close, which goes back to the home page.
 // The words live in src/lib/experiences.js, the look in experience.css, the
 // motion in src/components/experience.
@@ -45,6 +47,7 @@ export default function ExperiencePage() {
 
         <div id="xp-more" className="xp-lower">
           <MoreExperience />
+          <Education />
 
           <footer className="xp-footer">
             <p className="xp-closing">{EXPERIENCE_CLOSING}</p>
