@@ -140,7 +140,7 @@ function ProgramBlock({ program, shapeOffset }: { program: Program; shapeOffset:
 export default function Education() {
   return (
     <section className="xp-edu" aria-labelledby="xp-education">
-      <h2 id="xp-education">
+      <h2 id="xp-education" tabIndex={-1}>
         Education <span aria-hidden="true">·</span> {EDUCATION.school}
       </h2>
       <div className="xp-edu-list">

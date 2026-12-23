@@ -409,10 +409,10 @@ export default function ExperienceStack() {
     chooseRef.current(next);
   };
 
-  // "More experience": glide down to the list below instead of jumping.
+  // "Education & more": glide down to the second screen instead of jumping.
   const onMoreClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const heading = document.getElementById("xp-more-title");
+    const heading = document.getElementById("xp-education");
     const section = document.getElementById("xp-more");
     if (!heading || !section) return;
     event.preventDefault();
@@ -448,8 +448,8 @@ export default function ExperienceStack() {
             </button>
           ))}
         </div>
-        <a className="xp-rail-link xp-mono" href="#xp-more-title" aria-label="More experience" onClick={onMoreClick}>
-          More<span className="xp-rail-long">&nbsp;experience</span>
+        <a className="xp-rail-link xp-mono" href="#xp-education" aria-label="Education and more experience" onClick={onMoreClick}>
+          Education<span className="xp-rail-long">&nbsp;&amp; more</span>
           <span className="xp-rail-arrow" aria-hidden="true">
             ↓
           </span>
