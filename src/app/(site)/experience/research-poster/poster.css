@@ -1,0 +1,224 @@
+/* ---------------------------------------------------------------
+   The research poster's own page (/experience/research-poster), opened from
+   the Computational Neuroscience Researcher card on the Experience page.
+
+   It sits in the Experience page's shell (#xp-root: the slim bar, the way a
+   page arrives and leaves, the colours and the two typefaces all come from
+   ../experience.css) and adds only its own parts here.
+--------------------------------------------------------------- */
+
+/* The whole page fits one screen, with nothing to scroll: the poster is
+   sized from the screen's height.
+
+   On a phone held upright, or any tall narrow window, the words sit above
+   the poster and the hint and the download under it. On a wide screen (a
+   laptop, a phone on its side) the words move to the left and the poster
+   takes the full height on the right. */
+#xp-root .xp-poster {
+  --poster-foot: clamp(24px, 4vw, 44px);
+  /* the room for the poster under the bar: the screen, less the bar and the
+     space at the foot */
+  --poster-h: calc(100svh - var(--xp-lower-head) - var(--poster-foot));
+  display: grid;
+  grid-template-areas: "head" "art" "foot";
+  justify-items: start;
+  width: 100%;
+  max-width: calc(1440px + 2 * var(--xp-pad));
+  margin-inline: auto;
+  padding: var(--xp-lower-head) var(--xp-pad) var(--poster-foot);
+}
+#xp-root .xp-poster-head {
+  grid-area: head;
+}
+
+/* the poster's name and who made it, in small type: the poster is the page */
+#xp-root .xp-poster-kicker,
+#xp-root .xp-poster-authors,
+#xp-root .xp-poster-hint,
+#xp-root .xp-poster-links {
+  color: var(--xp-muted);
+  font: 500 var(--xp-label) / 1.6 var(--xp-mono-face);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#xp-root .xp-poster h1 {
+  max-width: 38ch;
+  margin-top: 10px;
+  color: var(--xp-light);
+  font-size: clamp(18px, 1.9vw, 24px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+#xp-root .xp-poster-authors {
+  margin-top: 12px;
+}
+
+/* ---------- the poster ---------- */
+/* the slot is the poster's place on the page, and stays that size while the
+   poster is open over the screen */
+#xp-root .xp-poster-slot {
+  grid-area: art;
+  /* as wide as the page, unless that would push the hint and the download
+     off the screen: then as wide as the height left over allows (the words
+     above and below take about 310px) */
+  width: min(100%, max(200px, calc((var(--poster-h) - 310px) * 4200 / 3600)));
+  margin-top: clamp(18px, 2.4vw, 30px);
+  aspect-ratio: 4200 / 3600;
+  border-radius: 6px;
+  background: #17171c;
+}
+#xp-root .xp-poster-view {
+  height: 100%;
+}
+#xp-root .xp-poster-sheet {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+#xp-root .xp-poster-sheet img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* dragging the open poster should move it, not pick the picture up */
+  -webkit-user-drag: none;
+  user-select: none;
+}
+#xp-root .xp-poster-sheet:focus-visible {
+  outline: 2px solid var(--xp-lime);
+  outline-offset: 3px;
+}
+
+/* open: over the whole screen under the bar, at reading size, scrolling both ways */
+#xp-root .xp-poster-view[data-open] {
+  position: fixed;
+  inset: var(--xp-bar-height) 0 0;
+  z-index: 40;
+  height: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--xp-bg);
+  cursor: grab;
+}
+#xp-root .xp-poster-view[data-open][data-dragging] {
+  cursor: grabbing;
+}
+#xp-root .xp-poster-view[data-open]:focus-visible {
+  outline: 2px solid var(--xp-lime);
+  outline-offset: -2px;
+}
+#xp-root .xp-poster-view[data-open] .xp-poster-sheet {
+  width: clamp(1400px, 180vw, 2600px);
+  border-radius: 0;
+  cursor: inherit;
+}
+#xp-root .xp-poster-view[data-open] .xp-poster-sheet:focus-visible {
+  outline-offset: -4px;
+}
+/* a small reminder pinned to the foot of the screen while the poster is open */
+#xp-root .xp-poster-tip {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  translate: -50% 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgb(11 11 14 / 0.86);
+  color: var(--xp-light);
+  font: 500 11px/1.3 var(--xp-mono-face);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#xp-root .xp-poster-tip-touch {
+  display: none;
+}
+@media (hover: none) {
+  #xp-root .xp-poster-tip-mouse {
+    display: none;
+  }
+  #xp-root .xp-poster-tip-touch {
+    display: inline;
+  }
+}
+
+/* ---------- how to read the poster, and the PDF to download ---------- */
+#xp-root .xp-poster-foot {
+  grid-area: foot;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 28px;
+  margin-top: 14px;
+}
+
+/* a wider upright window (a tablet, a squarish browser window): the words
+   take fewer lines there, so the poster can have more of the height */
+@media (min-width: 700px) {
+  #xp-root .xp-poster-slot {
+    width: min(100%, max(200px, calc((var(--poster-h) - 225px) * 4200 / 3600)));
+  }
+}
+
+/* ---------- a wide screen: the words on the left, the poster on the right ---------- */
+@media (min-width: 640px) and (min-aspect-ratio: 5 / 4) {
+  #xp-root .xp-poster {
+    grid-template-areas:
+      "head art"
+      "foot art";
+    /* the poster is as tall as the screen allows, and the words keep at
+       least 300px beside it */
+    grid-template-columns:
+      minmax(0, 1fr)
+      min(calc(var(--poster-h) * 4200 / 3600), calc(100% - 300px - clamp(24px, 3.4vw, 48px)));
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(24px, 3.4vw, 48px);
+    height: 100svh;
+  }
+  #xp-root .xp-poster-slot {
+    width: 100%;
+    margin-top: 0;
+  }
+  #xp-root .xp-poster h1 {
+    font-size: clamp(20px, 2.1vw, 30px);
+  }
+  /* the hint and the download sit at the foot of the left side, one under the other */
+  #xp-root .xp-poster-foot {
+    align-self: end;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 20px;
+  }
+}
+#xp-root .xp-poster-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--xp-light);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+@media (hover: hover) {
+  #xp-root .xp-poster-links a:hover {
+    color: var(--xp-lime);
+  }
+}
+#xp-root .xp-poster-hint-touch {
+  display: none;
+}
+@media (hover: none) {
+  #xp-root .xp-poster-hint-mouse {
+    display: none;
+  }
+  #xp-root .xp-poster-hint-touch {
+    display: inline;
+  }
+}

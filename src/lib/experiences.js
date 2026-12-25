@@ -236,6 +236,8 @@ export const SIDE_HEADING = "Where it started";
  * @property {string} dateTime     machine-readable start date
  * @property {string} accent       tint for hover and the open panel
  * @property {TextPiece[]} description
+ * @property {{ label: string, href: string, external?: boolean }} [link]
+ *   a link under the description; `external` opens it in a new tab
  */
 
 // The card stack, in the order shown: newest first, Eko selected on arrival.
@@ -311,12 +313,19 @@ export const MORE_EXPERIENCES = [
     dateTime: "2026-02",
     accent: "#fbf8f3",
     description: [
-      "Co-hosted interviews and ran production from guest outreach to release. Published ",
-      { strong: "20 episodes" },
-      " and helped grow the podcast to ",
+      "Co-host interviews with professors, researchers and industry guests and manage the full release pipeline. Grew the audience ",
+      { strong: "79.7% in a year" },
+      " to ",
       { strong: "3,100+ subscribers" },
+      " and ",
+      { strong: "80K+ plays" },
       ".",
     ],
+    link: {
+      label: "Listen on Spotify",
+      href: "https://open.spotify.com/show/7qnUdVAcctuptuevYJoYCO",
+      external: true,
+    },
   },
   {
     id: "frontier",
@@ -326,9 +335,15 @@ export const MORE_EXPERIENCES = [
     dateTime: "2026-06",
     accent: "#f0d6c6",
     description: [
-      "Managed ",
-      { strong: "20 concurrent data science research projects" },
-      " across health, economics, and sports. Set milestones and tracked progress so every team finished on time.",
+      "Sole project manager for ",
+      { strong: "20 data science research projects" },
+      ", all delivered on time. Taught the ",
+      { strong: "two-week technical onboarding" },
+      " in Python and machine learning, and built an ",
+      { strong: "internal dashboard" },
+      " that flagged at-risk teams and cut review time ",
+      { strong: "80%" },
+      ".",
     ],
   },
   {
@@ -339,11 +354,11 @@ export const MORE_EXPERIENCES = [
     dateTime: "2023-03",
     accent: "#dbbfd1",
     description: [
-      "Mentored ",
+      "Taught ",
       { strong: "300+ students" },
-      " in coding and built a sign-in kiosk used by ",
-      { strong: "50–75 parents a day" },
-      ".",
+      " JavaScript, Lua and C#, and designed personalized curricula for kids with different learning needs. Led weekly camps in web development, AI and robotics for ",
+      { strong: "ages 8–14" },
+      ". Managed the center’s marketing design, creating flyers and outreach campaigns in Canva that grew camp and program enrollment.",
     ],
   },
   {
@@ -354,8 +369,12 @@ export const MORE_EXPERIENCES = [
     dateTime: "2024-05",
     accent: "#c8d6c1",
     description: [
-      "Used R to analyze RNA sequencing data and identify biological processes that could explain how changes in neurons affect movement.",
+      "Analyzed RNA sequencing across ",
+      { strong: "15,125 genes" },
+      " in R (DESeq2, GO enrichment) to show how disease-linked mutations disrupt neurons in fruit flies, backed by qPCR, microscopy and movement assays.",
     ],
+    // opens the poster on a page of its own: src/app/(site)/experience/research-poster
+    link: { label: "View the research poster", href: "/experience/research-poster" },
   },
 ];
 

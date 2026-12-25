@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
+import Link from "next/link";
 import { MORE_EXPERIENCES } from "@/lib/experiences";
 import RichText from "./RichText";
+import { cardToReopen, markLeftFromDeck } from "./deckReturn";
 
 /*
   "More experience": a deck of four colour cards in one row, overlapping a
@@ -24,6 +26,11 @@ import RichText from "./RichText";
 
   Each card is a real button. A closed card's details are `inert`, so the
   keyboard and screen readers skip them until the card is open.
+
+  A card can carry one link at its foot, beside the dates: out to another site
+  in a new tab (the podcast on Spotify), or to a page of this site (the
+  research poster). Being in the details, it too is out of reach until its
+  card is open.
 */
 
 // the small shape on each card, echoing the shapes between the classes in Education
@@ -62,6 +69,8 @@ export default function MoreExperience() {
   // when the page last moved: a card that slides under a still mouse because
   // the page scrolled must not open
   const scrolledAt = useRef(0);
+  // the card to open again after coming back from its own page (deckReturn.ts)
+  const reopen = useRef<string | null>(null);
 
   // the scroll opens the cards in turn while the deck is held still
   useEffect(() => {
@@ -73,6 +82,14 @@ export default function MoreExperience() {
     const last = MORE_EXPERIENCES.length - 1;
     let frame = 0;
     let shown = -1;
+    // Back from a card's own page (the research poster): that card is open
+    // again. The page is put back where it was a moment later, and that
+    // scroll must not open a different card, so for a short while the scroll
+    // is only noted.
+    reopen.current = reopen.current ?? cardToReopen();
+    const back = MORE_EXPERIENCES.find((item) => item.id === reopen.current);
+    const settleUntil = back ? performance.now() + 1500 : 0;
+    if (back) setOpenId(back.id);
     const read = () => {
       frame = 0;
       if (!held.matches) return;
@@ -94,6 +111,10 @@ export default function MoreExperience() {
       );
       if (index === shown) return;
       // the first reading only notes where the page is; after that each step opens its card
+      if (performance.now() < settleUntil) {
+        shown = index;
+        return;
+      }
       if (shown !== -1 || index > 0) setOpenId(MORE_EXPERIENCES[index].id);
       shown = index;
     };
@@ -180,6 +201,29 @@ export default function MoreExperience() {
                       </p>
                       <div className="xp-deck-foot">
                         <time dateTime={item.dateTime}>{item.date}</time>
+                        {item.link &&
+                          (item.link.external ? (
+                            <a
+                              className="xp-deck-link"
+                              href={item.link.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {item.link.label}
+                              <span aria-hidden="true">{"\u00a0↗"}</span>
+                              <span className="sr-only"> (opens in a new tab)</span>
+                            </a>
+                          ) : (
+                            // the page it opens closes back to this spot: see deckReturn.ts
+                            <Link
+                              className="xp-deck-link"
+                              href={item.link.href}
+                              onClick={() => markLeftFromDeck(item.id)}
+                            >
+                              {item.link.label}
+                              <span aria-hidden="true">{"\u00a0→"}</span>
+                            </Link>
+                          ))}
                         <Shape kind={shape} />
                       </div>
                     </div>
