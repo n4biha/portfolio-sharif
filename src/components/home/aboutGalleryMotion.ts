@@ -227,7 +227,11 @@ export function mountAboutGallery(
     if (!header || !words || !tiles.length) return;
     // a picked picture's words are short; keep the opening ones' measure
     if (selected === null || !wordsHeight) {
-      wordsHeight = height - (words.getBoundingClientRect().top - viewport.getBoundingClientRect().top);
+      // About me grows a little as it opens (nb-about-zoom in home.css), and
+      // this runs while it is still small: measure as if it were full size
+      const box = viewport.getBoundingClientRect();
+      const zoom = box.width / viewport.offsetWidth || 1;
+      wordsHeight = height - (words.getBoundingClientRect().top - box.top) / zoom;
     }
     const top = header.offsetHeight;
     const bottom = height - wordsHeight - 8;

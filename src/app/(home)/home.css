@@ -842,9 +842,15 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
   background: #000;
 }
 
+/* It arrives the way Experience and Projects do: the black comes first (the
+   backdrop, below), then the screen grows a little as it fades in, about its
+   middle. The times and curves are those of xp-fade and xp-zoom-in on
+   .xp-main in experience.css: keep the two alike. */
 .nb-about[open] {
   display: block;
-  animation: nb-about-fade 460ms cubic-bezier(0.22, 0.7, 0.2, 1) both;
+  animation:
+    nb-about-fade 480ms cubic-bezier(0.3, 0, 0.2, 1) 120ms both,
+    nb-about-zoom 700ms cubic-bezier(0.16, 1, 0.3, 1) 120ms backwards;
 }
 
 .nb-about::backdrop {
@@ -866,6 +872,12 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
 @keyframes nb-about-fade {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes nb-about-zoom {
+  from {
+    transform: scale(0.94);
   }
 }
 
