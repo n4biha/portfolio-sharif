@@ -527,7 +527,7 @@ export default function ExperienceStack() {
             second screen, and on the right how to move through the cards */}
         <div className="xp-work-head">
           <h2 id="xp-work-title" className="xp-work-title">
-            Work <span aria-hidden="true">·</span>{" "}AI/ML &amp; Product
+            Recent work
           </h2>
           <p className="xp-hint xp-mono">
             <span aria-hidden="true">↕</span>{" "}

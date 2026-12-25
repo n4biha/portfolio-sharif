@@ -248,9 +248,9 @@ export const FEATURED_EXPERIENCES = [
     railDate: "Sept 2026",
     period: "Sept 2026 – Present",
     heading: "Product",
-    subtitle: "Strategy and development for clinical AI",
+    subtitle: "Analytics & Strategy - Clinical AI Software",
     description: [
-      "Reviewed interviews with clinicians, tested clinical documentation workflows, and recruited participants for product feedback sessions.",
+      "Helped integrate AI into Eko’s digital hardware and ran product analytics for its cardiac analysis apps. Reviewed clinician interviews, tested clinical documentation workflows, and recruited participants for feedback sessions.",
     ],
     color: "#fafaf7",
     art: { kind: "eko", caption: "CORE 500 · Digital stethoscope" },
@@ -262,10 +262,10 @@ export const FEATURED_EXPERIENCES = [
     railDate: "Aug 2026",
     period: "Aug – Dec 2026",
     heading: "AI Engineer",
-    subtitle: "Evaluating AI agents",
+    subtitle: "AI Agent Evaluations",
     // Team scope first, then Nabiha's own part (the semantic cache).
     description: [
-      "Our DataStory Consulting team built a model-agnostic tool for testing AI agents for IBM. I co-built the semantic cache that cut the cost of rerunning evaluations.",
+      "Co-built an internal model-agnostic tool for testing AI agents for IBM. I built the semantic cache that cut the cost of rerunning evaluations.",
     ],
     color: "#a9caff",
     art: {
@@ -285,7 +285,7 @@ export const FEATURED_EXPERIENCES = [
     railDate: "May 2026",
     period: "May – Aug 2026",
     heading: "Data & Product",
-    subtitle: "Early iOS software user validation",
+    subtitle: "Early iOS Software User Validation",
     description: [
       "Recruited pilot testers for early app validation, and worked on data analysis and feature development for an iOS app for women experiencing cognitive challenges due to menopause.",
     ],
