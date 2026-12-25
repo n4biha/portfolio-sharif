@@ -5,6 +5,7 @@ import type { MouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { markReturningHome } from "@/lib/returnHome";
+import { cameFromDeck } from "./deckReturn";
 
 /*
   The slim bar across the top of the Experience page, set like the one on
@@ -40,27 +41,49 @@ function aimZoom(root: HTMLElement) {
 }
 
 // `label` is the page’s name; the Projects holding page uses this bar too.
-export default function ExperienceBar({ label = "Experience" }: { label?: string }) {
+// `backTo` is where Close goes. It is the home page unless a page says
+// otherwise: the research poster closes back to the Experience page, and
+// `backToName` is how Close names that place to a screen reader.
+export default function ExperienceBar({
+  label = "Experience",
+  backTo = "/",
+  backToName = "the home page",
+}: {
+  label?: string;
+  backTo?: string;
+  backToName?: string;
+}) {
   const router = useRouter();
   const timers = useRef<number[]>([]);
+  const goesHome = backTo === "/";
+  // whether this page was opened from a "More experience" card, read once as
+  // the page opens (deckReturn.ts)
+  const fromDeck = useRef(false);
 
   const close = useCallback(() => {
     const root = document.getElementById("xp-root");
     if (root?.dataset.closing) return;
-    markReturningHome();
+    if (goesHome) markReturningHome();
+    // A page opened from a "More experience" card steps back to it, so the
+    // deck is where it was left (deckReturn.ts); opened any other way, it
+    // goes to `backTo`.
+    const leave = () => {
+      if (fromDeck.current) router.back();
+      else router.push(backTo);
+    };
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!root || still) {
-      router.push("/");
+      leave();
       return;
     }
     aimZoom(root);
     root.dataset.closing = "true";
     timers.current.push(
-      window.setTimeout(() => router.push("/"), LEAVE_MS),
-      // if the home page never arrives, show this page again
+      window.setTimeout(leave, LEAVE_MS),
+      // if the next page never arrives, show this page again
       window.setTimeout(() => delete root.dataset.closing, 6000),
     );
-  }, [router]);
+  }, [router, backTo, goesHome]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -72,6 +95,7 @@ export default function ExperienceBar({ label = "Experience" }: { label?: string
       delete document.getElementById("xp-root")?.dataset.closing;
     };
     const pending = timers.current;
+    if (!goesHome) fromDeck.current = fromDeck.current || cameFromDeck();
     // arriving part-way down the page (the Back button): grow about the
     // middle of what is on the screen
     const root = document.getElementById("xp-root");
@@ -79,7 +103,7 @@ export default function ExperienceBar({ label = "Experience" }: { label?: string
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("pageshow", show);
     // leaving any other way (the Back button): the home page still skips its entrance
-    window.addEventListener("pagehide", markReturningHome);
+    if (goesHome) window.addEventListener("pagehide", markReturningHome);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("pageshow", show);
@@ -87,7 +111,7 @@ export default function ExperienceBar({ label = "Experience" }: { label?: string
       pending.forEach((id) => window.clearTimeout(id));
       pending.length = 0;
     };
-  }, [close]);
+  }, [close, goesHome]);
 
   const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -100,7 +124,7 @@ export default function ExperienceBar({ label = "Experience" }: { label?: string
       <span className="xp-bar-name" aria-hidden="true">
         {label}
       </span>
-      <Link href="/" className="xp-close" aria-label={`Close ${label} and go back to the home page`} onClick={onClick}>
+      <Link href={backTo} className="xp-close" aria-label={`Close ${label} and go back to ${backToName}`} onClick={onClick}>
         <span>Close</span>
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path d="m4 4 8 8m0-8-8 8" />

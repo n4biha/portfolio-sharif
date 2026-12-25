@@ -816,7 +816,8 @@ html:has(#xp-root) .site-load-screen {
   text-wrap: balance;
 }
 #xp-root .xp-deck-text {
-  max-width: 46ch;
+  /* wide enough that the longest description (Code Sensei) still fits its card */
+  max-width: 58ch;
   margin-top: clamp(12px, 1.4vw, 18px);
   color: rgb(18 19 27 / 0.84);
   font-size: clamp(14px, 1.35vw, 17px);
@@ -827,6 +828,15 @@ html:has(#xp-root) .site-load-screen {
   color: var(--xp-deck-ink);
   font-weight: 600;
 }
+/* a narrow laptop window: the open card is slim there, so the longest
+   description (the podcast's) is set a size smaller to stay inside it */
+@media (min-width: 761px) and (max-width: 900px) {
+  #xp-root .xp-deck-text {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.42;
+  }
+}
 /* the dates and the shape sit at the foot of the card */
 #xp-root .xp-deck-foot {
   display: flex;
@@ -835,6 +845,37 @@ html:has(#xp-root) .site-load-screen {
   gap: 16px;
   margin-top: auto;
   padding-top: 12px;
+}
+/* a card's one link (Spotify, the research poster) sits at the foot, pushed
+   over beside the shape; set like the dates. On a slim card its words may
+   take two lines. */
+#xp-root .xp-deck-link {
+  min-width: 0;
+  margin-left: auto;
+  /* a taller target for a finger, without moving anything */
+  padding-block: 12px;
+  margin-block: -12px;
+  color: var(--xp-deck-ink);
+  font: 500 clamp(11px, 1.05vw, 13px) / 1.45 var(--xp-mono-face);
+  letter-spacing: 0.08em;
+  text-align: right;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+@media (hover: hover) {
+  #xp-root .xp-deck-link:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+#xp-root .xp-deck-link:focus-visible {
+  outline: 2px solid var(--xp-deck-ink);
+  outline-offset: 2px;
+}
+/* the dates stay on one line; if room runs short it is the link that gives */
+#xp-root .xp-deck-foot time {
+  white-space: nowrap;
 }
 /* the small shapes, in the card's dark ink */
 #xp-root .xp-deck-shape {
@@ -934,8 +975,16 @@ html:has(#xp-root) .site-load-screen {
     font-size: 15px;
   }
   #xp-root .xp-deck-foot {
+    /* the link sits beside the dates when both fit, and under them when not */
+    flex-wrap: wrap;
+    row-gap: 6px;
     margin: 14px 0 30px;
     padding-top: 0;
+  }
+  #xp-root .xp-deck-link {
+    margin-left: 0;
+    text-align: left;
+    white-space: nowrap;
   }
   #xp-root .xp-deck-card:last-child .xp-deck-foot {
     margin-bottom: 20px;
