@@ -8,6 +8,8 @@ import { PROJECTS, PROJECT_GROUPS } from "@/lib/projectCases";
 import ProjectArt, { COVER_SIZES, isMatte } from "./ProjectArt";
 import ProjectCase from "./ProjectCase";
 import type { ProjectCaseHandle } from "./ProjectCase";
+import ProjectsGrid from "./ProjectsGrid";
+import type { ProjectsGridHandle } from "./ProjectsGrid";
 
 /*
   The Projects page: a reel of covers on black, and the case study that opens
@@ -39,6 +41,12 @@ import type { ProjectCaseHandle } from "./ProjectCase";
   screen. The address gets the project's name (/projects#accesslens), so the
   browser's Back button, "Projects" in the case study and Escape all come back
   to the same cover, and the address can be shared.
+
+  THE GRID. The small switch at the end of the row under the covers swaps the
+  reel for every cover at once, in its two groups (ProjectsGrid.tsx). The grid
+  lies over the reel on the same screen; the reel stays where it was beneath
+  it. A case study opens from a cover in the grid just as it does from the
+  reel, and closes back to the view it was opened from.
 
   With reduced motion nothing slides or grows: covers and case studies swap at
   once.
@@ -154,6 +162,9 @@ export default function ProjectsReel() {
   const [open, setOpen] = useState<{ id: string; origin: DOMRect | null } | null>(null);
   // While a case study fades away the cover under it shows again.
   const [coverBack, setCoverBack] = useState(false);
+  // The reel, or every cover at once in a grid (ProjectsGrid.tsx). The choice
+  // lasts as long as the page is open, through any case study.
+  const [view, setView] = useState<"reel" | "grid">("reel");
 
   const reelRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -163,6 +174,11 @@ export default function ProjectsReel() {
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const apiRef = useRef<ReelApi>({ choose: () => {}, step: () => {} });
   const caseRef = useRef<ProjectCaseHandle>(null);
+  const gridRef = useRef<ProjectsGridHandle>(null);
+  const viewRef = useRef(view);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
   // true when opening added a step to the browser's history, so "Projects" can
   // step back over it
   const pushedRef = useRef(false);
@@ -656,7 +672,9 @@ export default function ProjectsReel() {
   }, [active]);
 
   // ---------- opening and closing a case study ----------
-  const openProject = useCallback((index: number) => {
+  // `from` is where the cover sits when it is pressed in the grid; without it,
+  // it is the cover in the reel.
+  const openProject = useCallback((index: number, from?: DOMRect | null) => {
     const project = PROJECTS[index];
     if (!project || openRef.current) return;
     // taken at once, not when React next draws: the second click of a double
@@ -665,7 +683,7 @@ export default function ProjectsReel() {
     // rest the reel on this cover first, so the case study grows from a still one
     apiRef.current.choose(index, true);
     setCoverBack(false);
-    setOpen({ id: project.id, origin: cardRefs.current[index]?.getBoundingClientRect() ?? null });
+    setOpen({ id: project.id, origin: from !== undefined ? from : (cardRefs.current[index]?.getBoundingClientRect() ?? null) });
     window.history.pushState(null, "", `#${project.id}`);
     pushedRef.current = true;
   }, []);
@@ -698,7 +716,12 @@ export default function ProjectsReel() {
     setOpen(null);
     setCoverBack(false);
     // hand the keyboard back to the cover it came from
-    if (id) window.requestAnimationFrame(() => cardRefs.current[indexOfId(id)]?.focus({ preventScroll: true }));
+    if (id) {
+      window.requestAnimationFrame(() => {
+        if (viewRef.current === "grid") gridRef.current?.focus(indexOfId(id));
+        else cardRefs.current[indexOfId(id)]?.focus({ preventScroll: true });
+      });
+    }
   }, []);
 
   useEffect(() => {
@@ -737,6 +760,8 @@ export default function ProjectsReel() {
         }
         return;
       }
+      // in the grid the arrow keys scroll it, and the reel stays where it is
+      if (viewRef.current === "grid") return;
       const by = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
       if (by) {
         event.preventDefault();
@@ -768,6 +793,7 @@ export default function ProjectsReel() {
           ref={reelRef}
           className="xp-main pj-reel"
           aria-labelledby="pj-title"
+          data-view={view}
           style={cssVar("--xp-accent", project.color)}
         >
           {/* The page's name is in the slim bar; this one is for screen readers. */}
@@ -775,7 +801,8 @@ export default function ProjectsReel() {
             Projects
           </h1>
 
-          <div ref={stageRef} className="pj-stage">
+          {/* while the grid is the view the reel waits beneath it, out of reach */}
+          <div ref={stageRef} className="pj-stage" inert={view === "grid"}>
             {/* Every project's name, very large, behind the covers. They are for
                 the eye: the caption under the cover says the name to a screen
                 reader, and the cover itself opens the case study. */}
@@ -837,6 +864,9 @@ export default function ProjectsReel() {
             <span className="xp-mono">Open</span>
           </span>
 
+          {/* every cover at once, over the reel, when the switch below says so */}
+          <ProjectsGrid ref={gridRef} shown={view === "grid"} awayId={open && !coverBack ? open.id : null} onOpen={openProject} />
+
           {/* one quiet row of small things under the covers */}
           <div className="pj-under">
             <div className="pj-meta">
@@ -896,6 +926,29 @@ export default function ProjectsReel() {
                   <Arrow />
                 </button>
               </div>
+
+              {/* in the grid, in place of the rest of the row */}
+              <p className="xp-mono pj-view-note" aria-hidden="true">
+                <b>{String(PROJECTS.length).padStart(2, "0")}</b> projects
+              </p>
+
+              {/* one project at a time, or all of them */}
+              <div className="pj-view" role="group" aria-label="View">
+                <button type="button" aria-label="Reel view" title="Reel" aria-pressed={view === "reel"} onClick={() => setView("reel")}>
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <rect x="4.75" y="3" width="6.5" height="10" rx="1.2" />
+                    <path d="M1.75 5.25v5.5M14.25 5.25v5.5" />
+                  </svg>
+                </button>
+                <button type="button" aria-label="Grid view" title="Grid" aria-pressed={view === "grid"} onClick={() => setView("grid")}>
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1" />
+                    <rect x="9" y="2.5" width="4.5" height="4.5" rx="1" />
+                    <rect x="2.5" y="9" width="4.5" height="4.5" rx="1" />
+                    <rect x="9" y="9" width="4.5" height="4.5" rx="1" />
+                  </svg>
+                </button>
+              </div>
             </div>
           </div>
         </main>
@@ -909,7 +962,9 @@ export default function ProjectsReel() {
           index={openedIndex}
           next={PROJECTS[(openedIndex + 1) % PROJECTS.length]}
           origin={open?.origin ?? null}
-          getOrigin={() => cardRefs.current[openedIndex]?.getBoundingClientRect() ?? null}
+          getOrigin={() =>
+            (viewRef.current === "grid" ? gridRef.current?.rectOf(openedIndex) : cardRefs.current[openedIndex]?.getBoundingClientRect()) ?? null
+          }
           onBack={backToReel}
           onNext={showProject}
           onFading={() => setCoverBack(true)}

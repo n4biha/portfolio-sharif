@@ -3,6 +3,7 @@ import { DM_Mono, Geist } from "next/font/google";
 import ProjectsReel from "@/components/projects/ProjectsReel";
 import "@/app/(site)/experience/experience.css";
 import "@/components/projects/projects.css";
+import "@/components/projects/projects-grid.css";
 
 // The same typefaces as About me on the home page: DM Mono for the small
 // tracked capitals, and Apple's own typeface for the words, with Geist where
