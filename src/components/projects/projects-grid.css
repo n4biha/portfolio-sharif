@@ -1,37 +1,40 @@
 /* ---------------------------------------------------------------
-   The Projects page's grid view (ProjectsGrid.tsx): every cover at once, in
+   The Projects page’s grid view (ProjectsGrid.tsx): every cover at once, in
    two groups, lying over the reel on the same black screen. Also here: the
-   small Reel / Grid switch at the end of the row under the covers, and what
-   the reel does while the grid is the view.
+   small Reel / Grid capsule in the middle of the top bar, and what the reel
+   does while the grid is the view.
 
    It is read after projects.css, and like it every rule starts from #xp-root.
 --------------------------------------------------------------- */
 
 /* ===============================================================
-   THE SWITCH, at the end of the row under the covers
+   THE CAPSULE, in the middle of the top bar
 =============================================================== */
-#xp-root .pj-under {
-  /* over the grid, which scrolls away beneath this row */
-  position: relative;
-  z-index: 4;
-}
-#xp-root .pj-meta {
-  position: relative;
-}
-/* two small marks in one pill, the size of the arrows beside it */
+/* Two small marks in one pill, between the page’s name and Close. It is pinned
+   where the bar is and arrives and leaves with it. */
 #xp-root .pj-view {
+  position: fixed;
+  /* the bar is 62px tall under the phone’s own status bar; this is 30 */
+  top: calc(env(safe-area-inset-top, 0px) + 16px);
+  left: 50%;
+  z-index: 51;
   display: flex;
   gap: 2px;
   padding: 2px;
   border: 1px solid #3b3a43;
   border-radius: 999px;
   background: #000a;
+  translate: -50% 0;
+  animation: xp-fade 600ms ease 220ms backwards;
+}
+#xp-root[data-closing] .pj-view {
+  animation: xp-fade-out 420ms ease both;
 }
 #xp-root .pj-view button {
   position: relative;
   display: grid;
   place-items: center;
-  width: 26px;
+  width: 28px;
   height: 24px;
   padding: 0;
   border: 0;
@@ -71,23 +74,11 @@
     color: #e9e6e1;
   }
 }
-/* The switch needs room the row did not have: where the row is short the
-   count gives way sooner than it used to, and the gaps close up a little. */
-@container (max-width: 700px) {
-  #xp-root .pj-meta {
-    column-gap: 12px;
-  }
-}
-@container (max-width: 700px) {
-  #xp-root .pj-count {
-    display: none;
-  }
-}
 
 /* ---------- while the grid is the view ----------
-   The covers sink back and fade, and the row keeps only the switch, which
-   stays exactly where it was. Everything else in the row keeps its place, so
-   nothing moves when the reel comes back. */
+   The covers sink back and fade, and the row of small things under them goes
+   with them: it is all about the reel. Both keep their place, so nothing has
+   moved when the reel comes back. */
 #xp-root .pj-stage {
   transition:
     opacity 0.5s ease 0.1s,
@@ -101,59 +92,25 @@
     opacity 0.24s ease,
     scale 0.4s ease;
 }
-#xp-root .pj-meta > :not(.pj-view, .pj-view-note) {
+#xp-root .pj-under {
   transition:
     opacity 0.4s ease 0.1s,
     visibility 0s;
 }
-#xp-root .pj-reel[data-view="grid"] .pj-meta > :not(.pj-view, .pj-view-note) {
+#xp-root .pj-reel[data-view="grid"] .pj-under {
   opacity: 0;
   visibility: hidden;
   transition:
     opacity 0.2s ease,
     visibility 0s 0.2s;
-}
-/* in their place, at the row's other end: what is on the screen now */
-#xp-root .pj-view-note {
-  position: absolute;
-  inset: 0 auto 0 0;
-  display: flex;
-  align-items: center;
-  margin: 0;
-  color: var(--pj-grey);
-  font-size: 10px;
-  white-space: nowrap;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 0.2s ease,
-    visibility 0s 0.2s;
-}
-#xp-root .pj-view-note b {
-  margin-right: 0.7em;
-  color: var(--pj-ink);
-  font-weight: 400;
-}
-#xp-root .pj-reel[data-view="grid"] .pj-view-note {
-  opacity: 1;
-  visibility: visible;
-  transition:
-    opacity 0.4s ease 0.15s,
-    visibility 0s;
-}
-/* a narrow row is two lines, and the switch is on the second: no room */
-@container (max-width: 520px) {
-  #xp-root .pj-view-note {
-    display: none;
-  }
 }
 
 /* ===============================================================
    THE GRID
 =============================================================== */
 #xp-root .pjg {
-  /* how tall the row under the covers is; ProjectsGrid.tsx measures it */
-  --pjg-foot: 76px;
+  /* the room kept clear at the foot of the screen, as the reel keeps it */
+  --pjg-foot: calc(clamp(14px, 3svh, 30px) + env(safe-area-inset-bottom, 0px));
   --pjg-head: calc(var(--xp-bar-height) + var(--xp-hero-head));
   position: absolute;
   inset: 0;
@@ -162,20 +119,20 @@
   overscroll-behavior: contain;
   scrollbar-width: none;
   /* Where it does scroll (a phone, a short window) it fades away under the
-     bar and above the row, both of which have nothing behind them. */
+     bar and at the foot of the screen. */
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent calc(var(--pjg-head) - 14px),
     #000 calc(var(--pjg-head) + 4px),
-    #000 calc(100% - var(--pjg-foot) - 22px),
-    transparent calc(100% - var(--pjg-foot) - 2px)
+    #000 calc(100% - var(--pjg-foot) - 26px),
+    transparent calc(100% - var(--pjg-foot) + 4px)
   );
   mask-image: linear-gradient(
     to bottom,
     transparent calc(var(--pjg-head) - 14px),
     #000 calc(var(--pjg-head) + 4px),
-    #000 calc(100% - var(--pjg-foot) - 22px),
-    transparent calc(100% - var(--pjg-foot) - 2px)
+    #000 calc(100% - var(--pjg-foot) - 26px),
+    transparent calc(100% - var(--pjg-foot) + 4px)
   );
   opacity: 0;
   visibility: hidden;
@@ -193,8 +150,7 @@
     opacity 0.3s ease 0.08s,
     visibility 0s;
 }
-/* The two groups, stood in the middle of the room between the bar and the
-   row. They are as wide as lets both rows fit that room without scrolling
+/* The two groups, stood in the middle of the room under the bar. They are as wide as lets both rows fit that room without scrolling
    (each row's height follows its width), up to a width that still reads as a
    set of cards and not a wall. */
 #xp-root .pjg-in {
@@ -430,14 +386,16 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #xp-root :is(.pjg, .pjg-item, .pjg-open, .pjg-card, .pjg-art, .pjg-light, .pj-stage, .pj-view button, .pj-view-note),
+  #xp-root :is(.pjg, .pjg-item, .pjg-open, .pjg-card, .pjg-art, .pjg-light, .pj-stage, .pj-under, .pj-view button),
   #xp-root .pjg-card::before,
   #xp-root .pjg[data-on],
   #xp-root .pjg[data-on] .pjg-item,
-  #xp-root .pj-reel[data-view="grid"] :is(.pj-stage, .pj-view-note),
-  #xp-root .pj-meta > :not(.pj-view, .pj-view-note),
-  #xp-root .pj-reel[data-view="grid"] .pj-meta > :not(.pj-view, .pj-view-note) {
+  #xp-root .pj-reel[data-view="grid"] :is(.pj-stage, .pj-under) {
     transition: none;
+  }
+  #xp-root .pj-view,
+  #xp-root[data-closing] .pj-view {
+    animation: none;
   }
   #xp-root .pjg-item {
     translate: none;

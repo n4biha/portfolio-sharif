@@ -12,8 +12,8 @@ import ProjectArt, { COVER_SIZES, isMatte } from "./ProjectArt";
   two to a row on a phone.
 
   It lies over the reel inside the same screen (ProjectsReel.tsx shows one or
-  the other, and holds the small switch in the row under the covers), so it is
-  always there and only fades in and out. While it is hidden nothing in it can
+  the other, and holds the small capsule in the top bar that swaps them), so it
+  is always there and only fades in and out. While it is hidden nothing in it can
   be reached.
 
   A cover here is the same thick ivory card as in the reel. Under the mouse it
@@ -66,20 +66,6 @@ const ProjectsGrid = forwardRef<ProjectsGridHandle, Props>(function ProjectsGrid
     if (!root || !reel) return;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    // ---- room for the row of small things under the covers ----
-    // The grid runs the whole height of the screen and scrolls under that row,
-    // so it keeps clear of it by however tall the row is just now.
-    const under = reel.querySelector<HTMLElement>(".pj-under");
-    const clear = () => {
-      if (!under) return;
-      const foot = reel.getBoundingClientRect().bottom - under.getBoundingClientRect().top;
-      root.style.setProperty("--pjg-foot", `${Math.max(0, foot).toFixed(1)}px`);
-    };
-    const resize = new ResizeObserver(clear);
-    if (under) resize.observe(under);
-    resize.observe(reel);
-    clear();
 
     // ---- the wheel ----
     // The reel takes every push of the wheel on this screen to move its covers.
@@ -191,7 +177,6 @@ const ProjectsGrid = forwardRef<ProjectsGridHandle, Props>(function ProjectsGrid
       root.removeEventListener("pointerup", onPointerUp);
       root.removeEventListener("pointercancel", onPointerUp);
       root.removeEventListener("click", onLeave);
-      resize.disconnect();
       hideCue();
       root.querySelectorAll(".pjg-tilt").forEach((tilt) => gsap.killTweensOf(tilt));
     };

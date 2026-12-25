@@ -42,8 +42,8 @@ import type { ProjectsGridHandle } from "./ProjectsGrid";
   browser's Back button, "Projects" in the case study and Escape all come back
   to the same cover, and the address can be shared.
 
-  THE GRID. The small switch at the end of the row under the covers swaps the
-  reel for every cover at once, in its two groups (ProjectsGrid.tsx). The grid
+  THE GRID. The small capsule in the middle of the top bar swaps the reel for
+  every cover at once, in its two groups (ProjectsGrid.tsx). The grid
   lies over the reel on the same screen; the reel stays where it was beneath
   it. A case study opens from a cover in the grid just as it does from the
   reel, and closes back to the view it was opened from.
@@ -789,6 +789,24 @@ export default function ProjectsReel() {
       <div inert={Boolean(open)}>
         <ExperienceBar label="Projects" />
 
+        {/* one project at a time, or all of them: a small capsule in the middle of the bar */}
+        <div className="pj-view" role="group" aria-label="View">
+          <button type="button" aria-label="Reel view" title="Reel" aria-pressed={view === "reel"} onClick={() => setView("reel")}>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="4.75" y="3" width="6.5" height="10" rx="1.2" />
+              <path d="M1.75 5.25v5.5M14.25 5.25v5.5" />
+            </svg>
+          </button>
+          <button type="button" aria-label="Grid view" title="Grid" aria-pressed={view === "grid"} onClick={() => setView("grid")}>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1" />
+              <rect x="9" y="2.5" width="4.5" height="4.5" rx="1" />
+              <rect x="2.5" y="9" width="4.5" height="4.5" rx="1" />
+              <rect x="9" y="9" width="4.5" height="4.5" rx="1" />
+            </svg>
+          </button>
+        </div>
+
         <main
           ref={reelRef}
           className="xp-main pj-reel"
@@ -864,7 +882,7 @@ export default function ProjectsReel() {
             <span className="xp-mono">Open</span>
           </span>
 
-          {/* every cover at once, over the reel, when the switch below says so */}
+          {/* every cover at once, over the reel, when the capsule in the bar says so */}
           <ProjectsGrid ref={gridRef} shown={view === "grid"} awayId={open && !coverBack ? open.id : null} onOpen={openProject} />
 
           {/* one quiet row of small things under the covers */}
@@ -924,29 +942,6 @@ export default function ProjectsReel() {
                 </button>
                 <button type="button" className="pj-arrow" aria-label="Next project" disabled={active === LAST} onClick={() => apiRef.current.step(1)}>
                   <Arrow />
-                </button>
-              </div>
-
-              {/* in the grid, in place of the rest of the row */}
-              <p className="xp-mono pj-view-note" aria-hidden="true">
-                <b>{String(PROJECTS.length).padStart(2, "0")}</b> projects
-              </p>
-
-              {/* one project at a time, or all of them */}
-              <div className="pj-view" role="group" aria-label="View">
-                <button type="button" aria-label="Reel view" title="Reel" aria-pressed={view === "reel"} onClick={() => setView("reel")}>
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <rect x="4.75" y="3" width="6.5" height="10" rx="1.2" />
-                    <path d="M1.75 5.25v5.5M14.25 5.25v5.5" />
-                  </svg>
-                </button>
-                <button type="button" aria-label="Grid view" title="Grid" aria-pressed={view === "grid"} onClick={() => setView("grid")}>
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1" />
-                    <rect x="9" y="2.5" width="4.5" height="4.5" rx="1" />
-                    <rect x="2.5" y="9" width="4.5" height="4.5" rx="1" />
-                    <rect x="9" y="9" width="4.5" height="4.5" rx="1" />
-                  </svg>
                 </button>
               </div>
             </div>
