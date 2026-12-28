@@ -48,10 +48,16 @@ export const ABOUT_INTRO = {
 // sit together on the ball.
 export const PHOTOS: readonly AboutPhoto[] = [
   {
+    // first, so the wall opens facing her
+    src: "/images/about/park-portrait.jpg",
+    alt: "Nabiha smiling at the camera, sitting on the grass of a park in low evening sun, in a striped long-sleeved top",
+    title: "Me",
+    aspect: 0.75,
+  },
+  {
     src: "/images/about/campanile-glade.jpg",
     alt: "The Campanile tower over a sunlit lawn, with people sitting and playing on the grass",
-    title: "Glade",
-    text: "Favorite place to escape when it’s sunny.",
+    title: "Memorial Glade",
     shape: "wide",
   },
   {
@@ -59,134 +65,101 @@ export const PHOTOS: readonly AboutPhoto[] = [
     src: "/images/about/bangladesh-childhood.jpg",
     alt: "Two young children smiling in front of a stone wall, wearing headbands of red and yellow flowers; the older one’s band is in the green and red of the Bangladesh flag",
     title: "Bangladesh",
-    text: "Where I grew up.",
     aspect: 1.856,
   },
   {
-    src: "/images/about/team-suits.jpg",
-    alt: "Nine students in black suits standing together outside a stone building with tall columns",
-    title: "DataFamily",
-    text: "Consultant by role, family by heart.",
-    shape: "tall",
-    focus: "50% 80%",
-  },
-  {
-    // trimmed to the sign: the full photo has a lot of hillside under it
-    src: "/images/about/los-angeles.jpg",
-    alt: "The white Hollywood sign on a green hillside under a blue sky, with a radio tower on the ridge behind it",
-    title: "Los Angeles",
-    text: "Second home.",
-    shape: "wide",
+    // the phone’s screen is blurred on purpose: it showed text from the app
+    src: "/images/about/eko-testing.jpg",
+    alt: "Nabiha’s hand holding an Eko digital stethoscope over a marble table, with a laptop open behind it and a phone beside it",
+    title: "Product Testing at Eko",
+    aspect: 0.893,
   },
   {
     src: "/images/about/meadow-hike.jpg",
     alt: "A line of hikers walking through a meadow toward a tall granite peak, with pine trees on both sides",
     title: "Yosemite",
-    text: "One of my favorite places ever.",
     shape: "tall",
     // keeps the top of the peak and the nearest hiker in the frame
     focus: "50% 33%",
   },
   {
-    src: "/images/about/brain-colour.jpg",
-    alt: "A brain seen from above, drawn in fine glowing lines: warm pinks and yellows on the left half, blues and purples on the right, on a dark background",
-    title: "Cognitive Science",
-    text: "The mind and consciousness fascinate me. It’s so cool to learn the computation behind our own cognitive processes.",
-    aspect: 0.862,
-  },
-  {
-    src: "/images/about/kayak-bay.jpg",
-    alt: "Two friends smiling in a yellow kayak on calm water, holding yellow paddles, with green hills behind them",
-    title: "Kayaking",
-    text: "Through the Berkeley Marina.",
-    shape: "wide",
-  },
-  {
-    src: "/images/about/works-out-sign.jpg",
-    alt: "A sheet of newspaper pinned to a wooden post, painted in pink letters: What if it all works out?",
-    title: "What if it all works out?",
-    text: "Found on a walk.",
-    focus: "50% 56%",
+    // the whole photo; the frame matches its shape
+    src: "/images/about/lab-fly-brain.jpg",
+    alt: "A lab monitor showing a 3D scan of a fruit fly brain, glowing cyan and purple on a black background",
+    title: "Neuroscience Research",
+    aspect: 1.01,
   },
   {
     // cropped to the framing Nabiha chose; the frame matches it exactly
     src: "/images/about/teaching-kids.jpg",
     alt: "Two children at a table with modelling clay wired to a small circuit board, beside a laptop showing a pair of drums; one of them smiles at the camera",
-    title: "Teaching",
-    text: "@ Code Ninjas for three years, my first part-time job. It grew my passion for building in edtech and exploring accessible, inclusive design.",
+    title: "Teaching at Code Ninjas",
     aspect: 0.926,
   },
   {
-    src: "/images/about/golden-gate.jpg",
-    alt: "The Golden Gate Bridge across blue water under a clear sky, with a small wave breaking on the beach in front",
-    title: "The Bay",
-    text: "The Golden Gate on a clear day.",
-    focus: "50% 70%",
+    // cropped at the stools: the empty floor under them is left out
+    src: "/images/about/cafe-study.jpg",
+    alt: "A stone-walled café with a ring chandelier and a stained-glass window, people studying at the window counter, and the corner of a laptop with a UC Berkeley sticker on a table in front",
+    title: "Studying at a Café",
+    aspect: 0.915,
   },
   {
-    // cropped to the bowl: the glasses and bottles above it are left out
-    src: "/images/about/ramen-bowl.jpg",
-    alt: "A bowl of ramen in a blue and white bowl: noodles in clear broth with sliced beef, green onion, bamboo shoots, seaweed and a soft-boiled egg",
-    title: "Ramen",
-    text: "Always a good idea.",
-    aspect: 0.955,
+    // the whole photo; the frame matches its shape
+    src: "/images/about/cousin-selfie.jpg",
+    alt: "Nabiha and her young cousin pulling faces at the camera, both dressed up in pink for Eid: she in an embroidered pink and gold outfit, he in a cream and pink patterned waistcoat",
+    title: "Eid",
+    aspect: 0.75,
+  },
+  {
+    // the whole photo; the frame matches its shape
+    src: "/images/about/beach-picnic.jpg",
+    alt: "Three friends eating sandwiches on a bright patterned blanket on a sandy beach, with a tray of sushi in front and a blue sky streaked with cloud",
+    title: "Los Angeles",
+    aspect: 0.75,
   },
   {
     src: "/images/about/dorm-hallway.jpg",
     alt: "Friends posing in a narrow hallway: one braced between the walls near the ceiling, one doing a handstand, the rest smiling behind them",
-    title: "Cunningham",
-    text: "My freshman year floor at Berkeley.",
+    title: "Freshman Year",
     shape: "tall",
   },
   {
     src: "/images/about/concert.jpg",
     alt: "A concert seen from the crowd: a performer alone on stage between tall columns of flame, with blue and green screens behind",
     title: "Music",
-    text: "Pop. R&B. Rap. My favorites include Drake and beabadoobee.",
     shape: "tall",
+  },
+  {
+    // cropped to the stage: the tables in front and the ceiling are left out
+    src: "/images/about/scholarship-speech.jpg",
+    alt: "Nabiha speaking at a clear podium in a banquet hall, beside a screen that reads Congratulations, Nabiha Sharif, UC Berkeley Data Science, 2025",
+    title: "Scholarship Speech",
+    aspect: 1.26,
   },
   {
     src: "/images/about/sunset-friends.jpg",
     alt: "Four friends smiling close together on a grassy hilltop at sunset, with the coast and a pale blue sky behind them",
-    title: "Above the coast",
-    text: "Sunset with friends.",
+    title: "Sunset with Friends",
     shape: "wide",
   },
   {
+    // cropped to the bowl: the glasses and bottles above it are left out
+    src: "/images/about/ramen-bowl.jpg",
+    alt: "A bowl of ramen in a blue and white bowl: noodles in clear broth with sliced beef, green onion, bamboo shoots, seaweed and a soft-boiled egg",
+    title: "Ramen",
+    aspect: 0.955,
+  },
+  {
     src: "/images/about/waterfall-rappel.jpg",
-    alt: "A person in a white helmet rappelling down a rock face beside a waterfall, holding the rope",
-    title: "Down a waterfall",
-    text: "Rappelling, rope in hand.",
-    shape: "wide",
+    alt: "Nabiha in a white helmet and harness rappelling down a rock face beside a waterfall, both gloved hands on the rope, with a sandy pool far below",
+    title: "Rappelling Down a Waterfall",
+    // the whole photo; the frame matches its shape
+    aspect: 1.5,
   },
   {
     src: "/images/about/track-race.jpg",
     alt: "Two runners mid-stride on a red running track under a grey sky",
-    title: "Race day",
-    text: "Ran track and field in high school; now building my endurance back up, just for fun.",
+    title: "Track",
     shape: "tall",
-  },
-  {
-    src: "/images/about/matcha-cups.jpg",
-    alt: "Two iced matcha drinks with fruit at the bottom, one orange and one red, beside a leafy plant",
-    title: "Matcha, always",
-    text: "Two at a time.",
-    // cropped to the framing Nabiha chose; the frame matches it exactly
-    aspect: 1.172,
-  },
-  {
-    src: "/images/about/sweet-treat.jpg",
-    alt: "A mound of shaved ice piled with mango, sliced almonds and a scoop of ice cream, topped with mint leaves, on a wooden tray",
-    title: "Sweet treat?",
-    text: "I’ll never say no.",
-    aspect: 0.935,
-  },
-  {
-    // the whole photo; the frame matches its shape
-    src: "/images/about/sea-above.jpg",
-    alt: "Friends seen from above in dark blue sea: some lying on a blue floating mat, some on paddleboards waving up at the camera, a few swimming in orange life jackets",
-    title: "DataStory @ Sea",
-    text: "FA’26 trip to Puerto Vallarta.",
-    aspect: 1.478,
   },
 ];
