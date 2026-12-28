@@ -49,7 +49,7 @@ export const ABOUT_INTRO = {
 export const PHOTOS: readonly AboutPhoto[] = [
   {
     // first, so the wall opens facing her
-    src: "/images/about/park-portrait-close.jpg",
+    src: "/images/about/park-portrait-v2.jpg",
     alt: "Nabiha smiling at the camera, sitting on the grass of a park in low evening sun, in a striped long-sleeved top",
     title: "Me",
     aspect: 0.778,
