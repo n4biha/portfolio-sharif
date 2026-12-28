@@ -49,10 +49,10 @@ export const ABOUT_INTRO = {
 export const PHOTOS: readonly AboutPhoto[] = [
   {
     // first, so the wall opens facing her
-    src: "/images/about/park-portrait.jpg",
+    src: "/images/about/park-portrait-close.jpg",
     alt: "Nabiha smiling at the camera, sitting on the grass of a park in low evening sun, in a striped long-sleeved top",
     title: "Me",
-    aspect: 0.75,
+    aspect: 0.778,
   },
   {
     src: "/images/about/campanile-glade.jpg",
@@ -75,12 +75,11 @@ export const PHOTOS: readonly AboutPhoto[] = [
     aspect: 0.893,
   },
   {
-    src: "/images/about/meadow-hike.jpg",
-    alt: "A line of hikers walking through a meadow toward a tall granite peak, with pine trees on both sides",
-    title: "Yosemite",
-    shape: "tall",
-    // keeps the top of the peak and the nearest hiker in the frame
-    focus: "50% 33%",
+    // the whole photo; the frame matches its shape
+    src: "/images/about/beach-picnic.jpg",
+    alt: "Three friends eating sandwiches on a bright patterned blanket on a sandy beach, with a tray of sushi in front and a blue sky streaked with cloud",
+    title: "Los Angeles",
+    aspect: 0.75,
   },
   {
     // the whole photo; the frame matches its shape
@@ -111,11 +110,12 @@ export const PHOTOS: readonly AboutPhoto[] = [
     aspect: 0.75,
   },
   {
-    // the whole photo; the frame matches its shape
-    src: "/images/about/beach-picnic.jpg",
-    alt: "Three friends eating sandwiches on a bright patterned blanket on a sandy beach, with a tray of sushi in front and a blue sky streaked with cloud",
-    title: "Los Angeles",
-    aspect: 0.75,
+    src: "/images/about/meadow-hike.jpg",
+    alt: "A line of hikers walking through a meadow toward a tall granite peak, with pine trees on both sides",
+    title: "Yosemite",
+    shape: "tall",
+    // keeps the top of the peak and the nearest hiker in the frame
+    focus: "50% 33%",
   },
   {
     src: "/images/about/dorm-hallway.jpg",
