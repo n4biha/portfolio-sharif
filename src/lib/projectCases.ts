@@ -1,5 +1,5 @@
 /*
-  The Projects page: seven projects in two groups, in the order of the reel.
+  The Projects page: eight projects in two groups, in the order of the reel.
 
   Each project has a cover (a solid card colour with one picture set into it;
   a "matte" picture is a flat panel of artwork in a thin, even border of it),
@@ -102,6 +102,40 @@ const COTEACH_COVER = cover(
   "A spoken classroom instruction becomes three numbered steps a student can follow: open your notebook, finish problems 1–4, check answers with a partner.",
 );
 
+// BerkeleyGuessr's cover is not from the direction note: it is the game's own
+// home page in the morning, captured at the covers' size and shape. Its sky is
+// already a light gradient, so it sits in the card like the others.
+const BERKELEYGUESSR_COVER = cover(
+  "berkeleyguessr-morning",
+  "The BerkeleyGuessr home page: a small 3D island of campus with the Campanile and Doe Library under a pale morning sky with the sun low on the left, the line \"You’re somewhere around Cal. Where exactly?\" and a Play Daily button shaped like a ticket.",
+);
+
+const BERKELEYGUESSR_HOW_TO_PLAY: Art = {
+  kind: "image",
+  src: "/images/projects/berkeleyguessr-how-to-play.webp",
+  width: 1440,
+  height: 900,
+  alt: "BerkeleyGuessr's How to play screen, four cards: Look closely, Drop your pin, Get close, Come back tomorrow.",
+};
+
+const BERKELEYGUESSR_NIGHT: Art = {
+  kind: "image",
+  src: "/images/projects/berkeleyguessr-night.webp",
+  width: 1440,
+  height: 900,
+  alt: "The BerkeleyGuessr home page at 9 PM Berkeley time: the same island under a dark sky with a crescent moon, and the library's windows lit.",
+};
+
+// Not a screen: the five pictures Blender renders of the island, one for each
+// time of day, set side by side on the skies the home page puts behind them.
+const BERKELEYGUESSR_BLENDER: Art = {
+  kind: "image",
+  src: "/images/projects/berkeleyguessr-blender.jpg",
+  width: 2400,
+  height: 1320,
+  alt: "The same 3D island of campus rendered five times: in morning, midday, sunset, dusk and night light, with the library's windows and the lamps lit in the last two.",
+};
+
 const ACCESSLENS_SCREEN: Art = {
   kind: "image",
   src: "/images/accesslens-preview.png",
@@ -196,7 +230,7 @@ export const PROJECTS: ProjectCase[] = [
     group: "product",
     title: "FineTune",
     description: "Lets people tune their Pinterest recommendations.",
-    topic: "Product Prototyping",
+    topic: "Feature Recommendation",
     status: "Concept prototype",
     color: IVORY,
     cover: FINETUNE_COVER,
@@ -415,6 +449,81 @@ export const PROJECTS: ProjectCase[] = [
       { value: "4", label: "Agents in the pipeline" },
     ],
     links: [{ label: "Watch the demo", href: "https://www.youtube.com/watch?v=nNAQZ_gS6GI" }],
+  },
+  {
+    id: "berkeleyguessr",
+    group: "technical",
+    title: "BerkeleyGuessr",
+    description: "Turns the Berkeley campus into a daily guessing game.",
+    topic: "Web Game",
+    year: "2026",
+    status: "Built, not online yet",
+    color: IVORY,
+    cover: BERKELEYGUESSR_COVER,
+    summary:
+      "A daily photo guessing game for UC Berkeley. You see a photo taken on or around campus, drop a pin on the map, and score by how close you were.",
+    chapters: [
+      {
+        label: "Design decisions",
+        heading: "Made for people who know campus.",
+        body: [
+          "BerkeleyGuessr is for people who have been at Berkeley for years. Famous places are cropped down to one small detail, a lamp or a roofline, because everybody knows where Sather Gate is.",
+          "Scoring is strict for the same reason. A spot earns full points only within 15 meters, and a building only inside its own outline, with no free margin around it. Time breaks ties but never changes the points.",
+          "I kept it to one thing a day: the same five photos for everyone, one try, one leaderboard. There is no practice mode and there are no extra buttons.",
+        ],
+        side: { kind: "fact", value: "15 m", label: "from the spot, for full points on a photo" },
+      },
+      {
+        label: "How it plays",
+        heading: "Five photos, 60 seconds each, one try.",
+        body: [
+          "A round puts the photo on one side and the map on the other, under a 60-second clock. You drop a pin and confirm it. The reveal draws a line from your pin to the answer, then shows the points, the place’s name, a fun fact with its source and the photo credit.",
+          "After five rounds the photos are dealt out like prints, each stamped with its points, next to a total out of 25,000 and a result to share that gives nothing away.",
+        ],
+        flow: ["See a photo", "Drop a pin", "Score by distance"],
+        side: { kind: "figure", art: BERKELEYGUESSR_HOW_TO_PLAY, note: "The game’s own How to play screen" },
+      },
+      {
+        label: "The look",
+        heading: "A home page on Berkeley’s time.",
+        body: [
+          "The home page is a small 3D island of campus under Berkeley’s real sky. Morning, midday, sunset and night follow the actual time there, and players can’t change it.",
+          "Everything else stays quiet, in white, Berkeley navy and a little gold, with one navy button per screen. The Play button is a ticket with today’s date, and “Cal” and “Go Bears!” drift by as clouds.",
+        ],
+        side: { kind: "figure", art: BERKELEYGUESSR_NIGHT, note: "The same page at 9 PM" },
+      },
+      {
+        label: "Designing in Blender",
+        heading: "An island written as a script.",
+        body: [
+          "The island is a Blender model, built by a Python script and not by hand. Every wall, tree and window is a shape the script makes, so changing the scene means changing a line and rendering again.",
+          "It is a small version of the real place. Doe Library and the Campanile are sized from photos, and the walks, the lawn and the slope around Memorial Glade follow OpenStreetMap. Distances are squeezed to fit, but the order and the crossings of the walks stay.",
+          "Blender renders the scenery as five still pictures, one for each time of day. Only the students are live 3D: three.js draws them through Blender’s own camera, and a mask from Blender says which trees and lamps they pass behind.",
+        ],
+        flow: ["Python script", "Five renders", "People drawn on top"],
+        side: { kind: "figure", art: BERKELEYGUESSR_BLENDER, note: "One scene, rendered for five times of day" },
+      },
+      {
+        label: "Coding decisions",
+        heading: "The server keeps the answers.",
+        body: [
+          "The page is plain HTML, CSS and JavaScript, with no framework. Leaflet shows a map drawn from OpenStreetMap’s free data, and three.js draws the students walking around the island.",
+          "The server decides which round is open, keeps the clock and does the scoring. A photo’s name and location are sent only after the guess, so nobody can find the answers by looking inside the page.",
+          "There is no sign-up: a player is a random ID kept in the browser. The trade-off is that clearing the browser’s data gives someone a second try. The hosting plan is Cloudflare, the cheapest option for 3,000 to 5,000 players a day.",
+        ],
+        side: {
+          kind: "stack",
+          items: ["HTML · CSS · JavaScript", "Node.js", "Leaflet", "OpenStreetMap", "three.js", "Blender", "Playwright"],
+        },
+      },
+    ],
+    outcomes: [
+      { value: "5", label: "Photos a day, the same five for everyone" },
+      { value: "60 sec", label: "Per photo, with one try" },
+      { value: "25,000", label: "Points possible in a day" },
+    ],
+    note: "Playable from start to finish on my laptop, but not online yet, so there is no link to open. The photos are free-licensed ones from Wikimedia Commons for now. Not affiliated with UC Berkeley or GeoGuessr.",
+    links: [],
   },
   {
     id: "neurotrace",
