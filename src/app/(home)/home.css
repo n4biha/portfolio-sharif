@@ -956,7 +956,8 @@ html:has(.nb-about[open]:not([data-closing="settle"])) .nb-home {
   width: 120px;
   height: 120px;
   opacity: 0;
-  border-radius: 4px;
+  /* a share of each side, so every shape and size is equally soft and bubbly */
+  border-radius: 28%;
   cursor: pointer;
   will-change: transform;
   -webkit-tap-highlight-color: transparent;
