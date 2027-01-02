@@ -3,7 +3,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import type { CSSProperties } from "react";
 import gsap from "gsap";
-import { PROJECTS, PROJECT_GROUPS } from "@/lib/projectCases";
+import { HACKATHON, PROJECTS, PROJECT_GROUPS } from "@/lib/projectCases";
 import ProjectArt, { COVER_SIZES, isMatte } from "./ProjectArt";
 
 /*
@@ -224,7 +224,10 @@ const ProjectsGrid = forwardRef<ProjectsGridHandle, Props>(function ProjectsGrid
                         </span>
                       </span>
                     </span>
-                    <span className="pjg-name">{project.title}</span>
+                    <span className="pjg-name">
+                      {project.title}
+                      {project.hackathon && <span className="xp-mono pjg-tag">{HACKATHON}</span>}
+                    </span>
                     <span className="pjg-line">{project.description}</span>
                     <span className="xp-mono pjg-topic">{project.topic}</span>
                   </button>

@@ -44,6 +44,7 @@ export type ProjectCase = {
   topic: string;
   year?: string;
   status: string; // prototype, in use, and so on: always said plainly
+  hackathon?: boolean; // built at a hackathon: marked on the reel, the grid and here
   color: string; // the cover's card colour
   cover: Art;
   summary: string;
@@ -60,6 +61,9 @@ export const PROJECT_GROUPS: { id: ProjectGroup; label: string; short: string }[
 
 // Every card is ivory, and an open project fills the screen with it. Round
 // each cover's artwork it is a thin border.
+// the word that marks a project built at a hackathon, wherever it is shown
+export const HACKATHON = "Hackathon";
+
 const IVORY = "#F0ECE3";
 
 // The seven covers, from the Projects direction note: each is one artifact of
@@ -173,7 +177,11 @@ const FINETUNE_PHONES: Art = {
   alt: "Three FineTune screens in order: open FineTune from Settings, review your taste profile, refine your feed.",
 };
 
-export const PROJECTS: ProjectCase[] = [
+// Off the page for now: the case study stays written below, and taking an id
+// out of this list puts the project back on the reel and the grid.
+const HIDDEN: string[] = ["neurotrace"];
+
+const ALL_PROJECTS: ProjectCase[] = [
   {
     id: "accesslens",
     group: "product",
@@ -182,6 +190,7 @@ export const PROJECTS: ProjectCase[] = [
     topic: "AI · Accessibility",
     year: "2026",
     status: "Hackathon prototype",
+    hackathon: true,
     color: IVORY,
     cover: ACCESSLENS_COVER,
     summary:
@@ -395,7 +404,8 @@ export const PROJECTS: ProjectCase[] = [
     description: "Turns a product idea into a market opportunity brief.",
     topic: "AI Agents",
     year: "2026",
-    status: "Working demo",
+    status: "Hackathon build, working demo",
+    hackathon: true,
     color: IVORY,
     cover: MARKETMAP_COVER,
     summary:
@@ -596,7 +606,8 @@ export const PROJECTS: ProjectCase[] = [
     title: "CoTeach AI",
     description: "Turns spoken teaching instructions into student steps.",
     topic: "AI · EdTech",
-    status: "Four-hour prototype",
+    status: "Four-hour hackathon prototype",
+    hackathon: true,
     color: IVORY,
     cover: COTEACH_COVER,
     summary: "Turns a teacher’s spoken instructions into steps for each student. Built with Amber in four hours.",
@@ -629,3 +640,5 @@ export const PROJECTS: ProjectCase[] = [
     links: [],
   },
 ];
+
+export const PROJECTS: ProjectCase[] = ALL_PROJECTS.filter((project) => !HIDDEN.includes(project.id));

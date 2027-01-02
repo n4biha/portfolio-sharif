@@ -157,11 +157,28 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  --pjg-gap: clamp(20px, 4svh, 44px);
+  justify-content: flex-start;
   align-items: center;
-  gap: clamp(20px, 4svh, 44px);
+  gap: var(--pjg-gap);
   min-height: 100%;
   padding: calc(var(--pjg-head) + 8px) var(--xp-pad) calc(var(--pjg-foot) + 26px);
+}
+/* Where the room is taller than the two groups, they sit near the top: an
+   eighth of the spare room goes over them, never more than 64px, and the
+   rest under. */
+#xp-root .pjg-in::before,
+#xp-root .pjg-in::after {
+  content: "";
+  flex: 1 1 0;
+  margin-bottom: calc(-1 * var(--pjg-gap));
+}
+#xp-root .pjg-in::before {
+  max-height: 64px;
+}
+#xp-root .pjg-in::after {
+  flex-grow: 7;
+  margin: calc(-1 * var(--pjg-gap)) 0 0;
 }
 #xp-root .pjg-group {
   width: min(100%, max(620px, min(1180px, (100svh - var(--pjg-head) - var(--pjg-foot) - 268px) * 2.93)));
@@ -346,6 +363,24 @@
   font: 600 clamp(15px, 5.6cqw, 18px) / 1.22 var(--xp-sans);
   letter-spacing: -0.016em;
 }
+/* beside the name, small: this one was built at a hackathon */
+#xp-root.pj-root .pjg-name .pjg-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 6px 1px;
+  border: 1px solid color-mix(in srgb, var(--pj-grey) 45%, transparent);
+  border-radius: 999px;
+  color: var(--pj-grey);
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.09em;
+  /* hung from the top of the name's line and let down to its middle, so the
+     line is no taller than a name on its own (the name is 5.6cqw, 15–18px) */
+  vertical-align: top;
+  position: relative;
+  top: clamp(2px, 3.4cqw - 7px, 4px);
+  white-space: nowrap;
+}
 #xp-root .pjg-line {
   display: block;
   margin-top: 4px;
@@ -377,8 +412,11 @@
 /* a phone: two covers to a row, and the page scrolls */
 @media (max-width: 640px) {
   #xp-root .pjg-in {
-    justify-content: flex-start;
     gap: 30px;
+  }
+  #xp-root .pjg-in::before,
+  #xp-root .pjg-in::after {
+    content: none;
   }
   #xp-root .pjg-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));

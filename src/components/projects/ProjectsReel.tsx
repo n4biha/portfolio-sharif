@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import gsap from "gsap";
 import ExperienceBar from "@/components/experience/ExperienceBar";
-import { PROJECTS, PROJECT_GROUPS } from "@/lib/projectCases";
+import { HACKATHON, PROJECTS, PROJECT_GROUPS } from "@/lib/projectCases";
 import ProjectArt, { COVER_SIZES, isMatte } from "./ProjectArt";
 import ProjectCase from "./ProjectCase";
 import type { ProjectCaseHandle } from "./ProjectCase";
@@ -207,7 +207,7 @@ export default function ProjectsReel() {
     // the cover leaning toward the mouse, if one is
     let leaning: HTMLElement | null = null;
 
-    // The small "Open" that stands in for the mouse over the middle cover. It
+    // The dot and "Open" that stand in for the mouse over the middle cover. It
     // trails the mouse by a moment; the reel is marked while it is out, which
     // is what hides the real pointer (projects.css).
     const cue = cueRef.current;
@@ -228,6 +228,7 @@ export default function ProjectsReel() {
       reel.dataset.openCue = "true";
     };
     const hideCue = () => {
+      delete reel.dataset.openPress;
       if (!cueOut) return;
       cueOut = false;
       delete reel.dataset.openCue;
@@ -577,7 +578,7 @@ export default function ProjectsReel() {
       if (event.pointerType !== "mouse") return;
       const card = cards[shown];
       // only a cover at rest in the middle leans, and has the "Open"
-      if (!card || running || event.buttons) {
+      if (!card || running || openRef.current) {
         hideCue();
         relax();
         return;
@@ -591,6 +592,11 @@ export default function ProjectsReel() {
         return;
       }
       showCue(event);
+      // held down, the "Open" stays under the mouse but the cover stays flat
+      if (event.buttons) {
+        relax();
+        return;
+      }
       if (reduce.matches) return;
       if (leaning !== card) {
         relax();
@@ -613,10 +619,17 @@ export default function ProjectsReel() {
     };
     // pressed, the cover sits flat again, so its case study grows from a flat card
     // (quickly: the press and its click are a tenth of a second apart)
+    // The "Open" stays through the press and is pressed in with it: taking it
+    // away here would show the real pointer for the moment before the click.
     const onPointerDown = () => {
-      hideCue();
+      if (cueOut) reel.dataset.openPress = "true";
       relax(true);
     };
+    const onPointerUp = () => {
+      delete reel.dataset.openPress;
+    };
+    // the press has landed: the case study opens, and the "Open" has done its job
+    const onClick = () => hideCue();
     const onPointerLeave = () => {
       hideCue();
       relax();
@@ -632,6 +645,9 @@ export default function ProjectsReel() {
     stage.addEventListener("pointermove", onPointerMove);
     stage.addEventListener("pointerleave", onPointerLeave);
     stage.addEventListener("pointerdown", onPointerDown);
+    stage.addEventListener("pointerup", onPointerUp);
+    stage.addEventListener("pointercancel", onPointerUp);
+    stage.addEventListener("click", onClick);
     reduce.addEventListener("change", onReduceChange);
     const resize = new ResizeObserver(measure);
     resize.observe(stage);
@@ -648,6 +664,9 @@ export default function ProjectsReel() {
       stage.removeEventListener("pointermove", onPointerMove);
       stage.removeEventListener("pointerleave", onPointerLeave);
       stage.removeEventListener("pointerdown", onPointerDown);
+      stage.removeEventListener("pointerup", onPointerUp);
+      stage.removeEventListener("pointercancel", onPointerUp);
+      stage.removeEventListener("click", onClick);
       reduce.removeEventListener("change", onReduceChange);
       resize.disconnect();
       stop();
@@ -872,14 +891,21 @@ export default function ProjectsReel() {
             <div ref={captionRef} className="pj-caption" aria-live="polite">
               <h2 className="sr-only">{project.title}</h2>
               <p className="pj-line">
-                <strong>{project.description}</strong> {project.topic}.
+                <strong>{project.description}</strong> {project.topic}
+                {project.hackathon && ` · ${HACKATHON}`}.
               </p>
             </div>
           </div>
 
           {/* the mouse, over the middle cover; for the eye only */}
           <span ref={cueRef} className="pj-open-cue" aria-hidden="true">
-            <span className="xp-mono">Open</span>
+            <span className="pj-open-dot" />
+            <span className="xp-mono pj-open-tag">
+              Open
+              <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M2.2 7.8 7.8 2.2M3.4 2.2h4.4v4.4" />
+              </svg>
+            </span>
           </span>
 
           {/* every cover at once, over the reel, when the capsule in the bar says so */}

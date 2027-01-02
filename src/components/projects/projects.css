@@ -204,20 +204,24 @@ html:has(#xp-root.pj-root) {
   will-change: transform;
 }
 #xp-root .pj-card[data-active] {
-  cursor: zoom-in;
+  cursor: pointer;
 }
 #xp-root .pj-card:focus-visible {
   outline-color: var(--pj-color);
   outline-offset: 6px;
 }
-/* Over the middle cover the mouse becomes a small round "Open"
-   (ProjectsReel.tsx moves it and marks the reel while it is out). It is plain
-   off-white, like the cards, with a hairline so it shows on their border. */
+/* Over the middle cover the mouse becomes a small dot with "Open" and a tiny
+   arrow on a dark tag beside it (ProjectsReel.tsx moves it and marks the reel
+   while it is out). The covers are all light, so the tag is dark and the word
+   on it is nude; the three colours are set once here. */
 #xp-root .pj-reel {
   position: relative;
 }
 /* a point that ProjectsReel.tsx keeps under the mouse */
 #xp-root .pj-open-cue {
+  --pj-cue-ink: #241a17;
+  --pj-cue-nude: #f0d6c6;
+  --pj-cue-clay: #e3a58a;
   position: absolute;
   top: 0;
   left: 0;
@@ -228,29 +232,93 @@ html:has(#xp-root.pj-root) {
   user-select: none;
   will-change: transform;
 }
-/* the badge itself, centred on that point */
-#xp-root .pj-open-cue > span {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin: -22px 0 0 -22px;
+/* the dot, which is the mouse itself */
+#xp-root .pj-open-dot {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: #fafaf7;
-  box-shadow:
-    0 0 0 1px rgb(18 19 27 / 0.1),
-    0 3px 12px rgb(0 0 0 / 0.22);
-  color: #12131b;
-  letter-spacing: 0.08em;
-  scale: 0.4;
+  background: var(--pj-cue-ink);
+  scale: 0.3;
   opacity: 0;
+  /* how it leaves: slowly and evenly (how it arrives is set further down) */
   transition:
-    opacity 140ms ease,
-    scale 260ms cubic-bezier(0.3, 1.5, 0.5, 1);
+    opacity 300ms ease-out,
+    scale 380ms cubic-bezier(0.4, 0, 0.2, 1);
 }
-#xp-root .pj-reel[data-open-cue] .pj-open-cue > span {
+/* the word and its arrow, which slide out of the dot to its right */
+#xp-root.pj-root .pj-open-tag {
+  position: absolute;
+  top: -9px;
+  left: 7px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+  padding: 0 6px 0 8px;
+  border-radius: 999px;
+  background: var(--pj-cue-ink);
+  box-shadow: 0 3px 10px rgb(36 26 23 / 0.28);
+  color: var(--pj-cue-nude);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  translate: -6px 0;
+  scale: 0.94;
+  opacity: 0;
+  transform-origin: 0 50%;
+  /* leaving, it fades as it tucks back toward the dot, with no bounce */
+  transition:
+    opacity 340ms ease-out,
+    translate 440ms cubic-bezier(0.4, 0, 0.2, 1),
+    scale 440ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* the arrow arrives a beat after the word, up and to the right */
+#xp-root .pj-open-tag svg {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  color: var(--pj-cue-clay);
+  translate: -3px 3px;
+  transition: translate 440ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* arriving, each part glides in and settles with no bounce: these timings are
+   the way in only */
+#xp-root .pj-reel[data-open-cue] .pj-open-dot {
   scale: 1;
   opacity: 1;
+  transition:
+    opacity 260ms ease-out,
+    scale 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#xp-root.pj-root .pj-reel[data-open-cue] .pj-open-tag {
+  translate: 0 0;
+  scale: 1;
+  opacity: 1;
+  transition:
+    opacity 300ms ease-out,
+    translate 460ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    scale 460ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#xp-root .pj-reel[data-open-cue] .pj-open-tag svg {
+  translate: 0 0;
+  transition: translate 480ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms;
+}
+/* held down: the dot and the tag are pressed in, and the arrow leans out */
+#xp-root .pj-reel[data-open-press] .pj-open-dot {
+  scale: 0.6;
+  transition-duration: 120ms;
+}
+#xp-root.pj-root .pj-reel[data-open-press] .pj-open-tag {
+  scale: 0.92;
+}
+#xp-root .pj-reel[data-open-press] .pj-open-tag svg {
+  translate: 1.5px -1.5px;
+  transition-delay: 0ms;
+  transition-duration: 160ms;
 }
 #xp-root .pj-reel[data-open-cue] .pj-card[data-active] {
   cursor: none;
@@ -261,7 +329,7 @@ html:has(#xp-root.pj-root) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #xp-root .pj-open-cue > span {
+  #xp-root :is(.pj-open-dot, .pj-open-tag, .pj-open-tag svg) {
     transition: none;
   }
 }
