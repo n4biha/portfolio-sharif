@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Mono, Geist } from "next/font/google";
+import { DM_Mono, Geist, Grandstander } from "next/font/google";
 import "./home.css";
 
 // The redesigned home page has its own root layout, so it loads only its own
@@ -9,8 +9,12 @@ import "./home.css";
 // Small tracked capitals: the caption under the photo and the four links.
 const dmMono = DM_Mono({ variable: "--font-dm-mono", subsets: ["latin"], weight: "400" });
 
-// The fallback for the About Me words where Apple's own typeface is missing.
+// The page's plain default.
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
+
+// Everything on the About me screen: round and bouncy. Not preloaded, since
+// the home page itself doesn't use it.
+const grandstander = Grandstander({ variable: "--font-grandstander", subsets: ["latin"], preload: false });
 
 export const metadata: Metadata = {
   title: "Nabiha Sharif",
@@ -31,7 +35,7 @@ export default function HomeLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${dmMono.variable} ${geist.variable} h-full antialiased`}>
+    <html lang="en" className={`${dmMono.variable} ${geist.variable} ${grandstander.variable} h-full antialiased`}>
       <body className="min-h-full">
         {children}
         {/* Without JavaScript nothing would run the entrance, so show the finished page. */}
