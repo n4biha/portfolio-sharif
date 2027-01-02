@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Claude's own folder: its working copies of the site are checked there,
+    // not here, and their build output is not source.
+    ".claude/**",
   ]),
 ]);
 
